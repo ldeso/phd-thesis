@@ -259,6 +259,7 @@ PackageOptions microtype nopatch=eqnum
 \pdf_colorlinks true
 \pdf_backref false
 \pdf_pdfusetitle false
+\pdf_quoted_options "pdfversionid={1.0.1}"
 \papersize default
 \use_geometry false
 \use_package amsmath 2

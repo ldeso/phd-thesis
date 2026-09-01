@@ -20,8 +20,8 @@ abstract: >-
   model.
 repository-code: "https://github.com/ldeso/phd-thesis"
 license: CC-BY-4.0
-version: "1.0.0"
-date-released: 2026-05-27
+version: "1.0.1"
+date-released: 2026-09-02
 identifiers:
   - type: doi
     value: "10.70675/c88f4eaaz38e6z4704za3ccz9350a54a8f02"

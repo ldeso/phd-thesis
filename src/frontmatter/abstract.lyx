@@ -1,0 +1,315 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties false
+\origin unavailable
+\textclass scrbook
+\use_default_options true
+\begin_modules
+enumitem
+\end_modules
+\maintain_unincluded_children no
+\language english
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment center
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_style plain
+\biblatex_bibstyle authoryear-comp
+\biblatex_citestyle authoryear-comp
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 1
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 2
+\tocdepth 2
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Addchap*
+
+\emph on
+\lang french
+Résumé
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Dans le domaine émergent du «
+\begin_inset space \thinspace{}
+\end_inset
+
+
+\emph default
+\lang english
+scientific machine learning
+\emph on
+\lang french
+
+\begin_inset space \thinspace{}
+\end_inset
+
+»,
+ les réseaux neuronaux informés par la physique
+\begin_inset space ~
+\end_inset
+
+
+\emph default
+(
+\lang english
+PINN
+\lang french
+)
+\emph on
+ permettent de résoudre des équations aux dérivées partielles en représentant leurs variables dépendantes par des réseaux neuronaux.
+ Les 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+ apprennent en optimisant une fonction coût qui est une combinaison de termes mesurant le respect des données,
+ de la physique et des conditions aux limites.
+ L'intérêt des 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+ réside dans leur adaptabilité et,
+ ces dernières années,
+ ils ont été utilisés avec succès pour résoudre divers types de problèmes directs et inverses.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Le problème inverse de l'imagerie sismique consiste à retrouver la géométrie et les propriétés du sous-sol à base d'observations de surface d'ondes sismiques qui l'ont traversé.
+ En géophysique d'exploration,
+ l'état de l'art est la méthode d'inversion des formes d'ondes complètes
+\begin_inset space ~
+\end_inset
+
+
+\emph default
+(
+\lang english
+FWI
+\lang french
+)
+\emph on
+.
+ Contrairement aux 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+,
+ la 
+\emph default
+\lang english
+FWI
+\emph on
+\lang french
+ suppose que les équations aux dérivées partielles qui décrivent la physique sont toujours respectées.
+ Bien qu'elle produise des images du sous-sol à très haute résolution,
+ la 
+\emph default
+\lang english
+FWI
+\emph on
+\lang french
+ est très coûteuse et présente certaines limitations importantes,
+ comme le fait que deux inversions avec des paramètres de départ très similaires peuvent conduire à des résultats très différents.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+L'objectif principal de cette thèse est de développer et évaluer une nouvelle méthode d'imagerie sismique basée sur les 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+.
+ Après une présentation théorique détaillée sur les 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+ et la 
+\emph default
+\lang english
+FWI
+\emph on
+\lang french
+,
+ nous développons un premier algorithme d'imagerie sismique basé sur les 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+.
+ Nous étudions l'impact de l'architecture du réseau neuronal,
+ de la discrétisation et de la régularisation sur les résultats d'inversion,
+ et nous obtenons un algorithme capable d'inverser les champs de vitesse unidimensionnels.
+ En aparté,
+ nous donnons notre avis sur notre choix d'utiliser le langage de programmation Julia et nous donnons une présentation détaillée de ce langage.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+En appliquant notre algorithme à un cas d'imagerie sismique bidimensionnelle,
+ nous rencontrons la principale limitation des 
+\emph default
+\lang english
+PINN
+\emph on
+\lang french
+
+\begin_inset space ~
+\end_inset
+
+(après leur exigence en mémoire pour stocker les champs d'ondes),
+ qui est le besoin d'équilibrer les termes de la fonction coût avec des poids.
+ Nous développons alors le résultat principal de cette thèse,
+ une nouvelle méthode qui donne une expression explicite et une signification physique à ces poids,
+ basée sur une interprétation bayésienne du problème et l'application d'une hypothèse des faibles perturbations.
+\end_layout
+
+\begin_layout Addchap
+\noindent
+Abstract
+\end_layout
+
+\begin_layout Standard
+In the emerging field of scientific machine learning,
+ physics-informed neural networks
+\begin_inset space ~
+\end_inset
+
+(PINNs) are a method for solving partial differential equations by approximating their dependent variables with neural networks.
+ PINNs are trained by optimizing a loss function that is a linear combination of loss terms accounting for the data misfit,
+ the misfit with respect to physics and the misfit with respect to boundary conditions.
+ The appeal of PINNs lies in their adaptability,
+ and in the last years they have been used successfully to solve diverse types of forward and inverse problems.
+\end_layout
+
+\begin_layout Standard
+The inverse problem of seismic imaging is the problem of recovering the geometry and properties of the subsurface of the Earth based on surface observations of seismic waves that traveled through the subsurface.
+ In exploration geophysics,
+ the state-of-the-art seismic imaging method is called full waveform inversion
+\begin_inset space ~
+\end_inset
+
+(FWI).
+ In contrast to PINNs,
+ FWI assumes that the partial differential equations that describe the physics of the problem is always respected.
+ Although it can produce subsurface images with a very high resolution,
+ FWI is extremely computationally intensive and has some important limitations such as the fact that two subsurface inversions with very similar starting parameters can lead to very different results.
+\end_layout
+
+\begin_layout Standard
+The main objective of this thesis is to develop a new seismic imaging method based on PINNs and assess whether such a method would overcome limitations of FWI.
+ After giving a detailed theoretical background on PINNs and FWI,
+ we develop an initial PINN-based seismic imaging algorithm.
+ We conduct a systematic study of the impact of the neural network architecture,
+ discretization,
+ and the use of regularization on the inversion results,
+ and we obtain an algorithm capable of inverting one-dimensional velocity fields.
+ As an aside,
+ we give our opinion on our choice to implement our seismic algorithm in the Julia programming language and give a detailed presentation of Julia.
+\end_layout
+
+\begin_layout Standard
+When applying our algorithm to two-dimensional seismic imaging,
+ we encounter the main limitation of PINNs
+\begin_inset space ~
+\end_inset
+
+(behind the memory requirements to store the wave fields),
+ which is the need of weights to balance the terms of their loss function.
+ We then develop the major result of this thesis,
+ a new method that gives an explicit expression and a physical meaning to those weights based on a Bayesian interpretation of the problem and the application of a small perturbation hypothesis.
+\end_layout
+
+\end_body
+\end_document

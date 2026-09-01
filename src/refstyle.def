@@ -1,0 +1,186 @@
+%% -------------------------------------------------------------------
+%%                     The refstyle package
+%%                 for the formatting of references
+%% -------------------------------------------------------------------
+%% This file may be customized to suit specific user requirements.
+%% 
+%% Original by Danie Els <dnjels@sun.ac.za>
+%%
+%% Customized by Léo de Souza for the PhD thesis
+%% "Physics-informed machine learning: application to Seismic Imaging"
+%%
+%% SPDX-FileCopyrightText: 2024 Danie Els
+%% SPDX-FileCopyrightText: 2025 Léo de Souza
+%% SPDX-License-Identifier: LPPL-1.3c
+%% -------------------------------------------------------------------
+%% 
+%%-- ENGLISH ------------------------------------
+\def\RSrngtxt{\space to~}%........... Range:     figures 5 to 6
+\def\RSlsttwotxt{\space and~}%....... List two:  figures 5 and 6
+\def\RSlsttxt{\space and~}%.......... List more: figures 5, 6 and 7
+%\def\RSlsttxt{, and~}%............... List more: figures 5, 6, and 7
+\def\RSparttxt{Part~}%............... Part     lowercase singular
+\def\RSpartstxt{Parts~}%.............          lowercase plural
+\def\RSParttxt{Part~}%...............          uppercase singular (sentence start)
+\def\RSPartstxt{Parts~}%.............          uppercase plural   (sentence start)
+\def\RSchaptxt{Chapter~}%............ Chapter  lowercase singular
+\def\RSchapstxt{Chapters~}%..........          lowercase plural
+\def\RSChaptxt{Chapter~}%............          uppercase singular (sentence start)
+\def\RSChapstxt{Chapters~}%..........          uppercase plural   (sentence start)
+\def\RSappendixname{appendix~}%...... Appendix lowercase singular
+\def\RSappendicesname{appendices~}%..          lowercase plural
+\def\RSAppendixname{Appendix~}%......          uppercase singular (sentence start)
+\def\RSAppendicesname{Appendices~}%..          uppercase plural   (sentence start)
+\def\RSsectxt{section~}%............. Section  lowercase singular
+\def\RSsecstxt{sections~}%...........          lowercase plural
+\def\RSSectxt{Section~}%.............          uppercase singular (sentence start)
+\def\RSSecstxt{Sections~}%...........          uppercase plural   (sentence start)
+\def\RSeqtxt{equation~}%............. Equation lowercase singular
+\def\RSeqstxt{equations~}%...........          lowercase plural
+\def\RSEqtxt{Equation~}%.............          uppercase singular (sentence start)
+\def\RSEqstxt{Equations~}%...........          uppercase plural   (sentence start)
+\def\RSfigtxt{figure~}%.............. Figure   lowercase singular
+\def\RSfigstxt{figures~}%............          lowercase plural
+\def\RSFigtxt{Figure~}%..............          uppercase singular (sentence start)
+\def\RSFigstxt{Figures~}%............          uppercase plural   (sentence start)
+\def\RStabtxt{table~}%............... Table    lowercase singular
+\def\RStabstxt{tables~}%.............          lowercase plural
+\def\RSTabtxt{Table~}%...............          uppercase singular (sentence start)
+\def\RSTabstxt{Tables~}%.............          uppercase plural   (sentence start)
+\def\RSlistingtxt{listing~}%......... Listing  lowercase singular
+\def\RSlistingstxt{listings~}%.......          lowercase plural
+\def\RSListingtxt{Listing~}%.........          uppercase singular (sentence start)
+\def\RSListingstxt{Listings~}%.......          uppercase plural   (sentence start)
+\def\RSlinetxt{line~}%............... Line     lowercase singular
+\def\RSlinestxt{lines~}%.............          lowercase plural
+\def\RSLinetxt{Line~}%...............          uppercase singular (sentence start)
+\def\RSLinestxt{Lines~}%.............          uppercase plural   (sentence start)
+\def\RSfootntxt{footnote~}%.......... Footnote lowercase singular
+\def\RSfootnstxt{footnotes~}%........          lowercase plural
+\def\RSFootntxt{Footnote~}%..........          uppercase singular (sentence start)
+\def\RSFootnstxt{Footnotes~}%........          uppercase plural   (sentence start)
+%%-- TEMPLATE FOR PARTS -------------------------
+   \newref{part}{%
+      name    = \RSparttxt,
+      names   = \RSpartstxt,
+      Name    = \RSParttxt,
+      Names   = \RSPartstxt,
+      rngtxt  = \RSrngtxt,
+      lsttxt  = \RSlsttxt}
+%%-- TEMPLATE FOR CHAPTERS ----------------------
+   \newref{chap}{%
+      name    = \RSchaptxt,
+      names   = \RSchapstxt,
+      Name    = \RSChaptxt,
+      Names   = \RSChapstxt,
+      rngtxt  = \RSrngtxt,
+      lsttxt  = \RSlsttxt}
+%%-- TEMPLATE FOR SECTIONS ----------------------
+   \newref{sec}{%
+      name      = \RSsectxt,
+      names     = \RSsecstxt,
+      Name      = \RSSectxt,
+      Names     = \RSSecstxt,
+      %refcmd    = {\S\ref{#1}},
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR SUBSECTIONS -------------------
+   \newref{subsec}{%
+      name      = \RSsectxt,
+      names     = \RSsecstxt,
+      Name      = \RSSectxt,
+      Names     = \RSSecstxt,
+      %refcmd    = {\S\ref{#1}},
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR APPENDICES --------------------
+  \newref{app}{%
+      name      = \RSappendixname,
+      names     = \RSappendicesname,
+      Name      = \RSAppendixname,
+      Names     = \RSAppendicesname,
+      %refcmd    = {\S\ref{#1}},
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR EQUATIONS ---------------------
+   \newcommand*{\RSeqrefform}[1]{\textup{(\ref{#1})}}
+   \@ifpackageloaded{amsmath}
+      {\NewCommandCopy\AMSeqref\eqref
+       \expandafter\let\csname eqref \endcsname\@undefined
+       \let\eqref\@undefined}%
+      {}%
+   \newref{eq}{%
+      name      = \RSeqtxt,
+      names     = \RSeqstxt,
+      Name      = \RSEqtxt,
+      Names     = \RSEqstxt,
+      refcmd    = \RSeqrefform{#1},
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+   \NewCommandCopy\RSeqref\eqref
+   \let\eqref\@undefined
+   \AtBeginDocument{%
+      \@ifpackageloaded{amsmath}
+         {\RS@ifundefined{AMSeqref}{\NewCommandCopy\AMSeqref\eqref}{}%
+          \RenewCommandCopy\RSeqrefform\AMSeqref}%
+         {}%
+      \DeclareCommandCopy\eqref\RSeqref}
+%%-- TEMPLATE FOR FIGURES -----------------------
+   \newref{fig}{%
+      name      = \RSfigtxt,
+      names     = \RSfigstxt,
+      Name      = \RSFigtxt,
+      Names     = \RSFigstxt,
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR TABLES ------------------------
+   \newref{tab}{%
+      name      = \RStabtxt,
+      names     = \RStabstxt,
+      Name      = \RSTabtxt,
+      Names     = \RSTabstxt,
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR LISTINGS ----------------------
+   \newref{lis}{%
+      name      = \RSlistingtxt,
+      names     = \RSlistingstxt,
+      Name      = \RSListingtxt,
+      Names     = \RSListingstxt,
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR LINES -------------------------
+   \newref{line}{%
+      name      = \RSlinetxt,
+      names     = \RSlinestxt,
+      Name      = \RSLinetxt,
+      Names     = \RSLinestxt,
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+%%-- TEMPLATE FOR FOOTNOTES ---------------------
+   \newcommand{\RSfnmark}[1]{%
+      \begingroup
+        \unrestored@protected@xdef\@thefnmark{\ref{#1}}%
+      \endgroup
+      \@footnotemark}
+   \newref{fn}{%
+      name      = \RSfootntxt,
+      names     = \RSfootnstxt,
+      Name      = \RSFootntxt,
+      Names     = \RSFootnstxt,
+      refcmd    = {\ifRSstar\RSfnmark{#1}\else(\ref{#1})\fi},
+      rngtxt    = \RSrngtxt,
+      lsttwotxt = \RSlsttwotxt,
+      lsttxt    = \RSlsttxt}
+\endinput
+%%
+%% End of file `refstyle.def'.
+

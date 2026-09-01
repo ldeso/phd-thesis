@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    node/.style={circle,draw,fill,thick,inner sep=1pt},
+    neuron/.style={node,minimum size=17pt},
+    input neuron/.style={neuron,fill={rgb,255:green,114;blue,178}},
+    hidden neuron/.style={neuron,fill={rgb,255:red,230;green,159}},
+    output neuron/.style={neuron,fill={rgb,255:green,158;blue,115}},
+    every pin edge/.style=thick,
+    every path/.style=thick,
+]
+    %\fill[white,use as bounding box] (-0.85, -1.4) rectangle (5.4, 2.0);
+    \fill[white,use as bounding box] (-1.53, -1.4) rectangle (5.65, 2.0);
+    \node[node,pin=left:{\pgftext[right] {$\vect x$}}] (1-1) at (0,0) {};
+    \foreach \j/\y in {1/1,2/0,3/-1}
+        {
+            \node[input neuron] (2-\j) at (1.3,\y) {};
+            \node[hidden neuron] (3-\j) at (2.6,\y) {};
+        }
+    \node[output neuron,pin=right:{\pgftext[left] {$f_{\mathrm{net}}(\vect x)$}}] (4-1) at (3.9,0) {};
+    \foreach \i/\k/\connectlist in {1/2/{1/1,1/2,1/3},2/3/{1/1,1/2,1/3,2/1,2/2,2/3,3/1,3/2,3/3},3/4/{1/1,2/1,3/1},4/5/{}}
+        \foreach \j/\l in \connectlist
+            \path (\i-\j) edge (\k-\l);
+    \foreach \x in {1.95,3.25}
+        \node[draw] at (\x,1.7) {$\sigma$};
+\end{tikzpicture}
+

@@ -1,0 +1,3295 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties false
+\origin unavailable
+\textclass scrbook
+\use_default_options true
+\begin_modules
+enumitem
+\end_modules
+\maintain_unincluded_children no
+\language english
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment center
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_style plain
+\biblatex_bibstyle authoryear-comp
+\biblatex_citestyle authoryear-comp
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 1
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 2
+\tocdepth 2
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Chapter
+The Julia Language for Designing Physics-Informed Neural Networks
+\begin_inset CommandInset label
+LatexCommand label
+name "chap:julia"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section*
+
+\emph on
+\lang french
+4
+\begin_inset space \enspace{}
+\end_inset
+
+Le langage Julia pour créer des réseaux neuronaux
+\begin_inset Newline newline
+\end_inset
+
+
+\begin_inset Phantom HPhantom
+status open
+
+\begin_layout Plain Layout
+
+\lang french
+4
+\end_layout
+
+\end_inset
+
+
+\begin_inset space \enspace{}
+\end_inset
+
+informés par la physique
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Tous les programmes informatiques développés au cours de cette thèse ont été écrits dans le langage de programmation Julia.
+ L’objectif de ce chapitre est d’adopter un regard critique sur ce choix,
+ en examinant les motivations qui l’ont guidé ainsi que ses conséquences sur les travaux présentés.
+ Bien que ce chapitre aborde de nombreux aspects du langage Julia,
+ il ne cherche pas à être exhaustif ;
+ il se concentre plutôt sur l’expérience propre à cette thèse,
+ en lien avec l’apprentissage automatique,
+ les réseaux neuronaux informés par la physique,
+ et l’imagerie sismique.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+La première section présente le langage Julia et détaille certaines de ses fonctionnalités les plus intéressantes,
+ telles que ses hautes performances et le paradigme de 
+\emph default
+«
+\begin_inset space \thinspace{}
+\end_inset
+
+multiple dispatch
+\begin_inset space \thinspace{}
+\end_inset
+
+»
+\emph on
+,
+ à l’aide de plusieurs exemples courts.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Bien que Julia soit un langage relativement jeune,
+ son système de gestion de paquets ainsi que la facilité d’interopérabilité entre les bibliothèques contribuent à un écosystème riche et en constante évolution.
+ La deuxième section décrit cet écosystème ainsi que certaines des bibliothèques utilisées dans le cadre de cette thèse,
+ et analyse l’impact concret de l’évolution rapide de ces bibliothèques.
+ Cette section est illustrée par la comparaison entre un exemple de réseau de neurones guidé par la physique écrit au début de la thèse en 2020,
+ et une version équivalente développée à la fin de la thèse en 2024.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Enfin,
+ la troisième section examine le cas concret d'un problème de mémoire rencontré lors de l’adaptation du code initialement conçu pour une source unique en imagerie sismique unidimensionnelle (chapitre
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "chap:seis"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+),
+ à un cadre multi-sources en imagerie sismique bidimensionnelle (chapitre
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "chap:spde"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Cette section expose les causes du problème et décrit la solution mise en œuvre,
+ consistant à contourner la dérivation automatique en définissant manuellement un adjoint à la fonction coût,
+ ce qui évite de faire exploser la mémoire nécessaire au calcul du gradient avec l'augmentation du nombre de paramètres du réseau neuronal.
+\end_layout
+
+\begin_layout Section*
+Preamble
+\end_layout
+
+\begin_layout Standard
+All the computer programs made during this thesis were written in the Julia programming language
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "bezansonJuliaFreshApproach2017"
+literal "false"
+
+\end_inset
+
+.
+ The objective of this chapter is to take a critical look at this choice,
+ from its motivations to its consequences for this thesis.
+ Although this chapter presents many different aspects of Julia,
+ our aim is not to be exhaustive but rather to focus on our own experience of the language,
+ which is connected to machine learning,
+ physics-informed neural networks,
+ and seismic imaging.
+\end_layout
+
+\begin_layout Standard
+This chapter is made of three sections.
+ In the first section,
+ we present the Julia programming language and detail some of its most interesting features,
+ such as its high performance and the 
+\begin_inset Quotes eld
+\end_inset
+
+multiple dispatch
+\begin_inset Quotes erd
+\end_inset
+
+ paradigm,
+ with the help of several short examples.
+\end_layout
+
+\begin_layout Standard
+Although Julia is relatively young,
+ its package management system and the relative ease of interoperability between packages lead to a rich ecosystem of rapidly evolving libraries.
+ In the second section,
+ we describe this ecosystem and some of the libraries used in this thesis,
+ and we analyze the impact of rapidly changing libraries in practice for this thesis.
+ We illustrate this section with an example of a physics-informed neural network that we wrote at the beginning of this thesis in
+\begin_inset space ~
+\end_inset
+
+2020 and compare it with the same physics-informed neural network written at the end of this thesis in
+\begin_inset space ~
+\end_inset
+
+2024.
+\end_layout
+
+\begin_layout Standard
+Finally,
+ in the third section,
+ we study the real-life case of a memory scaling problem that we faced as we adapted our code from single-source,
+ single-dimensional seismic imaging
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:seis"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) to multiple-sources,
+ two-dimensional seismic imaging
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:spde"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We explain what caused the scaling problem,
+ and we describe how we solved the problem by bypassing automatic differentiation with a custom adjoint for the loss function that requires less memory to computes its gradient with respect to the parameters of the physics-informed neural network.
+\end_layout
+
+\begin_layout Section
+Presentation of the Julia Programming Language
+\end_layout
+
+\begin_layout Standard
+This first section aims to familiarize the reader with the Julia programming language.
+ We begin this section by giving a general presentation of the Julia language,
+ its main properties,
+ and what differentiates it from other programming Languages.
+ In a second part,
+ we illustrate what we perceive to be some of the most interesting features of Julia with a selection of short made-up examples,
+ as well as one example that is directly taken from our seismic imaging program.
+\end_layout
+
+\begin_layout Subsection
+Origin and Specific Features of Julia
+\end_layout
+
+\begin_layout Standard
+Julia is a relatively new programming language created only twelve years ago,
+ in
+\begin_inset space ~
+\end_inset
+
+2012,
+ by 
+\begin_inset CommandInset citation
+LatexCommand citeauthor
+key "bezansonJuliaFreshApproach2017"
+literal "false"
+
+\end_inset
+
+ at the Massachusetts Institute of Technology
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "bezansonAbstractionTechnicalComputing2015,bezansonJuliaFreshApproach2017"
+literal "false"
+
+\end_inset
+
+.
+ Although Julia is designed as a general-purpose programming language,
+ its largest domain of application is numerical computing for scientific research,
+ where it is used in several fields including seismic imaging
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "witteLargescaleFrameworkSymbolic2019,louboutinLearnedMultiphysicsInversion2023"
+pretextlist "witteLargescaleFrameworkSymbolic2019	louboutinLearnedMultiphysicsInversion2023"
+posttextlist "witteLargescaleFrameworkSymbolic2019	louboutinLearnedMultiphysicsInversion2023"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Julia is a compiled language,
+ which means that programs written by the user are translated to efficient machine code before their execution.
+ Contrary to languages such as Fortran,
+ C,
+ or Rust,
+ where an entire program must be compiled into a binary file before it can be executed,
+ Julia offers a read-eval-print loop (REPL) that allows quickly and interactive evaluation of Julia statements.
+ We found this extremely useful for developing and debugging programs by running them line by line,
+ for example.
+\end_layout
+
+\begin_layout Standard
+Another defining property of Julia is that it is a dynamically typed language,
+ which means that the types of variables do not have to be specified in method definitions,
+ and unspecified types are inferred by the compiler.
+ Although dynamical typing can hinder performance when unspecified types are inferred at runtime,
+ the Julia compiler is able to infer types in what we call 
+\emph on
+type-stable
+\emph default
+
+\begin_inset Index idx
+range none
+pageformat default
+status collapsed
+
+\begin_layout Plain Layout
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\nospellcheck off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+type-stable
+\end_layout
+
+\end_inset
+
+ methods at compile time,
+ before their compilation into machine code.
+ This allows the compiler to generate type-specific machine code that is just as fast as code that would be generated by statically typed languages.
+ This behavior is closely tied to a unique feature of Julia,
+ which distinguishes it the most from other programming languages,
+ called 
+\emph on
+multiple dispatch
+\emph default
+.
+ We will present the multiple dispatch feature in detail in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "subsec:julia-pres-ex"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+The last property that we would like to highlight is the fact that Julia is a garbage-collected language,
+ which means that the user is not responsible for freeing heap memory that is no longer required by a program.
+ This comes at a cost,
+ a every clock cycle used by the garbage collector to keep track of,
+ allocate and free heap memory is a clock cycle that is not used to perform numerical computations.
+ As a result,
+ to reach the highest possible performance,
+ the user needs to have a very clear idea of what parts of a program will lead to allocations.
+ We found this to be one of the trickiest aspects of programming in Julia,
+ as it is not always clear where heap memory allocations are happening.
+\end_layout
+
+\begin_layout Standard
+Nevertheless,
+ Julia programs that are written with a controlled number of allocations and type-stable methods can be extremely fast,
+ and Julia programs have already been run on supercomputers exceeding one petaflop per second
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "regierApproximateInferenceConstructing2019"
+literal "false"
+
+\end_inset
+
+.
+ Furthermore,
+ benchmarks have found some stiff and non-stiff differential equations solvers written in Julia to be orders of magnitude faster than equivalent solvers written in Fortran,
+ Matlab and R
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "rackauckasConfederatedModularDifferential2019"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+We are now going to illustrate some of these properties with short program listings.
+ We recommend visiting the Julia website for more details about Julia
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "bezansonOfficialWebsiteJulia2024"
+literal "false"
+
+\end_inset
+
+,
+ as well as its documentation,
+ community forums and tutorials
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "bezansonJuliaDocumentation2024,bezansonJuliaCommunity2024,bezansonJuliaTutorials2024"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Selected Examples
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:julia-pres-ex"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+The aim of this section is to illustrate some the most important properties of Julia discussed earlier with a selection of simple and short examples.
+\end_layout
+
+\begin_layout Subsubsection
+Multiple Dispatch
+\begin_inset Index idx
+range none
+pageformat default
+status collapsed
+
+\begin_layout Plain Layout
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\nospellcheck off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+multiple dispatch
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+As we evoked in the previous section,
+ one of the most defining features of Julia is called 
+\emph on
+multiple dispatch
+\emph default
+.
+ In short,
+ this feature refers to the capacity of the Julia compiler to compile methods that are specifically optimized for the types of their arguments.
+ For example,
+ we can write three different methods with the same name but accepting a different argument type to compute the Euclidean norm of a vector
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-dispatch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Whenever we need to compute the norm of a new vector
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+,
+ the Julia compiler will use the type of the elements of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ to choose which of these three methods to compile and evaluate,
+ or to 
+\emph on
+dispatch
+\emph default
+ to.
+ Although compilation takes time,
+ it only happens the first time that a method is called with a collection of multiple argument types,
+ which we call the method's 
+\emph on
+type signature
+\emph default
+
+\begin_inset Index idx
+range none
+pageformat default
+status collapsed
+
+\begin_layout Plain Layout
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\nospellcheck off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+type signature
+\end_layout
+
+\end_inset
+
+.
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/norm-dispatch.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 41\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 41\\relax},caption={[Euclidean norm methods for three different input types]A function written in Julia to compute the Euclidean norm of a vector~$\\vect{v}$. We define three methods, the first one for cases where~$\\vect{v}$ has integer elements~({\\lineref[s]{julia-norm-dispatch-int-start}}--\\lineref*{julia-norm-dispatch-int-end}), another one for cases where~$\\vect{v}$ has double-precision floating-point elements~({\\lineref[s]{julia-norm-dispatch-float64-start}}--\\lineref*{julia-norm-dispatch-float64-end}), and a third one for cases where~$\\vect{v}$ has single-precision floating-point elements~({\\lineref[s]{julia-norm-dispatch-float32-start}}--\\lineref*{julia-norm-dispatch-float32-end}). These methods only differ on their first line, where a variable~$s$ is initialized to zero of the same respective type~({\\lineref[s]{julia-norm-dispatch-int-init}}, \\lineref*{julia-norm-dispatch-float64-init}, and~\\lineref*{julia-norm-dispatch-float32-init}). In a for loop after this initialization~({\\lineref[s]{julia-norm-dispatch-int-for-start}}--\\lineref*{julia-norm-dispatch-int-for-end}), each element~$x$ of~$\\vect{v}$ is squared and the result is cummulatively added to~$s$~(\\lineref{julia-norm-dispatch-int-square}). The function returns the result of its last line, the square root of~$s$~(\\lineref{julia-norm-dispatch-int-sqrt}).},label={lis:julia-norm-dispatch}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+As the entire Julia language is built around multiple dispatch and an efficient parametric type system,
+ it is often relatively easy and recommended to write functions that do not restrict which argument type they are expecting,
+ but rather use that type to generate efficient code.
+ For example,
+ in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-dispatch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the only difference between the three methods is their first line,
+ where a variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $s$
+\end_inset
+
+ of the same type as the elements of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ is initialized to zero.
+ Instead of writing a separate method for each possible element type of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+,
+ we prefer to write a single generic method that uses this element type to initialize
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $s$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Every time this generic method is called with a new type signature,
+ the Julia compiler will generate new efficient machine code,
+ which incidentally does not contain any type checking logic.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/norm-loop.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 23\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 23\\relax},caption={[Euclidean norm method accepting any input type]The same function as in \\lisref{julia-norm-dispatch}, but instead of writing multiple methods, we write a single method that accepts a vector~$\\vect{v}$ of any element type and initializes a variable~$s$ to zero of the same type~(\\lineref{julia-norm-loop-init}). Every time this function is called with a vector~$\\vect{v}$ of a new element type, the Julia compiler will compile a new method optimized for this type.},label={lis:julia-norm-loop}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+As a more practical example,
+ we show how we used multiple dispatch to write a function that computes marginal variance differently based on the values of the dimension
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $d$
+\end_inset
+
+ and order parameter
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\alpha$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-marginal-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We use this function in seismic imaging to efficiently compute the Matérn covariance of a velocity model an apply a Tikhonov regularization to velocity model predictions,
+ as seen in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "subsec:seis-tikhonov"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "maternSpatialVariation1986,lindgrenExplicitLinkGaussian2011"
+pretextlist "maternSpatialVariation1986"
+posttextlist "maternSpatialVariation1986"
+literal "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/marginal-var.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 61\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 61\\relax},caption={[Marginal variance methods]A function that computes the marginal variance with the scale parameter~$\\kappa$, dimension~$d$, and order parameter~$\\alpha$~\\autocite{lindgrenExplicitLinkGaussian2011}. A first method acts as an entry point~({\\lineref[s]{julia-marginal-var-entry-start}}--\\lineref*{julia-marginal-var-entry-end}) and simply calls another method of the same name, but where the dimension~$d$ and order parameter~$\\alpha$ are converted to “value types”~(\\lineref{julia-marginal-var-convert}). As a consequence, through multiple dispatch, the Julia compiler is able to call a different method depending on the values of~$d$ and~$\\alpha$. We define methods for the special cases where~${d=1}$ and~${\\alpha=2}$~({\\lineref[s]{julia-marginal-var-1-2-start}}--\\lineref*{julia-marginal-var-1-2-end}) and where~${d=2}$ and~${\\alpha=2}$~({\\lineref[s]{julia-marginal-var-2-2-start}}--\\lineref*{julia-marginal-var-2-2-end}), and a generic method that is called with any other values of~$d$ and~$\\alpha$ but is much more computationally intensive~({\\lineref[s]{julia-marginal-var-generic-start}}--\\lineref*{julia-marginal-var-generic-end}).},label={lis:julia-marginal-var}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsubsection
+\begin_inset Quotes eld
+\end_inset
+
+Just-Ahead-of-Time
+\begin_inset Quotes erd
+\end_inset
+
+ Compilation
+\end_layout
+
+\begin_layout Standard
+Although Julia offers the possibility to evaluate a program line by line in a read-eval-print loop
+\begin_inset space ~
+\end_inset
+
+(REPL),
+ evaluated code is always compiled ahead of time.
+ This means that,
+ unlike programs written in interpreted languages like Python,
+ programs written in pure Julia and can use all language features,
+ such as for loops,
+ without any speed penalty.
+ For example,
+ using the method from 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ to compute the Euclidean norm of a vector of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+ normally distributed random elements takes
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+qty{
+\end_layout
+
+\end_inset
+
+4.60(0.53)
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\backslash
+micro
+\backslash
+second}
+\end_layout
+
+\end_inset
+
+ in Julia,
+ compared to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+qty{
+\end_layout
+
+\end_inset
+
+189(4)
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\backslash
+micro
+\backslash
+second}
+\end_layout
+
+\end_inset
+
+ for the same method written in pure Python.
+\end_layout
+
+\begin_layout Subsubsection
+Achieving High Performance in Julia
+\end_layout
+
+\begin_layout Standard
+Writing programs in the Julia language may be relatively easy,
+ but a low-level understanding of computers is often required to achieve the highest performance.
+ To give a first example,
+ we look at a case where we want to write a Euclidean norm method that also works with vectors living on the graphics processing unit
+\begin_inset space ~
+\end_inset
+
+(GPU).
+ As for these vectors,
+ array indexing operations are very slow,
+ we want to avoid computing the Euclidean norm in a for loop like we did in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+We write an alternative method to compute an Euclidean norm where,
+ instead of squaring the elements of a vector
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ in a for loop,
+ we directly apply a vectorized squaring operation on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-vect"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Although this new definition avoids array indexing,
+ it requires allocating memory to hold the result of the element-wise squaring operation on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+.
+ As a consequence,
+ when we run this vectorized method under the same conditions as the method previously defined in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we find that the extra memory allocation give this new method a longer and much more unpredictable execution time
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "tab:julia-performance"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/norm-vect.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 21\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 21\\relax},caption={[Euclidean norm method using vectorization]The same function as in \\lisref{julia-norm-loop}, but instead of writing the squaring in an explicit loop, we write it as vectorized operation on the vector~$\\vect{v}$~(\\lineref{julia-norm-vect-slow}). The function returns the square root of the sum of the elements of the resulting vector.},label={lis:julia-norm-vect}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Fortunately,
+ there is a way to write an Euclidean norm that is vectorized and also does not allocate
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-fast"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Compared to 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-vect"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ in this new definition we square the elements of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ at the same time as we compute their sum,
+ which is done by specifying an anonymous squaring function as the first argument of the sum method.
+ Not only this prevents memory allocations,
+ but the Julia compiler is able to further optimize this method causing it to have a shorter execution time than the one from 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ that used a for loop
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "tab:julia-performance"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/norm-fast.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 30\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 30\\relax},caption={[Non-allocating Euclidean norm method using vectorization]The same function as in \\lisref{julia-norm-vect}, but we write an anonymous function to square the elements of the vector~$\\vect{v}$ while computing their sum~(\\lineref{julia-norm-vect-slow}).},label={lis:julia-norm-fast}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Finally,
+ in order to reach the highest performance,
+ we can write the Euclidean norm with for loop like in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ but with an extra a macro annotation that allows the Julia compiler to use 
+\begin_inset Quotes eld
+\end_inset
+
+single instruction,
+ multiple data
+\begin_inset Quotes erd
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(SIMD) instructions available in modern central processing units
+\begin_inset space ~
+\end_inset
+
+(CPU).
+ Although this way of vectorizing computations is not available on graphics processing units,
+ under the same conditions as earlier this results in the method with the shortest execution time so far
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "tab:julia-performance"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/norm-simd.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 23\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 23\\relax},caption={[Non-allocating Euclidean norm method using SIMD vectorization]The same function as in \\lisref{julia-norm-loop}, but we annotate the for loop~(\\lineref{julia-norm-simd}) to allow the Julia compiler to vectorize the computation using “single instruction, multiple data”~(SIMD) instructions available in modern computers.},label={lis:julia-norm-simd}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+To give a second example,
+ we look a hypothetical case where we would like to compute the Euclidean norm of a vector
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ excluding its first and last elements.
+ We create a first method for this task by copying the definition from 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ and adding a line where we index a slice of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ that excludes its first and last element
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-altnorm-copy"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We assign the result to a vector
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and use this vector to compute the Euclidean norm.
+ It may come as a surprise to the reader that the resulting method is much slower due to the allocation of memory
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "tab:julia-performance"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Indeed,
+ unlike some other programming languages,
+ indexing slices of arrays in Julia copies data to a new array by default!
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/altnorm-copy.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 24\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 24\\relax},caption={[Alternative Euclidean norm method]The same function as in \\lisref{julia-norm-loop}, except that the norm is computed on a vector~$\\vect{u}$ that is the same as~$\\vect{v}$ but excludes its first and last elements~(\\lineref{julia-altnorm-copy}).},label={lis:julia-altnorm-copy}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+We annotate to the indexing expression to produce a view instead of a copy
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-altnorm-view"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ As expected,
+ the resulting method does not allocate memory and is almost as fast as the original Euclidean norm from 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-norm-loop"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "tab:julia-performance"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/altnorm-view.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 24\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 24\\relax},caption={[Non-allocating alternative Euclidean norm method]The same function as in \\lisref{julia-altnorm-copy}, except that the vector~$\\vect{u}$ is not initialized as a copy but as a view of the relevant elements of~$\\vect{v}$~(\\lineref{julia-altnorm-view}).},label={lis:julia-altnorm-view}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float table
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Tabular
+<lyxtabular version="3" rows="7" columns="3">
+<features tabularvalignment="middle">
+<column alignment="center" valignment="top">
+<column alignment="right" valignment="top">
+<column alignment="right" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Function
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Time
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+unit{
+\backslash
+micro
+\backslash
+second}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Allocations
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+norm
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $4.60\pm0.53$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+norm_vect
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $6.44\pm4.35$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $2$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+norm_fast
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.77\pm0.06$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+norm_simd
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0.59\pm0.04$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+altnorm_copy
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $10.10\pm6.87$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" topline="true" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $2$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+{
+\backslash
+lstinline|
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status open
+
+\begin_layout Plain Layout
+
+altnorm_view
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+|}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" leftline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $4.67\pm0.55$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="right" valignment="top" bottomline="true" leftline="true" rightline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+\begin_inset Formula $0$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Performance of different Euclidean norm methods written in Julia
+\end_layout
+
+\end_inset
+
+Execution time and estimated number of allocations when calling different functions with a vector of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+normally distributed double-precision elements that lives on the central processing unit
+\begin_inset space ~
+\end_inset
+
+(CPU).
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:julia-performance"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+We conclude that thanks to its relatively easy syntax and its convenient read-eval-print loop (REPL),
+ Julia seems like a good choice for writing short programs typically used for testing scientific hypotheses.
+ However,
+ an extensive knowledge about the Julia language and low-level numerical computations is required to reach the highest possible performance.
+\end_layout
+
+\begin_layout Section
+An Ecosystem of Libraries in Rapid Evolution
+\end_layout
+
+\begin_layout Standard
+This second section aims to offer a glimpse into the rich ecosystem of libraries in Julia,
+ from a perspective connected to machine learning,
+ physics-informed neural networks and seismic imaging.
+ In the first part of this section,
+ we give a general description of this ecosystem,
+ and we describe its impact on this thesis.
+ In the second part,
+ we illustrate the rapid evolution of Julia and its libraries with an example of a physics-informed neural network written at the beginning of this thesis in
+\begin_inset space ~
+\end_inset
+
+2020,
+ and we compare this example with the same physics-informed neural network written at the end of this thesis in
+\begin_inset space ~
+\end_inset
+
+2024.
+\end_layout
+
+\begin_layout Subsection
+Impact of the Julia Ecosystem on This Thesis
+\end_layout
+
+\begin_layout Standard
+One of the most sensible reasons to choose a programming language is its community.
+ Due to its relatively easy syntax,
+ its flexible multiple dispatch paradigm and its excellent package management system,
+ the Julia language has seen the creation of thousands of libraries.
+\end_layout
+
+\begin_layout Subsubsection
+Libraries of Interest
+\end_layout
+
+\begin_layout Standard
+A large collection of libraries created under the umbrella name of 
+\begin_inset Quotes eld
+\end_inset
+
+SciML
+\begin_inset Quotes erd
+\end_inset
+
+,
+ for scientific machine learning,
+ are of particular interest in the context of this thesis.
+ These libraries are broadly aimed at solving scientific problems with machine learning,
+ including but not limited to differential equation solving
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "rackauckasDifferentialEquationsjlPerformantFeatureRich2017"
+literal "false"
+
+\end_inset
+
+,
+ sensitivity analysis
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "rackauckasUniversalDifferentialEquations2021"
+literal "false"
+
+\end_inset
+
+,
+ symbolic-numeric computation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "maModelingToolkitComposableGraph2022"
+literal "false"
+
+\end_inset
+
+,
+ uncertainty quantification
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "dixitGlobalSensitivityjlPerformantParallel2022"
+literal "false"
+
+\end_inset
+
+,
+ and symbolic learning
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "martensenDataDrivenDiffEqDataDriven2024"
+literal "false"
+
+\end_inset
+
+.
+ One of these libraries,
+ called NeuralPDE
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "zubovNeuralPDEAutomatingPhysicsInformed2021"
+literal "false"
+
+\end_inset
+
+,
+ allows constructing physics-informed networks to solve arbitrarily complex partial differential equations.
+ This is the main library that we used to create physics-informed neural networks for seismic imaging.
+\end_layout
+
+\begin_layout Standard
+Another very relevant ecosystem for this thesis is the one of 
+\emph on
+automatic differentiation
+\emph default
+ libraries in Julia.
+ Although to this day,
+ most machine learning libraries written in Julia use the same reverse-mode automatic differentiation library by default called Zygote
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "innesDonUnrollAdjoint2019"
+literal "false"
+
+\end_inset
+
+,
+ several newer libraries have been created.
+ One of them is a general automatic differentiation library called Enzyme that works directly at the LLVM compiler level and is therefore able to differentiate programs written in a variety of languages such as C,
+ C++,
+ Fortran,
+ TensorFlow and Rust
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "mosesInsteadRewritingForeign2020,mosesScalableAutomaticDifferentiation2022"
+pretextlist "mosesInsteadRewritingForeign2020"
+posttextlist "mosesInsteadRewritingForeign2020"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsubsection
+One ore Several Ecosystems?
+\end_layout
+
+\begin_layout Standard
+In theory,
+ Julia's type system and its multiple dispatch paradigm make it relatively easy to create libraries that are easily composable.
+ In practice,
+ there are obvious practical advantages to developing a collection of related libraries in-house,
+ at the same organization.
+ We found that this led to the creation of several arguably isolated frameworks.
+ Some examples are the SciML framework discussed earlier developed at the Massachusetts Institute of Technology,
+ the Knet deep learning framework developed at the Koç University
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "yuretKnetBeginningDeep2016"
+literal "false"
+
+\end_inset
+
+,
+ and the JUDI seismic modeling framework developed at the SLIM Group in the Georgia Institute of Technology
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "witteLargescaleFrameworkSymbolic2019"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Although this multiplicity of isolated frameworks is unfortunate,
+ it is probably unavoidable and we remark that these frameworks might still be more interconnected than they would be in any other programming language than Julia,
+ thanks to the existence of libraries made to be shared and extended such as the ChainRules library
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "whiteChainRulesForwardReverse2024"
+literal "false"
+
+\end_inset
+
+ and the DifferentiationInterface library
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "dalleDifferentiationInterfaceInterfaceVarious2024"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+A Physics-Informed Neural Network in Julia,
+ Then and Now
+\end_layout
+
+\begin_layout Standard
+Choosing to program in Julia entails participating in a rich ecosystem of cutting-edge libraries.
+ We found that one of the largest consequences of this choice is the need to frequently update our code in order to be able to use the latest features of the language and these libraries.
+\end_layout
+
+\begin_layout Standard
+To illustrate this aspect,
+ we share a small program written at the beginning of this thesis in
+\begin_inset space ~
+\end_inset
+
+2020,
+ for the version 1.5.3 of Julia,
+ and whose aim is to find an approximation of the sine function from four points of observed data with a physics-informed neural network
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-old"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ This short Julia program is identical in functionality to a newer version that we already showed in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:bg"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ written at the end of this thesis in
+\begin_inset space ~
+\end_inset
+
+2024,
+ for the version
+\begin_inset space ~
+\end_inset
+
+1.10.5 of Julia
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We refer to 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "sec:bg-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:bg"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ for a detailed,
+ line-by-line explanation of this program.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/sin-old.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 64\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 64\\relax},caption={[Approximation of a sine function by a PINN as written in 2020]Approximation of the sine function from four points of observed data by a physics-informed neural network. Written in 2020 for Julia~1.5.3 and the libraries Flux~0.11.6 and Zygote~0.6.12~(to be compared with \\lisref{julia-sin-new}).},label={lis:julia-sin-old}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/sin-new.jl"
+lstparams "float,caption={[Approximation of a sine function by a PINN as written in 2024]Same as in \\lisref{julia-sin-old}, but written in~2024 for Julia~1.10.5 and the libraries Lux~1.0.5, Optimisers~0.3.3, and Zygote~0.6.70~(identical to \\lisref{bg-sin-direct} in \\chapref{bg}).},label={lis:julia-sin-new}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Apart from a few differences in the standard library of Julia such as a new way to call the range function
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-old-x
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+),
+ most of the differences between these two versions stem from the switch from an deep learning library where neural networks and their parameters are defined implicitly,
+ called Flux
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "innesFashionableModellingFlux2018"
+literal "false"
+
+\end_inset
+
+,
+ to a library where they are defined explicitly,
+ called Lux
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand autocite
+key "palLuxExplicitParameterization2024"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+The first notable difference between the versions of the program is in the way a neural network architecture is defined.
+ We can see in the older version of the program that defining a neural network architecture with Flux also implicitly defines its parameters
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-old"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref[s]{
+\end_layout
+
+\end_inset
+
+julia-sin-old-arch-start
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+–
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref*{
+\end_layout
+
+\end_inset
+
+julia-sin-old-arch-end
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ Furthermore,
+ the Flux library always initializes neural network parameters with a simple-precision floating-point element type,
+ and we need manually convert them to double precision.
+ In contrast,
+ we can see in the newer version of the program that defining a neural network architecture with Lux literally only defines its architecture
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref[s]{
+\end_layout
+
+\end_inset
+
+julia-sin-new-arch-start
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+–
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref*{
+\end_layout
+
+\end_inset
+
+julia-sin-new-arch-end
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ To initialize the parameters of the neural network,
+ we need to make another explicit function call
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-new-params
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+A second notable difference is that,
+ in the older version of the program,
+ the nested derivative of the neural network with respect to its input was computed using the pushforward method from the automatic diffrentiation library Zygote
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-old"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref[s]{
+\end_layout
+
+\end_inset
+
+julia-sin-old-deriv-start
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+–
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref*{
+\end_layout
+
+\end_inset
+
+julia-sin-old-deriv-end
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ In
+\begin_inset space ~
+\end_inset
+
+2024,
+ this pushforward method does not work anymore and is no longer supported.
+ Thankfully,
+ the Lux library offers a method that automatically takes care of the automatic differentiation backend for this type of nested differentiation
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref[s]{
+\end_layout
+
+\end_inset
+
+julia-sin-new-deriv-start
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+–
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref*{
+\end_layout
+
+\end_inset
+
+julia-sin-new-deriv-end
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+A third relatively minor difference is that,
+ in the older version,
+ we used the Adam optimizer implementation from the Flux library,
+ which also implicitly sets up the optimizer state
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-old"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-old-opt
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ In the newer version,
+ we use the Adam implementation from the Optimisers library,
+ which requires setting its state explicitly
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-new-opt-state
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+Finally,
+ the last notable difference between the two versions of the program is in the training loop.
+ In the older version,
+ taking the gradients of the loss with respect to the parameters of the neural networks and updating those parameters was done implicitly by calling a single method in the training loop
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-old"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-old-update
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+ In the newer version of the program,
+ we explicitly take the gradients of the loss with respect to the parameters of the neural network by calling a specific method for this purpose
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-new-grad
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+),
+ and we make another explicit call to the optimizer to update the parameters of the neural network
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-sin-new"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lineref{
+\end_layout
+
+\end_inset
+
+julia-sin-new-update
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+With this short example,
+ we hope that we gave a realistic impression of our experience with respect to the number of changes that may occur to a piece of Julia code over the years,
+ and we hope that the reader will have a good idea of what this represents in larger codebases such as a seismic imaging program.
+ Our opinion is that large changes in the language and libraries are now not happening anymore,
+ and Julia has probably reached enough maturity to be considered stable.
+\end_layout
+
+\begin_layout Section
+Achieving Higher Performance in Practice
+\end_layout
+
+\begin_layout Standard
+The aim of this third section is to give a example of a performance problem,
+ that is directly related to our use of automatic differentiation for training physics-informed neural networks.
+ As we will explain in the first two parts of this section,
+ we faced a memory scaling issue while adapting our code from single-source,
+ single-dimensional seismic imaging
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:seis"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) to multiple-sources,
+ two-dimensional seismic imaging
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:spde"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ In the last part of this section,
+ we explain our solution to the problem which involves defining a custom adjoint for the physics-informed loss function to bypass fully automatic differentiation.
+\end_layout
+
+\begin_layout Subsection
+From Single-Source to Multiple-Sources Seismic Imaging
+\end_layout
+
+\begin_layout Standard
+Recalling 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:bg"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the quality of a prediction made by a physics-informed neural network is evaluated by a loss function that is a linear combination of different loss terms.
+ One of these loss term measures the data fit,
+ while the other terms measure how well a predicted solution respects physics,
+ and how well it respects one or several boundary conditions.
+\end_layout
+
+\begin_layout Standard
+As detailed in 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "chap:seis"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ solving a seismic imaging problem with a physics-informed neural network involves evaluating a loss function where one of the terms measures the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ or how well a predicted wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and velocity model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ satisfy the wave equation.
+ In our case,
+ we define this physical misfit term as the mean squared error between the two sides of the wave equation
+\begin_inset Formula 
+\begin{equation}
+\frac{1}{\vect v^{2}}\dtt{\vect u}-\lapl\vect u=f_{\vect s}(t)\delta(\vect x-\vect s)\mbox{,}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $f_{\vect s}(t)$
+\end_inset
+
+ is a source term and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\delta(\vect x-\vect s)$
+\end_inset
+
+ is the Dirac delta function evaluated at the source position
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect s$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+While,
+ so far,
+ we have worked with a velocity model and a wavefield defined in only one spatial dimension,
+ we would like to switch to a velocity model that varies across two dimensions.
+ In order to ensure that the seismic imaging problem remains well posed,
+ we change its definition to include more than one seismic source.
+ In the new definition,
+ several seismic sources are firing independently from each other in the velocity model,
+ each of them responsible for a different wavefield.
+ This translates to the system of equations
+\begin_inset Formula 
+\begin{align}
+\frac{1}{\vect v^{2}}\dtt{\vect u_{1}}-\lapl\vect u_{1} & =f_{\vect s_{1}}(t)\delta(\vect x-\vect s_{1})\mbox{,}\\
+\frac{1}{\vect v^{2}}\dtt{\vect u_{2}}-\lapl\vect u_{2} & =f_{\vect s_{2}}(t)\delta(\vect x-\vect s_{2})\mbox{,}\\
+ & \enspace\vdots\nonumber \\
+\frac{1}{\vect v^{2}}\dtt{\vect u_{n}}-\lapl\vect u_{n} & =f_{\vect s_{n}}(t)\delta(\vect x-\vect s_{n})\mbox{,}
+\end{align}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $n$
+\end_inset
+
+ is the number of sources.
+\end_layout
+
+\begin_layout Standard
+We make two observations.
+ First,
+ to use physics-informed neural networks to solve this multiple-source seismic imaging problem,
+ we need to represent each wavefield with a separate neural network.
+ Second,
+ considering that the physical misfits that are associated with each seismic source are defined as their separate loss terms,
+ the number of loss terms in the total loss increases linearly with the number of sources.
+\end_layout
+
+\begin_layout Subsection
+A Memory Scaling Issue with Multiple Seismic Sources
+\end_layout
+
+\begin_layout Standard
+We expect the memory required to be proportional with the number of sources as,
+ for each source,
+ we need to initialize a separate neural network to represent its wavefield.
+ However,
+ in our first multiple-sources implementation,
+ we were faced with the issue that the memory required by our program was twice higher than expected!
+\end_layout
+
+\begin_layout Standard
+To understand why this happened,
+ we show a simplified version of the method that we used to compute the total value of the loss,
+ based on the list of loss terms,
+ their weights,
+ and the parameters of the physics-informed neural networks
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-loss-only"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We see that in this method,
+ the value of the loss function is obtained as the sum of the values of the weighted loss terms.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/loss-only.jl"
+lstparams "float,xleftmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 52\\relax},xrightmargin={\\dimexpr 0.5\\columnwidth - 0.5\\bfem * 52\\relax},caption={[PINN loss function method]A function that computes the total loss of a physics-informed neural network, given a list of functions to compute the different loss terms, their associated weights, and the parameters~$\\vect{v}$ of the physics-informed neural network.},label={lis:julia-loss-only}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+To train our physics-informed neural networks,
+ we used reverse-mode automatic differentiation to compute the gradients of the loss with respect to the parameters of the networks\SpecialChar endofsentence
+ The problem is that,
+ in the adjoint of the method from 
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-loss-only"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ that was generated by automatic differentiation,
+ the gradient of the loss was computed as a sum of the gradients of the different loss terms
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-loss-auto"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ This means that,
+ before summing the different terms,
+ the program needed to allocate enough memory to compute the gradients of all the loss terms at once!
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/loss-auto.jl"
+lstparams "float,caption={[Adjoint of the PINN loss function obtained by automatic differentiation]A custom adjoint for the loss function in \\lisref{julia-loss-only} that is equivalent to an adjoint generated by reverse-mode automatic differentiation~({\\lineref[s]{julia-loss-auto-rrule-start}}--\\lineref*{julia-loss-auto-rrule-end}). Along with the value~$l$ of the loss~(\\lineref{julia-loss-auto-loss-value}), the adjoint returns a pullback function that takes a sensitivity~$\\Delta l$ to the output of the loss function, and backpropagates it into sensitivities with respect to its arguments~({\\lineref[s]{julia-loss-auto-pullback-start}}--\\lineref*{julia-loss-auto-pullback-end}). The sensitivity with respect to the argument~$\\vect{p}$, the parameters of the neural network, is computed as the sum of the sensitivities of the different loss terms with respect to~$\\vect{p}$~(\\lineref{julia-loss-auto-pullback-params}).},label={lis:julia-loss-auto}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+A Custom Adjoint to Bypass Automatic Differentiation
+\end_layout
+
+\begin_layout Standard
+We solved this memory scaling issue by writing a custom adjoint for the method computing the loss function.
+ In this custom adjoint,
+ we compute the gradient of each loss term one after the other and accumulate them in a for loop
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset CommandInset ref
+LatexCommand formatted
+reference "lis:julia-loss-manual"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Consequently,
+ there is only a need of enough memory to compute the gradients of a single loss term,
+ and we are able to do seismic imaging with a high number of seismic sources.
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand lstinputlisting
+filename "listings/loss-manual.jl"
+lstparams "float,caption={[Custom adjoint of the PINN loss function]The same custom adjoint as in \\lisref{julia-loss-auto}~({\\lineref[s]{julia-loss-manual-rrule-start}}--\\lineref*{julia-loss-manual-rrule-end}), but that returns a pullback function computed differently~({\\lineref[s]{julia-loss-manual-pullback-start}}--\\lineref*{julia-loss-manual-pullback-end}). In this modified pullback function, the sensitivity with respect to~$\\vect{p}$ is computed in a for loop~({\\lineref[s]{julia-loss-manual-pullback-for-start}}--\\lineref*{julia-loss-manual-pullback-for-end}) by accumulating the sensitivities of the different loss terms with respect to~$\\vect{p}$ one after the other~(\\lineref{julia-loss-manual-pullback-params-other}).},label={lis:julia-loss-manual}"
+literal "true"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Conclusion
+\end_layout
+
+\begin_layout Standard
+We would like to end this chapter by emphasizing two of the most striking aspects about choosing the Julia language for scientific research,
+ and by giving our opinion on these aspects in the context of this thesis.
+\end_layout
+
+\begin_layout Standard
+First,
+ we find that exploiting the rich ecosystem of numerical computing packages in Julia has both risks and benefits.
+ On one hand,
+ by exploiting this ecosystem,
+ it can be possible to quickly produce high-quality,
+ cutting-edge software.
+ On the other hand,
+ one can also spend a lot of time adapting a piece of code to use the latest packages and features over the years.
+ In our opinion,
+ although the Julia language and its ecosystem have received many new features over the years,
+ they are starting to reach enough maturity to be considered stable.
+ Besides,
+ we believe that a rich and rapidly evolving ecosystem of packages can be seen as a symptom of a rich and growing user community,
+ and that this aspect should encourage the adoption of Julia.
+\end_layout
+
+\begin_layout Standard
+Finally,
+ we find that Julia fulfills all the requirements of a good prototyping language.
+ We consider that the relatively easy syntax of Julia and its convenient read-eval-print loop
+\begin_inset space ~
+\end_inset
+
+(REPL) make it a good choice for writing short programs for testing scientific hypotheses and quickly obtaining results.
+ In addition,
+ Julia programs can be compiled to extremely fast machine code.
+ To achieve the highest performance,
+ however,
+ requires making sure that Julia programs are type-stable and may also require enabling advanced paralleling features.
+ Therefore,
+ when performance matters,
+ we would only recommend choosing Julia to users that already have some knowledge of low-level computing intricacies or are ready to learn this knowledge and,
+ most importantly,
+ are ready to learn the performance-related aspects of the language.
+\end_layout
+
+\end_body
+\end_document

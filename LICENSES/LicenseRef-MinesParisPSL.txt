@@ -1,0 +1,13 @@
+The following files are institutional visual-identity assets, reproduced
+in this repository solely for the faithful reproduction of the cover of
+the published thesis, as the official thesis template requires:
+
+- src/cover/logo-institute.pdf
+- src/cover/front-bg.jpg
+- src/cover/back-bg.png
+
+These assets are the property of their respective institutions and are
+not covered by any of the repository's licenses. The Mines Paris – PSL
+website states that its content, including logos, is "the exclusive
+property of the establishment" and that any reproduction requires
+express written consent.

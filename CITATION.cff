@@ -1,0 +1,63 @@
+cff-version: 1.2.0
+message: >-
+  If you use or refer to the thesis, cite it via preferred-citation below. If
+  you specifically use this repository (source, figure generation, build setup),
+  cite it by URL and version tag in addition.
+title: "Physics-informed machine learning : application to Seismic Imaging"
+authors:
+  - family-names: "de Souza"
+    given-names: "Léo"
+abstract: >-
+  This thesis explores the application of physics-informed machine learning for
+  solving seismic imaging problems. After showing the links between this new
+  method and the state of the art in seismic imaging, this thesis discusses its
+  advantages and disadvantages and those of its implementation in the Julia
+  programming language. Following this discussion, a new interpretation of this
+  method is presented based on the stochastic partial differential equation
+  framework. This new interpretation, which gives a physical value to the
+  weights governing the balance between adherence to physics and observed data,
+  is demonstrated on a seismic imaging problem with a two-dimensional velocity
+  model.
+repository-code: "https://github.com/ldeso/phd-thesis"
+license: CC-BY-4.0
+version: "1.0.0"
+date-released: 2026-05-27
+identifiers:
+  - type: doi
+    value: "10.70675/c88f4eaaz38e6z4704za3ccz9350a54a8f02"
+  - type: url
+    value: "https://pastel.hal.science/tel-05634155"
+    description: "HAL record"
+preferred-citation:
+  type: phdthesis
+  title: "Physics-informed machine learning : application to Seismic Imaging"
+  authors:
+    - family-names: "de Souza"
+      given-names: "Léo"
+  institution:
+    name: "Université Paris sciences et lettres"
+  year: 2024
+  month: 11
+  date-published: 2024-11-25
+  doi: "10.70675/c88f4eaaz38e6z4704za3ccz9350a54a8f02"
+  url: "https://pastel.hal.science/tel-05634155"
+  license: CC-BY-4.0
+  abstract: >-
+    This thesis explores the application of physics-informed machine learning
+    for solving seismic imaging problems. After showing the links between this
+    new method and the state of the art in seismic imaging, this thesis
+    discusses its advantages and disadvantages and those of its implementation
+    in the Julia programming language. Following this discussion, a new
+    interpretation of this method is presented based on the stochastic partial
+    differential equation framework. This new interpretation, which gives a
+    physical value to the weights governing the balance between adherence to
+    physics and observed data, is demonstrated on a seismic imaging problem with
+    a two-dimensional velocity model.
+  number: "2024UPSLM077"
+  keywords:
+    - "Wave equation"
+    - "Constraints (Artificial intelligence)"
+    - "Imaging systems in seismology"
+    - "Inversion (Geophysics)"
+    - "Machine learning"
+    - "Stochastic partial differential equations"

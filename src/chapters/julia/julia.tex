@@ -1,0 +1,569 @@
+
+\chapter{The Julia Language for Designing Physics-Informed Neural Networks}\label{chap:julia}
+\selectlanguage{french}%
+
+\section*{\emph{4\enspace{}Le langage Julia pour créer des réseaux neuronaux}\protect \\
+\emph{\protect\hphantom{4}\enspace{}informés par la physique}}
+
+\emph{Tous les programmes informatiques développés au cours de cette
+thèse ont été écrits dans le langage de programmation Julia. L’objectif
+de ce chapitre est d’adopter un regard critique sur ce choix, en examinant
+les motivations qui l’ont guidé ainsi que ses conséquences sur les
+travaux présentés. Bien que ce chapitre aborde de nombreux aspects
+du langage Julia, il ne cherche pas à être exhaustif ; il se concentre
+plutôt sur l’expérience propre à cette thèse, en lien avec l’apprentissage
+automatique, les réseaux neuronaux informés par la physique, et l’imagerie
+sismique.}
+
+\emph{La première section présente le langage Julia et détaille certaines
+de ses fonctionnalités les plus intéressantes, telles que ses hautes
+performances et le paradigme de }«\,multiple dispatch\,»\emph{,
+à l’aide de plusieurs exemples courts.}
+
+\emph{Bien que Julia soit un langage relativement jeune, son système
+de gestion de paquets ainsi que la facilité d’interopérabilité entre
+les bibliothèques contribuent à un écosystème riche et en constante
+évolution. La deuxième section décrit cet écosystème ainsi que certaines
+des bibliothèques utilisées dans le cadre de cette thèse, et analyse
+l’impact concret de l’évolution rapide de ces bibliothèques. Cette
+section est illustrée par la comparaison entre un exemple de réseau
+de neurones guidé par la physique écrit au début de la thèse en 2020,
+et une version équivalente développée à la fin de la thèse en 2024.}
+
+\emph{Enfin, la troisième section examine le cas concret d'un problème
+de mémoire rencontré lors de l’adaptation du code initialement conçu
+pour une source unique en imagerie sismique unidimensionnelle (chapitre~\ref{chap:seis}),
+à un cadre multi-sources en imagerie sismique bidimensionnelle (chapitre~\ref{chap:spde}).
+Cette section expose les causes du problème et décrit la solution
+mise en œuvre, consistant à contourner la dérivation automatique en
+définissant manuellement un adjoint à la fonction coût, ce qui évite
+de faire exploser la mémoire nécessaire au calcul du gradient avec
+l'augmentation du nombre de paramètres du réseau neuronal.}
+\selectlanguage{english}%
+
+\section*{Preamble}
+
+All the computer programs made during this thesis were written in
+the Julia programming language~\autocite{bezansonJuliaFreshApproach2017}.
+The objective of this chapter is to take a critical look at this choice,
+from its motivations to its consequences for this thesis. Although
+this chapter presents many different aspects of Julia, our aim is
+not to be exhaustive but rather to focus on our own experience of
+the language, which is connected to machine learning, physics-informed
+neural networks, and seismic imaging.
+
+This chapter is made of three sections. In the first section, we present
+the Julia programming language and detail some of its most interesting
+features, such as its high performance and the ``multiple dispatch''
+paradigm, with the help of several short examples.
+
+Although Julia is relatively young, its package management system
+and the relative ease of interoperability between packages lead to
+a rich ecosystem of rapidly evolving libraries. In the second section,
+we describe this ecosystem and some of the libraries used in this
+thesis, and we analyze the impact of rapidly changing libraries in
+practice for this thesis. We illustrate this section with an example
+of a physics-informed neural network that we wrote at the beginning
+of this thesis in~2020 and compare it with the same physics-informed
+neural network written at the end of this thesis in~2024.
+
+Finally, in the third section, we study the real-life case of a memory
+scaling problem that we faced as we adapted our code from single-source,
+single-dimensional seismic imaging~(\chapref{seis}) to multiple-sources,
+two-dimensional seismic imaging~(\chapref{spde}). We explain what
+caused the scaling problem, and we describe how we solved the problem
+by bypassing automatic differentiation with a custom adjoint for the
+loss function that requires less memory to computes its gradient with
+respect to the parameters of the physics-informed neural network.
+
+\section{Presentation of the Julia Programming Language}
+
+This first section aims to familiarize the reader with the Julia programming
+language. We begin this section by giving a general presentation of
+the Julia language, its main properties, and what differentiates it
+from other programming Languages. In a second part, we illustrate
+what we perceive to be some of the most interesting features of Julia
+with a selection of short made-up examples, as well as one example
+that is directly taken from our seismic imaging program.
+
+\subsection{Origin and Specific Features of Julia}
+
+Julia is a relatively new programming language created only twelve
+years ago, in~2012, by \citeauthor{bezansonJuliaFreshApproach2017}
+at the Massachusetts Institute of Technology~\autocite{bezansonAbstractionTechnicalComputing2015,bezansonJuliaFreshApproach2017}.
+Although Julia is designed as a general-purpose programming language,
+its largest domain of application is numerical computing for scientific
+research, where it is used in several fields including seismic imaging~\autocites{witteLargescaleFrameworkSymbolic2019}{louboutinLearnedMultiphysicsInversion2023}.
+
+Julia is a compiled language, which means that programs written by
+the user are translated to efficient machine code before their execution.
+Contrary to languages such as Fortran, C, or Rust, where an entire
+program must be compiled into a binary file before it can be executed,
+Julia offers a read-eval-print loop (REPL) that allows quickly and
+interactive evaluation of Julia statements. We found this extremely
+useful for developing and debugging programs by running them line
+by line, for example.
+
+Another defining property of Julia is that it is a dynamically typed
+language, which means that the types of variables do not have to be
+specified in method definitions, and unspecified types are inferred
+by the compiler. Although dynamical typing can hinder performance
+when unspecified types are inferred at runtime, the Julia compiler
+is able to infer types in what we call \emph{type-stable}\index{type-stable}
+methods at compile time, before their compilation into machine code.
+This allows the compiler to generate type-specific machine code that
+is just as fast as code that would be generated by statically typed
+languages. This behavior is closely tied to a unique feature of Julia,
+which distinguishes it the most from other programming languages,
+called \emph{multiple dispatch}. We will present the multiple dispatch
+feature in detail in \subsecref{julia-pres-ex}.
+
+The last property that we would like to highlight is the fact that
+Julia is a garbage-collected language, which means that the user is
+not responsible for freeing heap memory that is no longer required
+by a program. This comes at a cost, a every clock cycle used by the
+garbage collector to keep track of, allocate and free heap memory
+is a clock cycle that is not used to perform numerical computations.
+As a result, to reach the highest possible performance, the user needs
+to have a very clear idea of what parts of a program will lead to
+allocations. We found this to be one of the trickiest aspects of programming
+in Julia, as it is not always clear where heap memory allocations
+are happening.
+
+Nevertheless, Julia programs that are written with a controlled number
+of allocations and type-stable methods can be extremely fast, and
+Julia programs have already been run on supercomputers exceeding one
+petaflop per second~\autocite{regierApproximateInferenceConstructing2019}.
+Furthermore, benchmarks have found some stiff and non-stiff differential
+equations solvers written in Julia to be orders of magnitude faster
+than equivalent solvers written in Fortran, Matlab and R~\autocite{rackauckasConfederatedModularDifferential2019}.
+
+We are now going to illustrate some of these properties with short
+program listings. We recommend visiting the Julia website for more
+details about Julia~\autocite{bezansonOfficialWebsiteJulia2024},
+as well as its documentation, community forums and tutorials~\autocite{bezansonJuliaDocumentation2024,bezansonJuliaCommunity2024,bezansonJuliaTutorials2024}.
+
+\subsection{Selected Examples}\label{subsec:julia-pres-ex}
+
+The aim of this section is to illustrate some the most important properties
+of Julia discussed earlier with a selection of simple and short examples.
+
+\subsubsection{Multiple Dispatch}\index{multiple dispatch}
+
+As we evoked in the previous section, one of the most defining features
+of Julia is called \emph{multiple dispatch}. In short, this feature
+refers to the capacity of the Julia compiler to compile methods that
+are specifically optimized for the types of their arguments. For example,
+we can write three different methods with the same name but accepting
+a different argument type to compute the Euclidean norm of a vector~(\lisref{julia-norm-dispatch}).
+Whenever we need to compute the norm of a new vector~$\vect v$,
+the Julia compiler will use the type of the elements of~$\vect v$
+to choose which of these three methods to compile and evaluate, or
+to \emph{dispatch} to. Although compilation takes time, it only happens
+the first time that a method is called with a collection of multiple
+argument types, which we call the method's \emph{type signature}\index{type signature}.\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},caption={[Euclidean norm methods for three different input types]A function written in Julia to compute the Euclidean norm of a vector~$\vect{v}$. We define three methods, the first one for cases where~$\vect{v}$ has integer elements~({\lineref[s]{julia-norm-dispatch-int-start}}--\lineref*{julia-norm-dispatch-int-end}), another one for cases where~$\vect{v}$ has double-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float64-start}}--\lineref*{julia-norm-dispatch-float64-end}), and a third one for cases where~$\vect{v}$ has single-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float32-start}}--\lineref*{julia-norm-dispatch-float32-end}). These methods only differ on their first line, where a variable~$s$ is initialized to zero of the same respective type~({\lineref[s]{julia-norm-dispatch-int-init}}, \lineref*{julia-norm-dispatch-float64-init}, and~\lineref*{julia-norm-dispatch-float32-init}). In a for loop after this initialization~({\lineref[s]{julia-norm-dispatch-int-for-start}}--\lineref*{julia-norm-dispatch-int-for-end}), each element~$x$ of~$\vect{v}$ is squared and the result is cummulatively added to~$s$~(\lineref{julia-norm-dispatch-int-square}). The function returns the result of its last line, the square root of~$s$~(\lineref{julia-norm-dispatch-int-sqrt}).},label={lis:julia-norm-dispatch}]{chapters/julia/listings/norm-dispatch.jl}
+
+As the entire Julia language is built around multiple dispatch and
+an efficient parametric type system, it is often relatively easy and
+recommended to write functions that do not restrict which argument
+type they are expecting, but rather use that type to generate efficient
+code. For example, in \lisref{julia-norm-dispatch}, the only difference
+between the three methods is their first line, where a variable~$s$
+of the same type as the elements of~$\vect v$ is initialized to
+zero. Instead of writing a separate method for each possible element
+type of~$\vect v$, we prefer to write a single generic method that
+uses this element type to initialize~$s$~(\lisref{julia-norm-loop}).
+Every time this generic method is called with a new type signature,
+the Julia compiler will generate new efficient machine code, which
+incidentally does not contain any type checking logic.
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 23\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 23\relax},caption={[Euclidean norm method accepting any input type]The same function as in \lisref{julia-norm-dispatch}, but instead of writing multiple methods, we write a single method that accepts a vector~$\vect{v}$ of any element type and initializes a variable~$s$ to zero of the same type~(\lineref{julia-norm-loop-init}). Every time this function is called with a vector~$\vect{v}$ of a new element type, the Julia compiler will compile a new method optimized for this type.},label={lis:julia-norm-loop}]{chapters/julia/listings/norm-loop.jl}
+
+As a more practical example, we show how we used multiple dispatch
+to write a function that computes marginal variance differently based
+on the values of the dimension~$d$ and order parameter~$\alpha$~(\lisref{julia-marginal-var}).
+We use this function in seismic imaging to efficiently compute the
+Matérn covariance of a velocity model an apply a Tikhonov regularization
+to velocity model predictions, as seen in \subsecref{seis-tikhonov}~\autocites{maternSpatialVariation1986}{lindgrenExplicitLinkGaussian2011}.\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 61\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 61\relax},caption={[Marginal variance methods]A function that computes the marginal variance with the scale parameter~$\kappa$, dimension~$d$, and order parameter~$\alpha$~\autocite{lindgrenExplicitLinkGaussian2011}. A first method acts as an entry point~({\lineref[s]{julia-marginal-var-entry-start}}--\lineref*{julia-marginal-var-entry-end}) and simply calls another method of the same name, but where the dimension~$d$ and order parameter~$\alpha$ are converted to “value types”~(\lineref{julia-marginal-var-convert}). As a consequence, through multiple dispatch, the Julia compiler is able to call a different method depending on the values of~$d$ and~$\alpha$. We define methods for the special cases where~${d=1}$ and~${\alpha=2}$~({\lineref[s]{julia-marginal-var-1-2-start}}--\lineref*{julia-marginal-var-1-2-end}) and where~${d=2}$ and~${\alpha=2}$~({\lineref[s]{julia-marginal-var-2-2-start}}--\lineref*{julia-marginal-var-2-2-end}), and a generic method that is called with any other values of~$d$ and~$\alpha$ but is much more computationally intensive~({\lineref[s]{julia-marginal-var-generic-start}}--\lineref*{julia-marginal-var-generic-end}).},label={lis:julia-marginal-var}]{chapters/julia/listings/marginal-var.jl}
+
+\subsubsection{\textquotedblleft Just-Ahead-of-Time\textquotedblright{} Compilation}
+
+Although Julia offers the possibility to evaluate a program line by
+line in a read-eval-print loop~(REPL), evaluated code is always compiled
+ahead of time. This means that, unlike programs written in interpreted
+languages like Python, programs written in pure Julia and can use
+all language features, such as for loops, without any speed penalty.
+For example, using the method from \lisref{julia-norm-loop} to compute
+the Euclidean norm of a vector of~\num{10\,000} normally distributed
+random elements takes~\qty{4.60(0.53)}{\micro\second} in Julia,
+compared to~\qty{189(4)}{\micro\second} for the same method written
+in pure Python.
+
+\subsubsection{Achieving High Performance in Julia}
+
+Writing programs in the Julia language may be relatively easy, but
+a low-level understanding of computers is often required to achieve
+the highest performance. To give a first example, we look at a case
+where we want to write a Euclidean norm method that also works with
+vectors living on the graphics processing unit~(GPU). As for these
+vectors, array indexing operations are very slow, we want to avoid
+computing the Euclidean norm in a for loop like we did in \lisref{julia-norm-loop}.
+
+We write an alternative method to compute an Euclidean norm where,
+instead of squaring the elements of a vector~$\vect v$ in a for
+loop, we directly apply a vectorized squaring operation on~$\vect v$~(\lisref{julia-norm-vect}).
+Although this new definition avoids array indexing, it requires allocating
+memory to hold the result of the element-wise squaring operation on~$\vect v$.
+As a consequence, when we run this vectorized method under the same
+conditions as the method previously defined in \lisref{julia-norm-loop},
+we find that the extra memory allocation give this new method a longer
+and much more unpredictable execution time~(\tabref{julia-performance}).
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 21\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 21\relax},caption={[Euclidean norm method using vectorization]The same function as in \lisref{julia-norm-loop}, but instead of writing the squaring in an explicit loop, we write it as vectorized operation on the vector~$\vect{v}$~(\lineref{julia-norm-vect-slow}). The function returns the square root of the sum of the elements of the resulting vector.},label={lis:julia-norm-vect}]{chapters/julia/listings/norm-vect.jl}
+
+Fortunately, there is a way to write an Euclidean norm that is vectorized
+and also does not allocate~(\lisref{julia-norm-fast}). Compared
+to \lisref{julia-norm-vect}, in this new definition we square the
+elements of~$\vect v$ at the same time as we compute their sum,
+which is done by specifying an anonymous squaring function as the
+first argument of the sum method. Not only this prevents memory allocations,
+but the Julia compiler is able to further optimize this method causing
+it to have a shorter execution time than the one from \lisref{julia-norm-loop}
+that used a for loop~(\tabref{julia-performance}).
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 30\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 30\relax},caption={[Non-allocating Euclidean norm method using vectorization]The same function as in \lisref{julia-norm-vect}, but we write an anonymous function to square the elements of the vector~$\vect{v}$ while computing their sum~(\lineref{julia-norm-vect-slow}).},label={lis:julia-norm-fast}]{chapters/julia/listings/norm-fast.jl}
+
+Finally, in order to reach the highest performance, we can write the
+Euclidean norm with for loop like in \lisref{julia-norm-loop}, but
+with an extra a macro annotation that allows the Julia compiler to
+use ``single instruction, multiple data''~(SIMD) instructions available
+in modern central processing units~(CPU). Although this way of vectorizing
+computations is not available on graphics processing units, under
+the same conditions as earlier this results in the method with the
+shortest execution time so far~(\tabref{julia-performance}).
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 23\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 23\relax},caption={[Non-allocating Euclidean norm method using SIMD vectorization]The same function as in \lisref{julia-norm-loop}, but we annotate the for loop~(\lineref{julia-norm-simd}) to allow the Julia compiler to vectorize the computation using “single instruction, multiple data”~(SIMD) instructions available in modern computers.},label={lis:julia-norm-simd}]{chapters/julia/listings/norm-simd.jl}
+
+To give a second example, we look a hypothetical case where we would
+like to compute the Euclidean norm of a vector~$\vect v$ excluding
+its first and last elements. We create a first method for this task
+by copying the definition from \lisref{julia-norm-loop}, and adding
+a line where we index a slice of~$\vect v$ that excludes its first
+and last element~(\lisref{julia-altnorm-copy}). We assign the result
+to a vector~$\vect u$ and use this vector to compute the Euclidean
+norm. It may come as a surprise to the reader that the resulting method
+is much slower due to the allocation of memory~(\tabref{julia-performance}).
+Indeed, unlike some other programming languages, indexing slices of
+arrays in Julia copies data to a new array by default!
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 24\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 24\relax},caption={[Alternative Euclidean norm method]The same function as in \lisref{julia-norm-loop}, except that the norm is computed on a vector~$\vect{u}$ that is the same as~$\vect{v}$ but excludes its first and last elements~(\lineref{julia-altnorm-copy}).},label={lis:julia-altnorm-copy}]{chapters/julia/listings/altnorm-copy.jl}
+
+We annotate to the indexing expression to produce a view instead of
+a copy~(\lisref{julia-altnorm-view}). As expected, the resulting
+method does not allocate memory and is almost as fast as the original
+Euclidean norm from \lisref{julia-norm-loop}~(\tabref{julia-performance}).
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 24\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 24\relax},caption={[Non-allocating alternative Euclidean norm method]The same function as in \lisref{julia-altnorm-copy}, except that the vector~$\vect{u}$ is not initialized as a copy but as a view of the relevant elements of~$\vect{v}$~(\lineref{julia-altnorm-view}).},label={lis:julia-altnorm-view}]{chapters/julia/listings/altnorm-view.jl}
+
+\begin{table}
+\centering
+\begin{tabular}{|c|r|r|}
+\hline 
+Function & Time~(\unit{\micro\second}) & Allocations\tabularnewline
+\hline 
+\hline 
+{\lstinline|norm|} & $4.60\pm0.53$ & $0$\tabularnewline
+{\lstinline|norm_vect|} & $6.44\pm4.35$ & $2$\tabularnewline
+{\lstinline|norm_fast|} & $0.77\pm0.06$ & $0$\tabularnewline
+{\lstinline|norm_simd|} & $0.59\pm0.04$ & $0$\tabularnewline
+\hline 
+\hline 
+{\lstinline|altnorm_copy|} & $10.10\pm6.87$ & $2$\tabularnewline
+{\lstinline|altnorm_view|} & $4.67\pm0.55$ & $0$\tabularnewline
+\hline 
+\end{tabular}
+
+\caption[Performance of different Euclidean norm methods written in Julia]{Execution time and estimated number of allocations when calling different
+functions with a vector of~\num{10\,000}~normally distributed
+double-precision elements that lives on the central processing unit~(CPU).}\label{tab:julia-performance}
+\end{table}
+
+We conclude that thanks to its relatively easy syntax and its convenient
+read-eval-print loop (REPL), Julia seems like a good choice for writing
+short programs typically used for testing scientific hypotheses. However,
+an extensive knowledge about the Julia language and low-level numerical
+computations is required to reach the highest possible performance.
+
+\section{An Ecosystem of Libraries in Rapid Evolution}
+
+This second section aims to offer a glimpse into the rich ecosystem
+of libraries in Julia, from a perspective connected to machine learning,
+physics-informed neural networks and seismic imaging. In the first
+part of this section, we give a general description of this ecosystem,
+and we describe its impact on this thesis. In the second part, we
+illustrate the rapid evolution of Julia and its libraries with an
+example of a physics-informed neural network written at the beginning
+of this thesis in~2020, and we compare this example with the same
+physics-informed neural network written at the end of this thesis
+in~2024.
+
+\subsection{Impact of the Julia Ecosystem on This Thesis}
+
+One of the most sensible reasons to choose a programming language
+is its community. Due to its relatively easy syntax, its flexible
+multiple dispatch paradigm and its excellent package management system,
+the Julia language has seen the creation of thousands of libraries.
+
+\subsubsection{Libraries of Interest}
+
+A large collection of libraries created under the umbrella name of
+``SciML'', for scientific machine learning, are of particular interest
+in the context of this thesis. These libraries are broadly aimed at
+solving scientific problems with machine learning, including but not
+limited to differential equation solving~\autocite{rackauckasDifferentialEquationsjlPerformantFeatureRich2017},
+sensitivity analysis~\autocite{rackauckasUniversalDifferentialEquations2021},
+symbolic-numeric computation~\autocite{maModelingToolkitComposableGraph2022},
+uncertainty quantification~\autocite{dixitGlobalSensitivityjlPerformantParallel2022},
+and symbolic learning~\autocite{martensenDataDrivenDiffEqDataDriven2024}.
+One of these libraries, called NeuralPDE~\autocite{zubovNeuralPDEAutomatingPhysicsInformed2021},
+allows constructing physics-informed networks to solve arbitrarily
+complex partial differential equations. This is the main library that
+we used to create physics-informed neural networks for seismic imaging.
+
+Another very relevant ecosystem for this thesis is the one of \emph{automatic
+differentiation} libraries in Julia. Although to this day, most machine
+learning libraries written in Julia use the same reverse-mode automatic
+differentiation library by default called Zygote~\autocite{innesDonUnrollAdjoint2019},
+several newer libraries have been created. One of them is a general
+automatic differentiation library called Enzyme that works directly
+at the LLVM compiler level and is therefore able to differentiate
+programs written in a variety of languages such as C, C++, Fortran,
+TensorFlow and Rust~\autocites{mosesInsteadRewritingForeign2020}{mosesScalableAutomaticDifferentiation2022}.
+
+\subsubsection{One ore Several Ecosystems?}
+
+In theory, Julia's type system and its multiple dispatch paradigm
+make it relatively easy to create libraries that are easily composable.
+In practice, there are obvious practical advantages to developing
+a collection of related libraries in-house, at the same organization.
+We found that this led to the creation of several arguably isolated
+frameworks. Some examples are the SciML framework discussed earlier
+developed at the Massachusetts Institute of Technology, the Knet deep
+learning framework developed at the Koç University~\autocite{yuretKnetBeginningDeep2016},
+and the JUDI seismic modeling framework developed at the SLIM Group
+in the Georgia Institute of Technology~\autocite{witteLargescaleFrameworkSymbolic2019}.
+
+Although this multiplicity of isolated frameworks is unfortunate,
+it is probably unavoidable and we remark that these frameworks might
+still be more interconnected than they would be in any other programming
+language than Julia, thanks to the existence of libraries made to
+be shared and extended such as the ChainRules library~\autocite{whiteChainRulesForwardReverse2024}
+and the DifferentiationInterface library~\autocite{dalleDifferentiationInterfaceInterfaceVarious2024}.
+
+\subsection{A Physics-Informed Neural Network in Julia, Then and Now}
+
+Choosing to program in Julia entails participating in a rich ecosystem
+of cutting-edge libraries. We found that one of the largest consequences
+of this choice is the need to frequently update our code in order
+to be able to use the latest features of the language and these libraries.
+
+To illustrate this aspect, we share a small program written at the
+beginning of this thesis in~2020, for the version 1.5.3 of Julia,
+and whose aim is to find an approximation of the sine function from
+four points of observed data with a physics-informed neural network~(\lisref{julia-sin-old}).
+This short Julia program is identical in functionality to a newer
+version that we already showed in \chapref{bg}, written at the end
+of this thesis in~2024, for the version~1.10.5 of Julia~(\lisref{julia-sin-new}).
+We refer to \secref{bg-pinn} in \chapref{bg} for a detailed, line-by-line
+explanation of this program.
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 64\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 64\relax},caption={[Approximation of a sine function by a PINN as written in 2020]Approximation of the sine function from four points of observed data by a physics-informed neural network. Written in 2020 for Julia~1.5.3 and the libraries Flux~0.11.6 and Zygote~0.6.12~(to be compared with \lisref{julia-sin-new}).},label={lis:julia-sin-old}]{chapters/julia/listings/sin-old.jl}
+
+\lstinputlisting[float,caption={[Approximation of a sine function by a PINN as written in 2024]Same as in \lisref{julia-sin-old}, but written in~2024 for Julia~1.10.5 and the libraries Lux~1.0.5, Optimisers~0.3.3, and Zygote~0.6.70~(identical to \lisref{bg-sin-direct} in \chapref{bg}).},label={lis:julia-sin-new}]{chapters/julia/listings/sin-new.jl}
+
+Apart from a few differences in the standard library of Julia such
+as a new way to call the range function~(\lineref{julia-sin-old-x}),
+most of the differences between these two versions stem from the switch
+from an deep learning library where neural networks and their parameters
+are defined implicitly, called Flux~\autocite{innesFashionableModellingFlux2018},
+to a library where they are defined explicitly, called Lux~\autocite{palLuxExplicitParameterization2024}.
+
+The first notable difference between the versions of the program is
+in the way a neural network architecture is defined. We can see in
+the older version of the program that defining a neural network architecture
+with Flux also implicitly defines its parameters~(\lisref{julia-sin-old},
+\lineref[s]{julia-sin-old-arch-start}--\lineref*{julia-sin-old-arch-end}).
+Furthermore, the Flux library always initializes neural network parameters
+with a simple-precision floating-point element type, and we need manually
+convert them to double precision. In contrast, we can see in the newer
+version of the program that defining a neural network architecture
+with Lux literally only defines its architecture~(\lisref{julia-sin-new},
+\lineref[s]{julia-sin-new-arch-start}--\lineref*{julia-sin-new-arch-end}).
+To initialize the parameters of the neural network, we need to make
+another explicit function call~(\lisref{julia-sin-new}, \lineref{julia-sin-new-params}).
+
+A second notable difference is that, in the older version of the program,
+the nested derivative of the neural network with respect to its input
+was computed using the pushforward method from the automatic diffrentiation
+library Zygote~(\lisref{julia-sin-old}, \lineref[s]{julia-sin-old-deriv-start}--\lineref*{julia-sin-old-deriv-end}).
+In~2024, this pushforward method does not work anymore and is no
+longer supported. Thankfully, the Lux library offers a method that
+automatically takes care of the automatic differentiation backend
+for this type of nested differentiation~(\lisref{julia-sin-new}
+\lineref[s]{julia-sin-new-deriv-start}--\lineref*{julia-sin-new-deriv-end}).
+
+A third relatively minor difference is that, in the older version,
+we used the Adam optimizer implementation from the Flux library, which
+also implicitly sets up the optimizer state~(\lisref{julia-sin-old},
+\lineref{julia-sin-old-opt}). In the newer version, we use the Adam
+implementation from the Optimisers library, which requires setting
+its state explicitly~(\lisref{julia-sin-new}, \lineref{julia-sin-new-opt-state}).
+
+Finally, the last notable difference between the two versions of the
+program is in the training loop. In the older version, taking the
+gradients of the loss with respect to the parameters of the neural
+networks and updating those parameters was done implicitly by calling
+a single method in the training loop~(\lisref{julia-sin-old}, \lineref{julia-sin-old-update}).
+In the newer version of the program, we explicitly take the gradients
+of the loss with respect to the parameters of the neural network by
+calling a specific method for this purpose~(\lisref{julia-sin-new},
+\lineref{julia-sin-new-grad}), and we make another explicit call
+to the optimizer to update the parameters of the neural network~(\lisref{julia-sin-new},
+\lineref{julia-sin-new-update}).
+
+With this short example, we hope that we gave a realistic impression
+of our experience with respect to the number of changes that may occur
+to a piece of Julia code over the years, and we hope that the reader
+will have a good idea of what this represents in larger codebases
+such as a seismic imaging program. Our opinion is that large changes
+in the language and libraries are now not happening anymore, and Julia
+has probably reached enough maturity to be considered stable.
+
+\section{Achieving Higher Performance in Practice}
+
+The aim of this third section is to give a example of a performance
+problem, that is directly related to our use of automatic differentiation
+for training physics-informed neural networks. As we will explain
+in the first two parts of this section, we faced a memory scaling
+issue while adapting our code from single-source, single-dimensional
+seismic imaging~(\chapref{seis}) to multiple-sources, two-dimensional
+seismic imaging~(\chapref{spde}). In the last part of this section,
+we explain our solution to the problem which involves defining a custom
+adjoint for the physics-informed loss function to bypass fully automatic
+differentiation.
+
+\subsection{From Single-Source to Multiple-Sources Seismic Imaging}
+
+Recalling \chapref{bg}, the quality of a prediction made by a physics-informed
+neural network is evaluated by a loss function that is a linear combination
+of different loss terms. One of these loss term measures the data
+fit, while the other terms measure how well a predicted solution respects
+physics, and how well it respects one or several boundary conditions.
+
+As detailed in \chapref{seis}, solving a seismic imaging problem
+with a physics-informed neural network involves evaluating a loss
+function where one of the terms measures the ``physical misfit'',
+or how well a predicted wavefield~$\vect u$ and velocity model~$\vect v$
+satisfy the wave equation. In our case, we define this physical misfit
+term as the mean squared error between the two sides of the wave equation
+\begin{equation}
+\frac{1}{\vect v^{2}}\dtt{\vect u}-\lapl\vect u=f_{\vect s}(t)\delta(\vect x-\vect s)\mbox{,}
+\end{equation}
+where~$f_{\vect s}(t)$ is a source term and~$\delta(\vect x-\vect s)$
+is the Dirac delta function evaluated at the source position~$\vect s$.
+
+While, so far, we have worked with a velocity model and a wavefield
+defined in only one spatial dimension, we would like to switch to
+a velocity model that varies across two dimensions. In order to ensure
+that the seismic imaging problem remains well posed, we change its
+definition to include more than one seismic source. In the new definition,
+several seismic sources are firing independently from each other in
+the velocity model, each of them responsible for a different wavefield.
+This translates to the system of equations
+\begin{align}
+\frac{1}{\vect v^{2}}\dtt{\vect u_{1}}-\lapl\vect u_{1} & =f_{\vect s_{1}}(t)\delta(\vect x-\vect s_{1})\mbox{,}\\
+\frac{1}{\vect v^{2}}\dtt{\vect u_{2}}-\lapl\vect u_{2} & =f_{\vect s_{2}}(t)\delta(\vect x-\vect s_{2})\mbox{,}\\
+ & \enspace\vdots\nonumber \\
+\frac{1}{\vect v^{2}}\dtt{\vect u_{n}}-\lapl\vect u_{n} & =f_{\vect s_{n}}(t)\delta(\vect x-\vect s_{n})\mbox{,}
+\end{align}
+where~$n$ is the number of sources.
+
+We make two observations. First, to use physics-informed neural networks
+to solve this multiple-source seismic imaging problem, we need to
+represent each wavefield with a separate neural network. Second, considering
+that the physical misfits that are associated with each seismic source
+are defined as their separate loss terms, the number of loss terms
+in the total loss increases linearly with the number of sources.
+
+\subsection{A Memory Scaling Issue with Multiple Seismic Sources}
+
+We expect the memory required to be proportional with the number of
+sources as, for each source, we need to initialize a separate neural
+network to represent its wavefield. However, in our first multiple-sources
+implementation, we were faced with the issue that the memory required
+by our program was twice higher than expected!
+
+To understand why this happened, we show a simplified version of the
+method that we used to compute the total value of the loss, based
+on the list of loss terms, their weights, and the parameters of the
+physics-informed neural networks~(\lisref{julia-loss-only}). We
+see that in this method, the value of the loss function is obtained
+as the sum of the values of the weighted loss terms.
+
+\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 52\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 52\relax},caption={[PINN loss function method]A function that computes the total loss of a physics-informed neural network, given a list of functions to compute the different loss terms, their associated weights, and the parameters~$\vect{v}$ of the physics-informed neural network.},label={lis:julia-loss-only}]{chapters/julia/listings/loss-only.jl}
+
+To train our physics-informed neural networks, we used reverse-mode
+automatic differentiation to compute the gradients of the loss with
+respect to the parameters of the networks\@. The problem is that,
+in the adjoint of the method from \lisref{julia-loss-only} that was
+generated by automatic differentiation, the gradient of the loss was
+computed as a sum of the gradients of the different loss terms~(\lisref{julia-loss-auto}).
+This means that, before summing the different terms, the program needed
+to allocate enough memory to compute the gradients of all the loss
+terms at once!
+
+\lstinputlisting[float,caption={[Adjoint of the PINN loss function obtained by automatic differentiation]A custom adjoint for the loss function in \lisref{julia-loss-only} that is equivalent to an adjoint generated by reverse-mode automatic differentiation~({\lineref[s]{julia-loss-auto-rrule-start}}--\lineref*{julia-loss-auto-rrule-end}). Along with the value~$l$ of the loss~(\lineref{julia-loss-auto-loss-value}), the adjoint returns a pullback function that takes a sensitivity~$\Delta l$ to the output of the loss function, and backpropagates it into sensitivities with respect to its arguments~({\lineref[s]{julia-loss-auto-pullback-start}}--\lineref*{julia-loss-auto-pullback-end}). The sensitivity with respect to the argument~$\vect{p}$, the parameters of the neural network, is computed as the sum of the sensitivities of the different loss terms with respect to~$\vect{p}$~(\lineref{julia-loss-auto-pullback-params}).},label={lis:julia-loss-auto}]{chapters/julia/listings/loss-auto.jl}
+
+\subsection{A Custom Adjoint to Bypass Automatic Differentiation}
+
+We solved this memory scaling issue by writing a custom adjoint for
+the method computing the loss function. In this custom adjoint, we
+compute the gradient of each loss term one after the other and accumulate
+them in a for loop~(\lisref{julia-loss-manual}). Consequently, there
+is only a need of enough memory to compute the gradients of a single
+loss term, and we are able to do seismic imaging with a high number
+of seismic sources.
+
+\lstinputlisting[float,caption={[Custom adjoint of the PINN loss function]The same custom adjoint as in \lisref{julia-loss-auto}~({\lineref[s]{julia-loss-manual-rrule-start}}--\lineref*{julia-loss-manual-rrule-end}), but that returns a pullback function computed differently~({\lineref[s]{julia-loss-manual-pullback-start}}--\lineref*{julia-loss-manual-pullback-end}). In this modified pullback function, the sensitivity with respect to~$\vect{p}$ is computed in a for loop~({\lineref[s]{julia-loss-manual-pullback-for-start}}--\lineref*{julia-loss-manual-pullback-for-end}) by accumulating the sensitivities of the different loss terms with respect to~$\vect{p}$ one after the other~(\lineref{julia-loss-manual-pullback-params-other}).},label={lis:julia-loss-manual}]{chapters/julia/listings/loss-manual.jl}
+
+\section{Conclusion}
+
+We would like to end this chapter by emphasizing two of the most striking
+aspects about choosing the Julia language for scientific research,
+and by giving our opinion on these aspects in the context of this
+thesis.
+
+First, we find that exploiting the rich ecosystem of numerical computing
+packages in Julia has both risks and benefits. On one hand, by exploiting
+this ecosystem, it can be possible to quickly produce high-quality,
+cutting-edge software. On the other hand, one can also spend a lot
+of time adapting a piece of code to use the latest packages and features
+over the years. In our opinion, although the Julia language and its
+ecosystem have received many new features over the years, they are
+starting to reach enough maturity to be considered stable. Besides,
+we believe that a rich and rapidly evolving ecosystem of packages
+can be seen as a symptom of a rich and growing user community, and
+that this aspect should encourage the adoption of Julia.
+
+Finally, we find that Julia fulfills all the requirements of a good
+prototyping language. We consider that the relatively easy syntax
+of Julia and its convenient read-eval-print loop~(REPL) make it a
+good choice for writing short programs for testing scientific hypotheses
+and quickly obtaining results. In addition, Julia programs can be
+compiled to extremely fast machine code. To achieve the highest performance,
+however, requires making sure that Julia programs are type-stable
+and may also require enabling advanced paralleling features. Therefore,
+when performance matters, we would only recommend choosing Julia to
+users that already have some knowledge of low-level computing intricacies
+or are ready to learn this knowledge and, most importantly, are ready
+to learn the performance-related aspects of the language.

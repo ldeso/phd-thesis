@@ -1,0 +1,1501 @@
+
+\chapter{Physics-Informed Neural Networks for Seismic Imaging}\label{chap:seis}
+\selectlanguage{french}%
+
+\section*{\emph{3\enspace{}Réseaux neuronaux informés par la physique}\protect \\
+\emph{\protect\hphantom{\selectlanguage{english}%
+3}\enspace{}pour l'imagerie sismique}}
+
+\emph{Suite à l'exposition générale des fondements théoriques des
+réseaux neuronaux informés par la physique et de l'imagerie sismique
+faite dans le chapitre~\ref{chap:bg}, ce troisième chapitre examine
+la combinaison de ces deux notions: comment utiliser les réseaux neuronaux
+informés par la physique pour résoudre un problème d'imagerie sismique?}
+
+\emph{La première section introduit un problème élémentaire d'imagerie
+sismique unidimensionnelle, qui servira de fil conducteur. Cette section
+décrit d'abord en détail ce problème et sa physique, avant de présenter
+les résultats obtenus par inversion des formes d'ondes complètes à
+titre de référence.}
+
+\emph{La deuxième section traite de la formulation et de l'implémentation
+d'un réseau neuronal informé par la physique résoudre pour ce problème.
+Le champ d'ondes est d'abord remplacé par le champ d'ondes réfractées,
+afin de simplifier la prise en compte de la source sismique dans la
+fonction de coût, sans linéarisation du problème. Les résultats d'une
+première implémentation inspirée de la littérature sont analysés,
+et révèlent un rapport inattendu entre le nombre de paramètres du
+réseau et le nombre de degrés de liberté du problème. Différentes
+architectures de réseaux sont ensuite explorées, dont plusieurs nouvelles
+architectures conçues spécifiquement pour ce problème élémentaire
+d'imagerie sismique unidimensionnelle.}
+
+\emph{La troisième section s'intéresse aux hyperparamètres, entendus
+comme l'ensemble des choix méthodologiques s'ajoutant à l'architecture
+du réseau. L'impact de la stratégie de discrétisation des points d'évaluation
+est d'abord étudié, suivi de l'ajout d'un terme de régularisation
+imposant un }a priori\emph{, ici une covariance spatiale. Enfin, la
+question centrale de l'équilibrage des termes de la fonction de coût
+est abordée. Il est montré que leur déséquilibre peut fortement dégrader
+la qualité des prédictions, et plusieurs solutions potentielles issues
+de la littérature sont décrites. Cette dernière section préfigure
+le chapitre~\ref{chap:spde}, dans lequel une solution fondée sur
+les équations différentielles partielles stochastiques sera proposée.}
+\selectlanguage{english}%
+
+\section*{Preamble}
+
+After giving a detailed theoretical background on the respective notions
+of physics-informed neural networks and seismic imaging in \chapref{bg},
+the present chapter aims to discuss the combination of these notions,
+that is, how to apply physics-informed neural networks to the problem
+of seismic imaging. This chapter is constructed as a collection of
+iterative improvements, where we explain each successive step required
+for a complete implementation of the solution to this problem proposed
+in this thesis, which is to implement a physics-informed neural network
+for seismic imaging, based on full waveform inversion~\autocite{virieuxOverviewFullwaveformInversion2009}.
+
+This chapter is made of three sections. In the first section, we set
+up a simple one-dimensional seismic imaging problem that we will aim
+to solve with physics-informed neural networks throughout the rest
+of the chapter. We give a detailed description of this problem and
+its physics and show the type of result that can be obtained when
+solving this problem with the state-of-the-art standard seismic method
+called full waveform inversion.
+
+In the second section of this chapter, we describe how to formulate
+and implement physics-informed neural networks for solving this simple
+seismic imaging problem. We start by slightly changing the formalization
+of the problem by substituting the wavefield by the scattered wavefield
+in the partial differential equation, which lets us avoid having to
+implement a source term that is defined only at a specific position
+during the evaluation of the loss function. We note that considering
+the scattered wavefield only implies a variable substitution and does
+not assume any linearization. We then describe and test an initial
+physics-informed neural network implementation inspired from literature~\autocite{raissiPhysicsinformedNeuralNetworks2019},
+and notice some surprising results concerning the number of parameters
+required in the network compared to the number of degrees of freedom
+in the problem. We finish this section by exploring different types
+of neural network architectures, including some new architectures
+designed specifically for this simple seismic imaging problem.
+
+While the second section of this chapter discusses possible architectures
+for physics-informed neural networks and their associated parameters,
+in the third section we go one step higher and dive into a more complex
+problem: \emph{hyperparameters}. We use the term ``hyperparameters''
+to refer to all the extra decisions that need to be made on top of
+the neural network architecture. We start this third section by looking
+at the impact of the discretization strategy, which means where to
+evaluate the different terms of the loss function. We continue by
+showing the impact of adding a regularization term to the loss function,
+which aims to make the proposed solution satisfy a certain prior,
+in our case a specific covariance. We finally end this section and
+this chapter by taking a first look at the problem that generates
+the most discussion about physics-informed neural networks, namely,
+how to balance the different terms of the loss function. We show how
+imbalanced terms in the loss function can negatively affect predictions
+and start to describe some potential solutions from literature. We
+aim for this last section to be a foreshadowing of \chapref{spde},
+the major result of this thesis, in which we will propose a solution
+based on stochastic partial differential equations.
+
+\section{A One-Dimensional Seismic Imaging Problem}\label{sec:seis-prob}
+
+The aim of this section is to define a basic seismic imaging problem
+that we will use throughout this thesis to develop, evaluate and benchmark
+physics-informed neural networks. After formulating this simple one-dimensional
+seismic imaging problem, we show an example of the type of solution
+obtained with the state-of-the-art method, called full waveform inversion.
+
+\subsection{Problem Definition}\label{subsec:seis-prob-def}
+
+We define a pure one-dimensional seismic imaging problem where the
+subsurface is akin to a long string, in which waves also propagate
+in one dimension, as follows.
+
+\subsubsection{True Velocity}
+
+A one-dimensional physical medium is described by a constant density
+and a \emph{piecewise homogeneous}\index{piecewise homogeneous} velocity,
+that we call the true velocity model. This true velocity model consists
+of three layers of homogeneous velocities~$v_{1}$, $v_{2}$ and~$v_{3}$
+of equal size across~\qty{1}{\kilo\meter} along a spatial axis~$x$~(\figref{seis-velocity-true}).
+We denote~$v(x)$ the velocity taken at a specific position~$x$
+in the physical medium.
+
+\begin{figure}
+\centering
+\hspace{-32pt}\includegraphics{chapters/pinn-seismic/figures/velocity_true}\caption[True one-dimensional velocity model]{True velocity model, a one-dimensional velocity model of~\qty{1}{\kilo\meter}
+with three layers of identical length, of homogeneous velocities~${v_{1}=\qty{2.5}{\kilo\meter\per\second}}$,
+${v_{2}=\qty{2.0}{\kilo\meter\per\second}}$ and~${v_{3}=\qty{2.3}{\kilo\meter\per\second}}$.}\label{fig:seis-velocity-true}
+\end{figure}
+
+
+\subsubsection{Seismic Source}
+
+A seismic source emits a seismic wave at the surface, at~${x_{\mathrm{s}}=\qty{0}{\kilo\meter}}$.
+This source wave is typically the Ricker function, which we define
+as the second derivative of a Gaussian function~(\figref{seis-source-wave}):
+\begin{equation}
+f_{\mathrm{ricker}}(t)=(2\pi^{2}\peak{\nu}^{2}t^{2}-1)\exp(-\pi^{2}\peak{\nu}^{2}t^{2})\mbox{,}\label{eq:seis-ricker}
+\end{equation}
+where~$\peak{\nu}$ is the peak frequency of the Ricker function
+or, in other words, the maximum of its Fourier transform. The apparent
+period of this function, defined as the duration between its two maxima,
+is set to~$T_{\mathrm{D}}=\qty{0.10}{\second}$. This is equivalent
+to setting the peak frequency to
+\begin{equation}
+\peak{\nu}=\frac{\sqrt{6}}{\pi T_{\mathrm{D}}}\approx\qty{7.8}{\hertz}\mbox{.}
+\end{equation}
+In order to produce a wavefield that is easier to represent by a neural
+network, instead of choosing the seismic source to be a Ricker function,
+we set the seismic source to a function that we call ``wavelet'',
+defined as the first derivative of a Gaussian function:
+\begin{equation}
+f_{\mathrm{wavelet}}(t)=(-\sqrt{2}\pi\peak{\nu}t)\exp(-\pi^{2}\peak{\nu}^{2}t^{2})\mbox{.}\label{eq:seis-wavelet}
+\end{equation}
+
+\begin{figure}
+\centering
+\hspace{25pt}
+\begin{overpic}{chapters/pinn-seismic/figures/source_wave}
+  \put(100pt,131pt){$T_{\mathrm{D}}$}
+\end{overpic}
+\caption[Ricker and wavelet seismic sources]{Ricker and \textquotedblleft wavelet\textquotedblright{} seismic sources,
+respectively defined in \eqref[s]{seis-ricker} and~\eqref*{seis-wavelet}
+as the second derivative and the first derivative of a Gaussian function.
+We center these functions around~\qty{0.15}{\second}, set their
+apparent period to~${T_{\mathrm{D}}=\qty{0.10}{\second}}$, and multiply
+them by a constant factor of~\qty{100}{\pascal\per\meter} such
+that the extremum of the Ricker function is equal to~\qty{-100}{\pascal\per\meter}.}\label{fig:seis-source-wave}
+\end{figure}
+
+
+\subsubsection{Wave Equation}
+
+As described in \chapref{bg}, this configuration causes a pressure
+wave to propagate through the physical medium, starting from the position
+of the seismic source at the surface. The pressure wavefield~$u(x,t)$
+associated with this pressure wave is solution of the acoustic wave
+equation
+\begin{equation}
+\frac{1}{v^{2}(x)}\dtt u(x,t)-\dxx u(x,t)=f_{s}(t)\delta(x-s)\mbox{,}\label{eq:seis-wave-eq-twoway}
+\end{equation}
+where~$f_{s}$ is a source wave located at~${s=\qty{0}{\kilo\meter}}$~(\figref{seis-source-wave}),
+and where~$\delta$ is the Dirac delta function.\footnote{We note that the physical unit of the Dirac delta function, here the~\unit{\per\kilo\meter},
+changes depending on the number of spatial dimensions of the problem.
+In two dimensions, the unit of unit of the Dirac delta function would
+be the~\unit{\per\square\kilo\meter}, while in three dimensions
+it would be the~\unit{\per\cubic\kilo\meter}.}
+
+In order to avoid reflections of the pressure wave at the boundaries
+of the physical medium, we impose Mur absorbing boundary conditions
+at each extremity of the medium~\autocite{murAbsorbingBoundaryConditions1981}.
+This means that, instead of respecting \eqref[name=the wave equation~]{seis-wave-eq-twoway},
+the wavefield at the boundaries respects a one-way version of this
+wave equation defined as
+\begin{equation}
+\frac{1}{v}\dt u(x,t)\pm\frac{\partial u}{\partial x}(x,t)=\qty{0}{\pascal\per\meter}\mbox{,}\label{eq:seis-wave-eq-oneway}
+\end{equation}
+where the plus-minus sign is a minus sign at the surface boundary
+to absorb waves that are going up, and a plus sign at the other boundary
+to absorb waves that are going down.
+
+\subsubsection{Discretization}
+
+In order to produce the true wavefield~$u(x,t)$, we solve the system
+of \eqref[s]{seis-wave-eq-twoway} and~\eqref*{seis-wave-eq-oneway}
+with the finite difference method. To apply this method, we have to
+carefully choose the discretization of the domain, defined as the
+number of points~$n_{x}$ along the spatial dimension~$x$, and
+the number of points~$n_{t}$ along the time dimension~$t$ by which
+we are going to divide the physical domain, along with the associated
+step sizes~$\Delta x$ and~$\Delta t$. As a rule of thumb, for
+an accurate representation of the wavefield, we require at least~${n_{\mathrm{PPW}}=\num{10}}$~points
+per period, this period being the inverse of the maximal frequency~$f_{\mathrm{max}}$
+in the wavefield. If we assume the maximal frequency of the wavefield
+to be~${f_{\mathrm{max}}=\qty{10}{\hertz}}$, we obtain the step
+size
+\begin{equation}
+\Delta x\leq\frac{v_{\mathrm{min}}}{f_{\mathrm{max}}n_{\mathrm{PPW}}}=\qty{0.02}{\kilo\meter}\mbox{,}
+\end{equation}
+leading to a division of the physical domain in~\num{50}~steps,
+thus~${n_{x}=\num{51}}$~points along the spatial dimension~$x$.
+Furthermore, in order to ensure a stable numerical propagation, we
+must respect the CFL stability condition~\autocite{courantUeberPartiellenDifferenzengleichungen1928}.
+As we are using an explicit finite different scheme, this means that
+we need the Courant number~$C_{\mathrm{max}}$ to be less than or
+equal to~\num{1}. In order to ensure that the numerical wave propagation
+is stable even at the boundaries of the physical domain where a different
+wave equation is enforced, we set this number to~${C_{\mathrm{max}}=\num{0.8}}$
+and obtain the step size
+\begin{equation}
+\Delta t\leq C_{\mathrm{max}}\frac{\Delta z}{v_{\mathrm{max}}\surd N}=\qty{6.4}{\milli\second}\mbox{,}
+\end{equation}
+where~$N$ is the number of spatial dimensions, here~${N=\num{1}}$.
+This leads to a division of the domain in~\num{157}~steps, thus~${n_{t}=\num{158}}$~points
+along the time dimension~$t$. We therefore need to use~${n_{z}\times n_{t}=\num{8\,058}}$~points
+to represent the wavefield, and~${n_{z}=\num{158}}$~points to represent
+the velocity.
+
+\subsubsection{True Wavefield}
+
+After applying the finite difference method in this discretized domain,
+we obtain the true wavefield~$u(x,t)$~(\figref{seis-wavefield-true}).
+We can see that, as the seismic wave propagates through the medium,
+parts of the direct wave are reflected and transmitted at each interface.
+The reflection coefficient~$R$ and transmission coefficient~$T$
+that describe the proportion of reflected and transmitted energy at
+each interface can be approximated by
+\[
+R=\frac{v_{\mathrm{out}}-v_{\mathrm{in}}}{v_{\mathrm{out}}+v_{\mathrm{in}}}\qquad\mbox{and}\qquad T=1-R\text{\mbox{,}}
+\]
+where~$v_{\mathrm{in}}$ is the velocity of the medium containing
+the incoming wave, and~$v_{\mathrm{out}}$ is the velocity of the
+medium on the other side of the interface. Here, $R_{1}$ would be
+the reflection coefficient at the first interface, and~$R_{2}$ would
+be the reflection coefficient at the second interface.
+
+\begin{figure}
+\centering
+\hspace{30pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-true-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_true_surf_wavelet}}
+\subcaptionsetup{margin={0pt,61pt}}
+\subcaptionbox{\label{fig:seis-wavefield-true-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_true_full_wavelet}}\caption[True wavefield]{True wavefield, propagated in the true velocity model~(\figref{seis-velocity-true})
+due to the emission of a seismic \textquotedblleft wavelet\textquotedblright ~(\figref{seis-source-wave})
+at its surface. Obtained by solving the system of \eqref[s]{seis-wave-eq-twoway}
+and~\eqref*{seis-wave-eq-oneway} using the finite difference method.
+(\subref{fig:seis-wavefield-true-surf})~Observed by a seismic
+receiver at the surface. (\subref{fig:seis-wavefield-true-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-true}
+\end{figure}
+
+
+\subsubsection{Initial Velocity Field}
+
+A seismic receiver located at the surface continuously records the
+pressure as a function of time~(\figref{seis-wavefield-true-surf}).
+The aim of the seismic imaging problem is to recover the true velocity~$v(x)$
+starting from an initial~(usually) transparent velocity model, based
+on information contained in the waves that are reflected to the surface
+and picked up by the receiver as observed data.
+
+As a pure one-dimensional problem, there is no offset between the
+source and the receiver which are both located at the surface. We
+therefore define the initial velocity model as a smooth version of
+the true velocity to ensure that the problem is well posed and that
+when solving the problem, velocity interfaces will be reconstructed
+at the correct positions~(\figref{seis-velocity-init}). With the
+finite difference method, we can compute the wavefield propagated
+in this initial velocity model and confirm that almost no waves are
+reflected to the surface~(\figref{seis-wavefield-init}).
+
+This inverse problem is a challenging one, and the state-of-the-art
+method solves this problem by computing the wavefield in the initial
+velocity model and iteratively updating this velocity model based
+on how well a wavefield propagated in the model fits the observed
+wavefield at the surface~(\ref{fig:seis-wavefield-true-surf}).
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_initial}\caption[Initial velocity model]{Initial velocity model, smooth version of the true velocity model
+obtained by the application of a Gaussian filter.}\label{fig:seis-velocity-init}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{30pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-init-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_init_surf_wavelet}}
+\subcaptionsetup{margin={0pt,61pt}}
+\subcaptionbox{\label{fig:seis-wavefield-init-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_init_full_wavelet}}\caption[Initial wavefield]{Initial wavefield, propagated in the initial velocity model~(\figref{seis-velocity-init}).
+(\subref{fig:seis-wavefield-init-surf})~Observed by a seismic
+receiver at the surface. (\subref{fig:seis-wavefield-init-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-init}
+\end{figure}
+
+
+\subsection{State-of-the-Art Solution by Full Waveform Inversion}
+
+The state-of-the-art method for solving seismic imaging problems is
+called full waveform inversion~\autocite{virieuxOverviewFullwaveformInversion2009}.
+As detailed in \subsecref{bg-seis-fwi}, this method consists in computing
+the least-squared data fit between the observed wavefield and the
+predicted wavefield at the surface, and updating the velocity model
+while considering that the wave equation and boundary conditions are
+always respected. This makes it possible to test a given candidate
+velocity model by solving the wave equation with the finite difference
+method, and by comparing the resulting wavefield with the wavefield
+that is observed at the surface. Differences between the candidate
+wavefield and the observed wavefield are then backpropagated using
+the adjoint-state method, and the candidate velocity model is updated
+to minimize these differences, following the direction of the update
+given by a gradient-based optimizer.
+
+To give an idea of the type of velocity model that can be recovered
+through this inversion process, we show the velocity model inverted
+from a smooth initial model using the full waveform inversion method,
+after~\num{1\,000}~optimization steps of the L-BFGS optimizer~(\figref{seis-velocity-fwi}).
+For comparison, we also compute the wavefield in this velocity model~(\figref{seis-wavefield-fwi}).
+We can see that the predicted velocity and wavefield are almost identical
+to the true velocity and true wavefield. If we look at the evolution
+of the loss~(\figref{seis-loss-fwi}), we can see that it very steadily
+decreases by more than~\num{7} orders of magnitude compared to
+the loss in the initial model. This is a very good result, albeit
+expected because we used the same routine to generate observed data
+and to invert it with full waveform inversion. This is called an \emph{inverse
+crime}\index{inverse crime} and, combined with the absence of noise,
+dramatically simplifies the problem~\autocite{coltonInverseAcousticObstacle2019}.
+Nevertheless, we use this result as a reference solution to test and
+benchmark physics-informed neural networks.
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_fwi}\caption[Velocity model predicted by full waveform inversion]{Velocity predicted by full waveform inversion after~\num{1\,000}~optimization
+steps of the L-BGFS optimizer. Apart from some small oscillations
+near the interfaces that are due to the necessity of limiting the
+frequency, the predicted velocity model is almost identical to the
+true velocity model.}\label{fig:seis-velocity-fwi}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{30pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-fwi-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_fwi_surf}}
+\subcaptionsetup{margin={0pt,61pt}}
+\subcaptionbox{\label{fig:seis-wavefield-fwi-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_fwi_full}}\caption[Wavefield predicted by full waveform inversion]{Wavefield computed in the velocity model predicted by full waveform
+inversion after~\num{1\,000}~optimization steps of the {L-BGFS}
+optimizer~(\figref{seis-velocity-fwi}). (\subref{fig:seis-wavefield-fwi-surf})~At
+the surface, location of the seismic receiver. (\subref{fig:seis-wavefield-fwi-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-fwi}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{-41pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-fwi-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_fwi}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-fwi-pseudologlog}}{\includegraphics{chapters/pinn-seismic/figures/loss_fwi_pseudolog}}\caption[Evolution of the loss with full waveform inversion]{Value of the loss with the full waveform inversion method, evaluated
+at each of the~\num{1\,000}~optimization steps of the {L-BGFS}
+optimizer, and normalized such that the loss is initially equal to~\num{1}.
+(\subref{fig:seis-loss-fwi-log})~Logarithmic scale. (\subref{fig:seis-loss-fwi-pseudologlog})~Log-pseudolog
+scale.}\label{fig:seis-loss-fwi}
+\end{figure}
+
+
+\subsection{Substituting the Wavefield with the Scattered Wavefield}\index{scattered wavefield}\index{diffracted wavefield}
+
+As we saw in \subsecref{seis-prob-def}, the seismic imaging problem
+has the particularity of featuring a Dirac delta function in the wave
+equation to account for the presence or the absence source wave depending
+on the position. Furthermore, in the time frame during which a seismic
+wave is emitted by the seismic source, the surface boundary is not
+an absorbing boundary. To avoid this boundary condition problem and
+the unnecessary associated need for a neural network to learn the
+position and shape of the seismic source, instead making a neural
+network represent a wavefield, we are going to make it represent a
+\emph{diffracted wavefield}, which is the difference between the current
+wavefield prediction and the wavefield solution in the initial velocity
+model~(\figref{seis-wavefield-scat}). This \emph{diffracted wavefield},
+also known as \emph{scattered wavefield}~\autocite{alkhalifahWavefieldSolutionsMachine2020},
+is not a linearization but simply a reversible variable substitution,
+and therefore does not involve any approximation. This section details
+how to substitute the wavefield with a scattered wavefield in the
+wave equation.
+
+We write the one-dimensional wave equation as
+\begin{equation}
+\phyop[u,v](x,t)=f(x,t)\mbox{,}\label{eq:seis-app-wave-eq}
+\end{equation}
+where~${f(x,t)=f_{s}(t)\delta(x)}$ is the source term, and~$\phyop[u,v]$
+is the wave operator
+\begin{equation}
+\phyop[u,v]=\frac{1}{v^{2}}\dtt u-\lapl u\mbox{,}\label{eq:seis-app-wave-op}
+\end{equation}
+where the Laplace operator~$\lapl$ means the second derivative with
+respect to~$x$. For clarity, we will omit the independent variable~$x$
+and~$t$ from now on.
+
+We define an reference velocity model~$\refer v$ identical to the
+initial velocity model~(\figref{seis-velocity-init}). Solving \eqref{seis-app-wave-eq}
+in this model using a finite difference scheme produces an reference
+wavefield~$\refer u$~(\figref{seis-wavefield-init}).
+
+We introduce the perturbed wavefield~$\pert u$ and the perturbed
+squared slowness~$\pert{(v^{-2})}$, defined as the differences between
+the wavefield and squared inverse of the velocity model and their
+reference counterparts:
+\begin{align}
+\pert u & =u-\refer u\mbox{,}\label{eq:seis-app-init-wavefield}\\
+\pert{(v^{-2})} & =v^{-2}-\refer v^{-2}\mbox{.}\label{eq:seis-app-init-velocity}
+\end{align}
+Recalling \eqref{seis-app-wave-eq} and applying the wave equation
+in the reference model, we obtain the system of equations
+\begin{align}
+\phyop[u,v] & =f\mbox{,}\label{eq:seis-app-wave-eqs}\\
+\phyop[\refer u,\refer v] & =f\mbox{.}\label{eq:seis-app-wave-eqs-init}
+\end{align}
+Substituting the perturbed wavefield and velocity from \eqref[s]{seis-app-init-wavefield}--\eqref*{seis-app-init-velocity}
+into \eqref{seis-app-wave-eqs}, and developing the wave operator
+from \eqref{seis-app-wave-op} gives
+
+\begin{equation}
+\left(\refer v^{-2}+\pert{(v^{-2})}\right)\dtt{}(\refer u+\pert u)-\lapl(\refer u+\pert u)=f\mbox{.}
+\end{equation}
+Further developing this expression, we have
+\begin{equation}
+\refer v^{-2}\dtt{\refer u}+\pert{(v^{-2})}\dtt{\refer u}+\left(\refer v^{-2}+\pert{(v^{-2})}\right)\dtt{\pert u}-\lapl\refer u-\lapl\pert u=f\mbox{.}
+\end{equation}
+\eqref[name=The system of equations~]{seis-app-wave-eqs}--\eqref*{seis-app-wave-eqs-init}
+therefore becomes
+\begin{align}
+\refer v^{-2}\dtt{\refer u}+\pert{(v^{-2})}\dtt{\refer u}+v^{-2}\dtt{\pert u}-\lapl\refer u-\lapl\pert u & =f\mbox{,}\\
+\refer v^{-2}\dtt{\refer u}-\lapl\refer u & =f\mbox{.}
+\end{align}
+Solving this system of equations finally gives
+\begin{equation}
+\pert{(v^{-2})}\dtt{\refer u}+v^{-2}\dtt{\pert u}-\lapl\pert u=0\mbox{,}
+\end{equation}
+which can written as the scattered wave equation
+\begin{equation}
+\phyop[\pert u,v]=-\pert{(v^{-2})}\dtt{\refer u}\simeq\frac{2\pert v}{\refer v^{2}}\dtt{\refer u}\mbox{,}
+\end{equation}
+where~$\pert v$ is the scattered velocity model defined as~${\pert v=v-\refer v}$.
+We recognize the original wave equation, except that the wavefield
+is now the scattered wavefield~$\pert u$ and the right-hand side
+is a non-local source term.
+
+This variable substitution which does not require any linearization
+or approximation. It is useful because, instead of solving the wave
+equation with an initial guess equal to the initial wavefield, we
+can work with the scattered wavefield~(\figref{seis-wavefield-scat}),
+which is initially equal to zero and therefore trivially represented
+by a neural network. Furthermore, as stated above, working with the
+scattered wavefield alleviates the need to implement a localized source
+term when evaluating the physical loss function.
+
+In the next section, we will evaluate our first physics-informed neural
+network implementation and compare different architectures.
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_scat_surf_wavelet}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_scat_full_wavelet}}\caption[True scattered wavefield]{True scattered wavefield, obtained by subtracting the initial wavefield~(\figref{seis-wavefield-init})
+from the true wavefield~(\figref{seis-wavefield-true}). As the initial
+velocity model is transparent~(\figref{seis-velocity-init}), only
+scattered parts of the wavefield are observed at the surface. (\subref{fig:seis-wavefield-scat-surf})~At
+the surface, location of the seismic receiver. (\subref{fig:seis-wavefield-scat-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-scat}
+\end{figure}
+
+
+\section{The Physics-Informed Neural Network Method}
+
+The aim of this second section is to create physics-informed neural
+networks that are able to find a solution to the seismic imaging problem
+that we set up in the previous section. We will start by implementing
+a physics-informed neural network based on the formulation proposed
+by \textcite{raissiPhysicsinformedNeuralNetworks2019}. We then analyze
+the number of parameters required in the neural network compared to
+the number of degrees of freedom in the problem, which will lead us
+to trying different types of neural network architectures, including
+some new architectures designed specifically for this seismic imaging
+problem.
+
+\subsection{Physics-Informed Neural Network Formulation}
+
+As described in \secref{bg-pinn}, physics-informed neural networks
+consist in representing the dependent variables of a partial differential
+equation by neural networks, and training these networks based on
+a linear combination of a loss~$\obs J$ with respect to observed
+data, a loss~$\phy J$ with respect to the partial differential equation,
+and a loss~$\bound J$ with respect to the boundary conditions. The
+linear combination of these losses can be written as
+\begin{equation}
+\pinn J(\vect p)=\obs J(\vect p)+\phy{\lambda}\phy J(\vect p)+\bound{\lambda}\bound J(\vect p)\mbox{,}\label{eq:seis-loss-pinn}
+\end{equation}
+where~$\phy{\lambda}$ and~$\bound{\lambda}$ are fixed coefficients
+over the iterations. We will further describe these coefficients in
+\subsecref{seis-loss-weights}.
+
+To solve the seismic imaging problem defined in the previous section
+with physics-informed neural networks, we therefore need to create
+one neural network to represent the wavefield~$u(x,t)$ or scattered
+wavefield~~$\pert u(x,t)$, and another neural network to represent
+the velocity~$v(x)$. Once this is done, we can train these networks
+by evaluating each term of the physical loss at a specific set of
+points where they are defined~(\figref{seis-loss-coordinates}).
+We can then use automatic differentiation to compute the gradient
+of the loss with respect to each parameter of the networks and update
+them to improve the predictions.
+
+\begin{figure}
+\centering
+\begin{centering}
+\includegraphics[width=0.85\columnwidth]{chapters/pinn-seismic/figures/loss_coordinates}
+\par\end{centering}
+\caption[Coordinates of the the different terms of a PINN loss function]{An example of the sets of coordinates where the different terms of
+a physics-informed loss function are evaluated to solve a seismic
+imaging problem. Each set of coordinates corresponds to a different
+marker shape, and the areas where coordinates are sampled from are
+delimited in rectangles. \textquotedblleft Collocation\textquotedblright{}
+coordinates are coordinates where the physical loss term~$\protect\phy J$
+is evaluated, \textquotedblleft observed\textquotedblright{} coordinates
+are where the loss~$\protect\obs J$ with respect to observed data
+is evaluated, and \textquotedblleft shallow\textquotedblright{} and
+\textquotedblleft deep\textquotedblright{} coordinates are coordinates
+where the loss~$\protect\bound J$ with respect to boundary conditions
+are evaluated. }\label{fig:seis-loss-coordinates}
+\end{figure}
+
+
+\subsection{Physics-Informed Neural Network Architectures}\label{subsec:seis-arch}
+
+We now have a complete formulation of a seismic imaging problem, and
+are ready to use physics-informed neural networks to solve this problem.
+Before we can start, we still need to choose a neural network architecture.
+As discussed earlier, the method consists in representing the wavefield~$u(x,t)$
+and the velocity~$v(x)$ with neural networks. The architectures
+of the networks therefore must be general enough to be able to represent
+the wavefield and velocity.
+
+As seen in \secref{seis-prob}, when using the finite difference method,
+the wavefield is discretized to an array of~${n_{z}\times n_{t}=\num{8\,058}}$~elements,
+while the velocity model is discretized to a vector of~${n_{z}=\num{51}}$~elements.
+This vector representation for the velocity model therefore only requires~\num{51}~degrees
+of freedom, which is two orders of magnitude smaller than the array
+representation which requires~\num{8\,058}~degrees of freedom.
+Due to its low dimensionality, we choose to represent the predicted
+velocity model with a simple vector of~\num{51}~points instead
+of a neural network.
+
+In order to represent the scattered wavefield, we are going to compare
+different architectures, starting from an architecture similar to
+the one used by \textcite{raissiPhysicsinformedNeuralNetworks2019}.
+
+\subsubsection{Fully Connected Neural Network}
+
+In our first attempt, we try to represent the wavefield~$u(x,t)$
+with a neural network of similar architecture to the ones used in
+\textcite{raissiPhysicsinformedNeuralNetworks2019}, which are fully
+connected neural networks with~\numrange{4}{9}~layers, each containing
+\numrange[range-open-phrase=from~]{10}{200}~neurons, with a
+hyperbolic tangent activation function.
+
+We test different architectures with the number of hidden layers~$n_{\mathrm{l}}$
+varying~\numrange[range-open-phrase=from~]{2}{4}, and the width~$n_{\mathrm{w}}$
+of the layers equal to~\numlist{16;32;64;128;256}~neurons per
+layer~(\tabref{seis-arch}). After a training each architecture for~\num{10\,000}~optimization
+steps with the Adam optimizer, we observe that the smallest neural
+network that is still able to converge to a satisfying solution is
+the one with~\num{3}~hidden layers of \num{256}~neurons each,
+for a total number of parameters~${n_{\mathrm{par}}=\num{132\,609}}$.
+We show the final scattered wavefield predicted by this network~(\figref{seis-wavefield-scat-pinn-dense}),
+the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-dense})
+and the final velocity prediction~(\figref{seis-velocity-pinn-dense}),
+as well as the evolution of the values of the different terms of the
+loss function~(\figref{seis-loss-pinn-dense}).
+
+We would like to make four comments. First, these architectures require
+a lot of time to train on our machine, which uses a NVIDIA~T600 Laptop~graphical
+processing unit~(GPU) with \qty{4}{\giga\byte} of video random-access
+memory~(VRAM). This is unpractical due to our wish to perform fast
+iterative tests in order to gradually better understand and improve
+the physics-informed neural network. For example, our machine was
+only able to compute around~\num{12}~steps per second with the
+architecture of~\num{3}~hidden layers of \num{256}~neurons.
+
+Second, the error on the final wavefield is much higher than zero
+at depths that are roughly below~\qty{0.6}{\kilo\meter}~(\figref{seis-wavefield-err-pinn-dense}).
+This is expected: as there are no more reflective interfaces in the
+true velocity field after the second interface, all waves that cross
+this second interface will never be reflected back to the surface.
+This means that the wavefield that is observed at the surface contains
+no information about the deepest part of the velocity model, which
+gives the neural network no reason to change its initial estimation
+of the wavefield at these depths.
+
+Third, the evolution of the loss function and its different terms
+is not monotonous and features many ups and downs, especially after
+around a thousand optimization steps~(\figref{seis-loss-pinn-dense}).
+As explained in \secref{bg-opt}, this is a symptom of overshooting
+by the Adam optimizer, which may be caused by the momentum, or by
+a very hilly loss landscape. We will see that the presence of this
+phenomenon depends on the architecture and in the present case may
+be caused by an excessively high number of parameters.
+
+This brings us to our fourth comment: in order for this dense architecture
+with a hyperbolic tangent activation function to give a satisfying
+inversion, it required a total of~${n_{\mathrm{par}}=\num{132\,609}}$~parameters,
+which is more than an order of magnitude higher than the number of
+degrees of freedom necessary to represent the wavefield in full waveform
+inversion, which is~${n_{z}\times n_{t}=\num{8\,058}}$.
+
+There is a lot of room for improvement, and for this reason we are
+going to look at other architectures, starting from sinusoidal representation
+networks.
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-dense-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_dense_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-dense-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_dense_full}}\caption[Scattered wavefield predicted by a dense neural network]{Scattered wavefield predicted by a fully connected neural network,
+with an architecture of~\num{3}~hidden layers of \num{256}~neurons.
+Obtained after~\num{10\,000}~optimization steps with the Adam
+optimizer with a learning rate of~\num{1e-3}. (\subref{fig:seis-wavefield-scat-pinn-dense-surf})~At
+the surface, location of the seismic receiver. (\subref{fig:seis-wavefield-scat-pinn-dense-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-scat-pinn-dense}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-dense-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_dense_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-dense-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_dense_full}}\caption[Error on the wavefield predicted by a dense neural network]{Error on the wavefield predicted by a fully connected neural network,
+with an architecture of~\num{3}~hidden layers of \num{256}~neurons~(\figref{seis-wavefield-scat-pinn-dense}).
+(\subref{fig:seis-wavefield-err-pinn-dense-surf})~At the surface,
+location of the seismic receiver. (\subref{fig:seis-wavefield-err-pinn-dense-full})~In
+the entire physical medium.}\label{fig:seis-wavefield-err-pinn-dense}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_dense}\caption[Velocity predicted by a dense neural network]{Velocity predicted by a fully connected neural network, with an architecture
+of~\num{3}~hidden layers of \num{256}~neurons. Obtained after~\num{10\,000}~optimization
+steps with the Adam optimizer with a learning rate of~\num{1e-3}.}\label{fig:seis-velocity-pinn-dense}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-dense-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_dense}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-dense-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_dense_log}}\caption[Evolution of the loss with a dense neural network]{Value of the total loss and the different terms of the loss function
+with a fully connected neural network, with an architecture of~\num{3}~hidden
+layers of \num{256}~neurons. The values are all divided by same
+factor such that the observed loss is initially equal to~\num{1}.
+(\subref{fig:seis-loss-pinn-dense-log})~Logarithmic scale. (\subref{fig:seis-loss-pinn-dense-loglog})~Log-log
+scale.}\label{fig:seis-loss-pinn-dense}
+\end{figure}
+
+
+\subsubsection{Sinusoidal Representation Network (SIREN)}
+
+Sinusoidal representation networks are a type of fully connected networks
+with sinusoidal activation functions~\autocite{sitzmannImplicitNeuralRepresentations2020}.
+We test different architecture sizes where the scale parameter set
+to~${\Omega=\num{30}}$, the number of hidden layers~$n_{\mathrm{l}}$
+is varying \numrange[range-open-phrase=from~]{2}{4}, and the
+width~$n_{\mathrm{w}}$ of the layers is equal to~\numlist{16;32;64}~neurons
+per layer~(\tabref{seis-arch}). We find that with this type of architecture,
+a network with \num{3}~layers of \num{32}~neurons is sufficient
+to perform an accurate inversion, which amounts to a total of ${n_{\mathrm{par}}=\num{2\,241}}$~parameters.
+We show the final scattered wavefield predicted by this network~(\figref{seis-wavefield-scat-pinn-siren}),
+the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-siren})
+and the final velocity prediction~(\figref{seis-velocity-pinn-siren}),
+as well as the evolution of the values of the different terms of the
+loss function~(\figref{seis-loss-pinn-siren}).
+
+Compared to a fully connected architecture with a hyperbolic tangent
+activation function, sinusoidal representation networks require almost
+a hundred times fewer parameters to achieve a similar inversion result.
+We therefore consider them a better architecture solving our seismic
+imaging problem. Training this network, however, still happens on
+our machine at around~\num{27}~steps per second, which is better
+than the previous type of architecture but can still be improved.
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-siren-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_siren_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-siren-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_siren_full}}\caption[Scattered wavefield predicted by a SIREN]{Same as \figref{seis-wavefield-scat-pinn-dense}, but with a sinusoidal
+representation network with~\num{3}~hidden layers of \num{32}~neurons
+and a scale parameter set to~${\Omega=\num{30}}$.}\label{fig:seis-wavefield-scat-pinn-siren}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-siren-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_siren_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-siren-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_siren_full}}\caption[Error on the wavefield predicted by a SIREN]{Same as \figref{seis-wavefield-err-pinn-dense}, but with a sinusoidal
+representation network with~\num{3}~hidden layers of \num{32}~neurons
+and a scale parameter set to~${\Omega=\num{30}}$.}\label{fig:seis-wavefield-err-pinn-siren}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_siren}\caption[Velocity predicted by a SIREN]{Same as \figref{seis-velocity-pinn-dense}, but with a sinusoidal
+representation network with~\num{3}~hidden layers of \num{32}~neurons
+and a scale parameter set to~${\Omega=\num{30}}$.}\label{fig:seis-velocity-pinn-siren}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-siren-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_siren}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-siren-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_siren_log}}\caption[Evolution of the loss with a SIREN]{Same as \figref{seis-loss-pinn-dense}, but with a sinusoidal representation
+network with~\num{3}~hidden layers of \num{32}~neurons and
+a scale parameter set to~${\Omega=\num{30}}$.}\label{fig:seis-loss-pinn-siren}
+\end{figure}
+
+
+\subsubsection{Wavelet Network}
+
+To further reduce the total number of parameters and hopefully make
+the neural network behave less like a black box, we design a new architecture
+based on the geometrical features of the wavefield that we are trying
+to reproduce. Due to the fact that the seismic source producing the
+wavefield is defined in \eqref{seis-wavelet} as the first derivative
+of a Gaussian function, in the one-dimensional case investigated here,
+the pressure waves propagating in the wavefield are shaped like Gaussian
+functions~(\figref{seis-wavefield-true}). We design a network to
+specifically to represent this type of wavefield by setting its activation
+function to a Gaussian, defined as
+\begin{equation}
+f_{\mathrm{gaussian}}(x)=\exp(-x^{2})\mbox{.}\label{eq:seis-act-gaussian}
+\end{equation}
+This type of architecture is called radial-basis function network~\autocite{broomheadMultivariableFunctionalInterpolation1988}
+and only requires a single layer of neurons: each neuron produces
+a two-dimensional Gaussian wave and is defined as
+\[
+y_{\mathrm{gaussian}}=f_{\mathrm{gaussian}}(w_{x}x+w_{t}t+b)\mbox{,}
+\]
+where~$w_{t}$, $w_{x}$ and~$b$ are weights and bias parameters.
+This type of architecture is intuitive to explain and, in principle,
+a large combination of neurons can reproduce complex patterns.
+
+In practice, we observed this architecture is unable to accurately
+reproduce reflections in the wavefield, because the Gaussian functions
+produced by each neuron are only able to reproduce waves crossing
+the entire physical domain. In order to produce reflections, we add
+a second type of activation function, applied perpendicularly to the
+first one and designed to ``truncate'' the waves at each one of
+their edge:
+\begin{equation}
+f_{\mathrm{edge}}(x)=\frac{\tanh x+1}{2}\mbox{.}
+\end{equation}
+To combine these three activation functions (one for the Gaussian
+wave plus one for each edge), we change the definition of the network
+output to
+\begin{equation}
+\outp y=\outp wy_{\mathrm{gaussian}}y_{\mathrm{edge,1}}y_{\mathrm{edge,2}}\mbox{,}
+\end{equation}
+where~$\outp w$ is the weight of the output layer, and the ``truncating''
+edges~$y_{\mathrm{edge,1}}$ and~$y_{\mathrm{edge,2}}$ are defined
+as
+
+\begin{align}
+y_{\mathrm{edge,1}} & =f_{\mathrm{edge}}(w_{t}x-w_{x}t+\alpha)\mbox{,}\\
+y_{\mathrm{edge,2}} & =f_{\mathrm{edge}}(-w_{t}x+w_{x}t-\beta))\mbox{,}
+\end{align}
+where~$w_{t}$, $w_{x}$ are the same weights as in \eqref{seis-act-gaussian},
+and~$\alpha$ and~$\beta$ are extra bias parameters. We call this
+the ``wavelet architecture''. To initialize the neural network,
+we make sure that the pairs of edges of the wave trajectories reproduced
+by each neuron are all within the physical domain.
+
+Like with the previous types of architectures we test different sizes,
+where width~$n_{\mathrm{w}}$ of the hidden layer is equal to~\numlist{16;32;64;128}~neurons~(\tabref{seis-arch}).
+We find that with this type of architecture, a network with \num{64}~neurons
+is sufficient to perform an accurate inversion, which amounts to a
+total of ${n_{\mathrm{par}}=\num{384}}$~parameters. This is around
+six times fewer neurons than the previous architecture, sinusoidal
+representation networks. We show the final scattered wavefield predicted
+by this network~(\figref{seis-wavefield-scat-pinn-wavelet}), the
+error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-wavelet})
+and the final velocity prediction~(\figref{seis-velocity-pinn-wavelet}),
+as well as the evolution of the values of the different terms of the
+loss function~(\figref{seis-loss-pinn-wavelet}).
+
+Compared to the previous fully connected architecture, wavelet networks
+train at a similar speed~(around~\num{25}~steps per second),
+but they have two advantages. First they only feature one layer, which
+makes them more intuitive to reason about: with $n_{\mathrm{w}}$~neurons,
+a prediction made by such a network will simply consist of $n_{\mathrm{w}}$~``truncated''
+waves corresponding to each neuron.
+
+Second, they require much fewer parameters to be able to represent
+the same wavefield. This however comes with a huge drawback: this
+type of architecture is tailored to this specific problem, which is
+to reproduce the wavefield produced by a ``wavelet'' seismic source
+in a one-dimensional, piecewise homogeneous velocity model. If any
+of these aspects of the problem changes, we can imagine that this
+architecture will perform much worse, and it is unclear how to translate
+it to problems of two or three dimensions.
+
+Nevertheless, a type of neural network architecture that is very similar
+to this one, called Gaussian splatting~\autocite{kerbl3DGaussianSplatting2023},
+has recently risen in popularity to represent complex three-dimensional
+and merits further research. Other promising architectures include
+neural networks with a ``swish'' activation function~\autocite{alsafwanItTimeSwish2021},
+Kronecker neural networks~\autocite{waheedKroneckerNeuralNetworks2022}
+and neural splines~\autocite{williamsNeuralSplinesFitting2021}.
+
+Before concluding, we present a last architecture designed to be as
+simple as possible.
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-wavelet-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_wavelet_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-wavelet-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_wavelet_full}}\caption[Scattered wavefield predicted by a wavelet architecture]{Same as \figref{seis-wavefield-scat-pinn-dense}, but with a \textquotedblleft wavelet
+architecture\textquotedblright{} with \num{64}~neurons.}\label{fig:seis-wavefield-scat-pinn-wavelet}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-wavelet-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_wavelet_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-wavelet-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_wavelet_full}}\caption[Error on the wavefield predicted by a wavelet architecture]{Same as \figref{seis-wavefield-err-pinn-dense}, but with a \textquotedblleft wavelet
+architecture\textquotedblright{} with \num{64}~neurons.}\label{fig:seis-wavefield-err-pinn-wavelet}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_wavelet}\caption[Velocity model predicted by a wavelet architecture]{Same as \figref{seis-velocity-pinn-dense}, but with a \textquotedblleft wavelet
+architecture\textquotedblright{} with \num{64}~neurons.}\label{fig:seis-velocity-pinn-wavelet}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-wavelet-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_wavelet}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-wavelet-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_wavelet_log}}\caption[Evolution of the loss with a wavelet architecture]{Same as \figref{seis-loss-pinn-dense}, but with a \textquotedblleft wavelet
+architecture\textquotedblright{} with \num{64}~neurons.}\label{fig:seis-loss-pinn-wavelet}
+\end{figure}
+
+
+\subsubsection{Array-Like Architecture}
+
+To eliminate any problem caused by an insufficient expressiveness\index{expressiveness},
+we introduce a new architecture based on a simple array, similar to
+the array used to compute the true wavefield with the finite difference
+method. This array-like architecture consists of representing the
+wavefield as an array and making sure to only evaluate the wavefield
+at coordinates that correspond to cells of this array. When the wavefield
+is evaluated at one of those coordinates, the value indexed at the
+corresponding position in the array is returned.
+
+When using the same array as the finite difference method, this architecture
+offers a reasonable ratio of number of parameters per degree of freedom,
+as initially these number numbers are almost equal, with~${n_{\mathrm{par}}=\num{8\,480}}$~parameters.
+For comparison, the physical domain is discretized to a grid of~\num{8\,058}~points
+to apply the finite difference method. The difference between these
+two numbers is due to the array being one step bigger in every direction
+to account for exterior boundaries.
+
+Although it is different from the traditional neural network architecture,
+the expressiveness of this architecture is perfect, as each array
+element is independent and sufficient to represent any value for the
+associated part of the wavefield. Furthermore, while this architecture
+prevents using any type of sparse discretization or stochastic training
+due to the need to update all the array cells at every optimization
+step, the array that represents the wavefield is not required to have
+the same step size as the one required by finite difference propagation~(tied
+to strict stability conditions). We will see in the next section that
+it is indeed possible to obtain satisfying results with a smaller
+step size, which leads to a shorter training time. Last but not least,
+this architecture does not behave like a black box: one only needs
+to check the values in the array to know what wavefield will be predicted
+at any time during the optimization, without evaluating the network.
+
+We show the final scattered wavefield predicted by this network~(\figref{seis-wavefield-scat-pinn-array1}),
+the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-array1})
+and the final velocity prediction~(\figref{seis-velocity-pinn-array1}),
+as well as the evolution of the values of the different terms of the
+loss function~(\figref{seis-loss-pinn-array1}).
+
+To conclude, for every architecture, a minimal number of parameters
+is needed to reach a level of expressiveness that is high enough to
+represent the wavefield accurately, and therefore high enough for
+inversion. We obtain this number of parameter by looking at the sum
+of squared errors~$v_{\mathrm{err}}$ on the final velocity predicted
+by each architecture~(\tabref{seis-arch}): whenever this number
+is above around~\qty{7.5e-2}{\kilo\meter\squared\per\second\squared},
+the associated architecture is not able to reconstruct the two interfaces
+found in the true velocity model. We observe that some architectures
+require orders of magnitude more parameters than others to reach the
+same quality of inversion!
+
+\begin{table}
+\centering
+\begin{tabular}{|c|r|r|r|rrrr|}
+\hline 
+Architecture & $n_{\mathrm{l}}$ & $n_{\mathrm{w}}$ & $n_{\mathrm{par}}$ & $n_{\mathrm{steps}}$/\unit{\second} & $J\times10^{3}$ & $u_{\mathrm{err}}\times10^{-3}$ & $v_{\mathrm{err}}\times10^{1}$\tabularnewline
+\hline 
+\hline 
+\multirow{15}{*}{\begin{cellvarwidth}[t]
+\centering
+Dense
+
+(tanh act.)
+\end{cellvarwidth}} & \multirow{5}{*}{2} & 16 & 337 & 53 & 7.22 & 2.70 & 2.35\tabularnewline
+ &  & 32 & 1\,185 & 51 & 8.31 & 2.71 & 2.33\tabularnewline
+ &  & 64 & 4\,417 & 38 & 9.50 & 2.55 & 2.27\tabularnewline
+ &  & 128 & 17\,025 & 32 & 4.88 & 2.59 & 2.28\tabularnewline
+ &  & 256 & 66\,817 & 18 & 10.22 & 2.56 & 2.13\tabularnewline
+\cline{2-8}
+ & \multirow{5}{*}{3} & 16 & 609 & 39 & 4.93 & 2.87 & 2.29\tabularnewline
+ &  & 32 & 2\,241 & 38 & 1.98 & 1.90 & 0.99\tabularnewline
+ &  & 64 & 8\,557 & 34 & 2.41 & 2.01 & 1.39\tabularnewline
+ &  & 128 & 33\,537 & 25 & 2.86 & 1.18 & 0.53\tabularnewline
+ &  & 256 & 132\,609 & 12 & 0.73 & 1.19 & 0.48\tabularnewline
+\cline{2-8}
+ & \multirow{5}{*}{4} & 16 & 881 & 37 & 5.24 & 5.10 & 2.30\tabularnewline
+ &  & 32 & 3\,297 & 36 & 4.23 & 2.58 & 2.27\tabularnewline
+ &  & 64 & 12\,737 & 29 & 0.54 & 1.41 & 0.42\tabularnewline
+ &  & 128 & 50\,049 & 19 & 0.58 & 1.33 & 0.52\tabularnewline
+ &  & 256 & 198\,401 & 8 & 1.60 & 1.21 & 0.60\tabularnewline
+\hline 
+\hline 
+\multirow{9}{*}{\begin{cellvarwidth}[t]
+\centering
+SIREN
+
+(${\Omega=30}$)
+\end{cellvarwidth}} & \multirow{3}{*}{2} & 16 & 337 & 38 & 3.84 & 2.57 & 2.30\tabularnewline
+ &  & 32 & 1\,185 & 37 & 1.51 & 1.75 & 1.28\tabularnewline
+ &  & 64 & 4\,417 & 34 & 0.53 & 1.58 & 0.93\tabularnewline
+\cline{2-8}
+ & \multirow{3}{*}{3} & 16 & 609 & 32 & 1.02 & 1.74 & 1.13\tabularnewline
+ &  & 32 & 2\,241 & 27 & 0.12 & 0.98 & 0.49\tabularnewline
+ &  & 64 & 8\,557 & 28 & 0.01 & 0.94 & 0.42\tabularnewline
+\cline{2-8}
+ & \multirow{3}{*}{4} & 16 & 881 & 28 & 1.03 & 1.47 & 0.81\tabularnewline
+ &  & 32 & 3\,297 & 27 & 0.03 & 0.90 & 0.38\tabularnewline
+ &  & 64 & 12\,737 & 23 & 0.10 & 1.02 & 0.35\tabularnewline
+\hline 
+\hline 
+\multirow{4}{*}{Wavelet} & \multirow{4}{*}{} & 16 & 96 & 32 & 5.84 & 1.94 & 1.30\tabularnewline
+ &  & 32 & 192 & 32 & 3.79 & 1.77 & 0.96\tabularnewline
+ &  & 64 & 384 & 25 & 1.06 & 1.29 & 0.68\tabularnewline
+ &  & 128 & 768 & 16 & 0.73 & 1.36 & 0.61\tabularnewline
+\hline 
+\hline 
+Array & \multicolumn{2}{r|}{} & 8\,480 & 57 & 0.10 & 1.54 & 0.74\tabularnewline
+\hline 
+\end{tabular}
+
+\caption[Seismic imaging results with different neural network architectures]{Results obtained with different architectures. From left to right,
+the columns are the number of layers, the number of neurons per layer,
+the total number of parameters, the average number of optimization
+steps per second, the final value of the loss, the sum of squared
+errors on the final predicted wavefield, and the sum of squared errors
+on the final predicted velocity.}\label{tab:seis-arch}
+\end{table}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_full}}\caption[Scattered wavefield predicted by an array-like architecture]{Same as \figref{seis-wavefield-scat-pinn-dense}, but with an array-like
+architecture with an identical grid spacing to the one used by the
+full waveform inversion method.}\label{fig:seis-wavefield-scat-pinn-array1}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_full}}\caption[Error on the wavefield predicted by an array-like architecture]{Same as \figref{seis-wavefield-err-pinn-dense}, but with an array-like
+architecture with an identical grid spacing to the one used by the
+full waveform inversion method.}\label{fig:seis-wavefield-err-pinn-array1}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array1}\caption[Velocity model predicted by an array-like architecture]{Same as \figref{seis-velocity-pinn-dense}, but with an array-like
+architecture with an identical grid spacing to the one used by the
+full waveform inversion method.}\label{fig:seis-velocity-pinn-array1}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_log}}\caption[Evolution of the loss with an array-like architecture]{Same as \figref{seis-loss-pinn-dense}, but with an array-like architecture
+with an identical grid spacing to the one used by the full waveform
+inversion method.}\label{fig:seis-loss-pinn-array1}
+\end{figure}
+
+
+\section{Hyperparameters}
+
+In the previous section, we formulated the problem according to the
+physics-informed neural network method, we studied different types
+of neural network architectures, and we came across the problem of
+expressiveness, where some types of architecture required a very complex
+model in terms of total number of parameters to be able to accurately
+represent a wavefield.
+
+In this section, we will go one step further and study the more complex
+theme of hyperparameters. By hyperparameters, we denote all the extra
+decisions that have to be made on top of the choice of neural network
+architecture. In the first part of this section, we look at the impact
+of the discretization strategy, which means how and where to evaluate
+the different terms of the physics-informed loss function. We then
+discuss the impact of adding a regularization term to the loss function
+in order to make the proposed solution satisfy a certain prior, in
+our case a specific covariance of the velocity model~\autocite{maternSpatialVariation1986}.
+Finally, we end this section and this chapter by taking a first look
+at the problem that generates the most discussion about physics-informed
+neural networks, which is how to balance the different terms of their
+loss function. We present some examples of predictions made with imbalanced
+terms in the loss function and start to describe some potential solutions
+from literature. We aim for this last section to be a foreshadowing
+of \chapref{spde}, the major result of this thesis, in which we will
+propose a solution to the problem of balancing the different loss
+function terms based on stochastic partial differential equations.
+
+\subsection{Discretization Strategy}
+
+To study the impact of hyperparameters on the physics-informed neural
+network method and make sure that our findings are not caused by a
+lack of expressiveness of the neural network architecture, we will
+perform all further tests using the array-like architecture presented
+in the previous section.
+
+Initially, physics-informed training evaluates the different terms
+of a loss function in areas where those terms are defined. In practice,
+there are many ways to sample these areas. We can do like full waveform
+inversion and always evaluate at the same set coordinates in a grid,
+or we can produce stochastic samples of coordinates in the physical
+domain that vary throughout the entire optimization. The latter solution
+is often used and recommended to train physics-informed neural networks~\autocites{madduInverseDirichletWeighting2022}{doumecheConvergenceErrorAnalysis2023}{perezAdaptiveWeightingBayesian2023}
+using quasi-random sampling algorithms that rely on Sobol sequences~\autocite{bratleyAlgorithm659Implementing1988}.
+However, for the sake of simplicity, we are going to use the former
+solution, that is, we will always evaluate the different terms of
+the physics-informed loss function at the same coordinates spread
+evenly on a grid.
+
+We test different step sizes, varying \numrange[range-open-phrase=from~]{1}{5}~times
+the step size used for computing the wavefield with the finite difference
+method. For each step size we train a physics-informed neural network
+with an array-like architecture of corresponding size and number of
+parameters, which vary \numrange[range-open-phrase=from~]{8\,480}{490}.
+
+We observe that starting from a triple grid spacing, corresponding
+to nine time fewer parameters than with full waveform inversion, diffraction
+effects make it impossible for the array-like architecture to predict
+a wavefield that looks physically accurate, which leads to a worse
+performance with the inversion of the velocity model~(\tabref{seis-array-spacing}).
+On the other hand, an array with a double spacing, with four times
+fewer parameters than full waveform inversion, is still able to produce
+a satisfying inversion! This means that a physics-informed neural
+network may be able to function with a coarser discretization compared
+to traditional constrained method such as full waveform inversion.
+
+We show the final scattered wavefield predicted by an array-like network
+with ``double'' grid spacing~(\figref{seis-wavefield-scat-pinn-array1}),
+the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-array1}),
+and the final velocity prediction~(\figref{seis-velocity-pinn-array1}).
+As a final remark, we notice that the evolution of the different terms
+of the loss function is quite stable and features very few ups and
+downs~(\figref{seis-loss-pinn-array1}). This suggest that the loss
+landscape is smoother and less hilly when the discretization is coarser.
+
+\begin{table}
+\centering
+\begin{tabular}{|c|r|r|r|r|r|r|}
+\hline 
+Architecture & Spacing & $n_{\mathrm{par}}$ & steps/s & $J\times10^{3}$ & $u_{\mathrm{err}}\times10^{-3}$ & $v_{\mathrm{err}}\times10^{1}$\tabularnewline
+\hline 
+\hline 
+\multirow{5}{*}{Array} & 1 & 8\,480 & 57 & 0.10 & 1.54 & 0.74\tabularnewline
+ & 2 & 2\,296 & 63 & 15.13 & 1.68 & 0.87\tabularnewline
+ & 3 & 1\,120 & 52 & 41.05 & 3.05 & 1.15\tabularnewline
+ & 4 & 688 & 43 & 76.17 & 3.97 & 2.14\tabularnewline
+ & 5 & 490 & 47 & 112.68 & 7.38 & 2.33\tabularnewline
+\hline 
+\end{tabular}
+
+\caption[Seismic imaging results with different grid spacings]{Same as \tabref{seis-arch}, but only with an array-like architecture
+with a grid spacing varying \numrange[range-open-phrase=from~]{1}{5}~times
+the step size used for propagating the wavefield with the finite difference
+method.}\label{tab:seis-array-spacing}
+\end{table}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array2-pinnscale-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array2_surf_pinnscale}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array2-pinnscale-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array2_full_pinnscale}}\caption[Scattered wavefield predicted with a doubled grid spacing]{Same as \figref{seis-wavefield-scat-pinn-array1}, but where the
+grid spacing has a twice the step size used when propagating the wavefield
+with the finite difference method.}\label{fig:seis-wavefield-scat-pinn-array2-pinnscale}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array2-pinnscale-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array2_surf_pinnscale}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array2-pinnscale-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array2_full_pinnscale}}\caption[Error on the wavefield predicted with a doubled grid spacing]{Same as \figref{seis-wavefield-err-pinn-array1}, but where the grid
+spacing has a twice the step size used when propagating the wavefield
+with the finite difference method.}\label{fig:seis-wavefield-err-pinn-array2-pinnscale}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array2}\caption[Velocity model predicted with a doubled grid spacing]{Same as \figref{seis-velocity-pinn-array1}, but where the grid spacing
+has a twice the step size used when propagating the wavefield with
+the finite difference method.}\label{fig:seis-velocity-pinn-array2}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-array2-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array2}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-array2-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array2_log}}\caption[Evolution of the loss with a doubled grid spacing]{Same as \figref{seis-loss-pinn-array1}, but where the grid spacing
+has a twice the step size used when propagating the wavefield with
+the finite difference method.}\label{fig:seis-loss-pinn-array2}
+\end{figure}
+
+
+\subsection{Tikhonov Regularization}\index{Tikhonov regularization}\label{subsec:seis-tikhonov}
+
+In \subsecref{seis-arch}, we observed that with many different architectures,
+the value of the different terms of the physics-informed loss are
+not monotonic, they feature many oscillations. This is a symptom of
+overshooting by the optimizer and is often encountered when the loss
+landscape is very hilly, that is, many ways to set the parameters
+lead to the same value in the loss function. In the case of seismic
+imaging, this typically happens because different velocity models
+are able to reproduce the same wavefield. For instance, after~\num{10\,000}~optimization
+steps, an array-like network predicts a velocity model that features
+many oscillations~(\figref{seis-velocity-pinn-array1}).
+
+It is possible to vastly reduce this phenomenon by imposing a prior
+on the velocity model that describes a smaller variance between two
+points when these points are closer to each other, that is, imposing
+a specific covariance such as the Matérn covariance~\autocite{maternSpatialVariation1986}.
+To favor predictions that fit a particular covariance, we can change
+the physics-informed loss function to include an additional Tikhonov
+regularization term. The loss function becomes
+\begin{equation}
+\pinn J(\vect p,\vect v)=\obs J(\vect p)+\phy{\lambda}\phy J(\vect p,\vect v)+\bound{\lambda}\bound J(\vect p,\vect v)+\tran{\vect v}\mat{\Sigma}^{-1}\vect v\mbox{,}\label{eq:seis-tikhonov}
+\end{equation}
+where~$\vect p$ is a vector representing all the physics-informed
+neural network parameters, $\vect v$ is the current velocity profile
+prediction, and~$\mat{\Sigma}$ is its covariance matrix. As in our
+case, $\vect v$ is a vector of only~${n_{x}=\num{51}}$~points,
+its covariance matrix~$\mat{\Sigma}$ has the size~\numproduct{51 x 51}
+and it therefore easy to store in memory and invert. As the Matérn
+covariance is non-zero for every pair of elements of~$v$, this matrix
+is dense, and therefore can quickly become unpractical at higher sizes.
+In order to make it possible to use this type of regularization in
+more such cases, we typically use an approximation of this matrix
+such as the marginal variance~\autocite{lindgrenExplicitLinkGaussian2011}.
+
+We take the array-like architecture that predicted a velocity model
+with many oscillations~(\figref{seis-velocity-pinn-array1}), and
+run it again with an additional Tikhonov regularization following
+\eqref{seis-tikhonov}. We test different values for the variance
+and scale parameters of the velocity model, corresponding to different
+priors and their associated covariance matrices~(\tabref{seis-reg}).
+We find that the best result is obtained with a variance parameter
+of~\num{1e0} and a scale parameter of~\num{1e-2}. We show the
+final scattered wavefield predicted~(\figref{seis-wavefield-scat-pinn-array1-reg})
+and the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-array1-reg}).
+With this regularization, the predicted velocity model is relatively
+smooth while still featuring two velocity interfaces~(\figref{seis-velocity-pinn-array1-reg}).
+Finally, as expected, the evolution of the different terms of the
+loss function is smoother with the regularization~(\figref{seis-loss-pinn-array1-reg})
+than without~(\figref{seis-loss-pinn-array1}).
+
+\begin{table}
+\centering
+\begin{tabular}{|c|r|r|r|r|r|r|}
+\hline 
+Architecture & Variance & Scale & Steps/s & $J\times10^{3}$ & $u_{\mathrm{err}}\times10^{-3}$ & $v_{\mathrm{err}}\times10^{1}$\tabularnewline
+\hline 
+\hline 
+\multirow{10}{*}{Array} & \multirow{5}{*}{$10^{0\hphantom{-}}$} & $10^{-4}$ & 63 & 2.80 & 1.78 & 0.97\tabularnewline
+ &  & $10^{-3}$ & 63 & 2.80 & 1.78 & 0.97\tabularnewline
+ &  & $10^{-2}$ & 63 & 2.20 & 1.70 & 0.92\tabularnewline
+ &  & $10^{-1}$ & 63 & 7.39 & 2.33 & 1.77\tabularnewline
+ &  & $10^{0\hphantom{-}}$ & 61 & 32.47 & 2.87 & 2.56\tabularnewline
+\cline{2-7}
+ & $10^{-2}$ & \multirow{5}{*}{$10^{-2}$} & 63 & 9.34 & 2.76 & 2.43\tabularnewline
+ & $10^{-1}$ &  & 63 & 6.80 & 2.31 & 1.75\tabularnewline
+ & $10^{0\hphantom{-}}$ &  & 63 & 2.20 & 1.70 & 0.92\tabularnewline
+ & $10^{1\hphantom{-}}$ &  & 63 & 0.43 & 1.56 & 0.72\tabularnewline
+ & $10^{2\hphantom{-}}$ &  & 63 & 0.16 & 1.54 & 0.65\tabularnewline
+\hline 
+\end{tabular}
+
+\caption[Seismic imaging results with different regularization parameters]{Same as \tabref{seis-arch}, but only with an array-like architecture
+with an identical grid spacing to the one used by the finite difference
+method, and with an additional Tikhonov regularization term in the
+loss function. The \textquotedblleft variance\textquotedblright{} and
+\textquotedblleft scale\textquotedblright{} columns respectively represent
+the variance and scale parameters used for regularization.}\label{tab:seis-reg}
+\end{table}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-reg-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_reg_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-reg-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_reg_full}}\caption[Scattered wavefield predicted with Tikhonov regularization]{Same as \figref{seis-wavefield-scat-pinn-array1}, but with an additional
+Tikhonov regularization term in the loss function, with the variance
+parameter set to~\num{1e0} and the scale parameter set to~\num{1e-2}.}\label{fig:seis-wavefield-scat-pinn-array1-reg}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-reg-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_reg_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-reg-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_reg_full}}\caption[Error on the wavefield predicted with Tikhonov regularization]{Same as \figref{seis-wavefield-err-pinn-array1}, but with an additional
+Tikhonov regularization term in the loss function, with the variance
+parameter set to~\num{1e0} and the scale parameter set to~\num{1e-2}.}\label{fig:seis-wavefield-err-pinn-array1-reg}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array1_reg}\caption[Velocity model predicted with Tikhonov regularization]{Same as \figref{seis-velocity-pinn-array1}, but with an additional
+Tikhonov regularization term in the loss function, with the variance
+parameter set to~\num{1e0} and the scale parameter set to~\num{1e-2}.}\label{fig:seis-velocity-pinn-array1-reg}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-reg-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_reg}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-reg-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_reg_log}}\caption[Evolution of the loss with Tikhonov regularization]{Same as \figref{seis-loss-pinn-array1}, but with an additional Tikhonov
+regularization term in the loss function, with the variance parameter
+set to~\num{1e0} and the scale parameter set to~\num{1e-2}.}\label{fig:seis-loss-pinn-array1-reg}
+\end{figure}
+
+
+\subsection{Loss Function Weights}\label{subsec:seis-loss-weights}\index{loss function weights}
+
+In the previous sections we studied different types of architectures,
+how to simplify the formulation of the problem with a scattered wavefield,
+how to discretize the physical domain and how to apply regularization.
+To conclude this chapter, we take a first look at a final major question,
+one that is generating a lot of research on physics-informed neural
+networks~\parencites{wangUnderstandingMitigatingGradient2021}{liuDualDimerMethodTraining2021}{wangWhenWhyPINNs2022}{madduInverseDirichletWeighting2022}{vandermeerOptimallyWeightedLoss2022}{mcclennySelfadaptivePhysicsinformedNeural2023}{perezAutoweightedBayesianPhysicsInformed2023}.
+This question is: \emph{how to balance the different weights of their
+loss function}?
+
+We start by showing what happens if we attempt to solve the seismic
+imaging problem with all the terms of the loss function artificially
+balanced equally by setting~${\phy{\lambda}=\bound{\lambda}=\num{1}}$
+in \eqref{seis-loss-pinn}. We observe that after~\num{10\,000}~optimization
+steps with this configuration, an array-like network with simple grid
+spacing never updates its prediction for the scattered wavefield,
+and keeps the initial value of zero everywhere~(\figref{seis-wavefield-scat-pinn-array1-loss1}).
+The same happens with the predicted velocity, which does not change
+from the initial velocity model~(\figref{seis-velocity-pinn-array1-loss1}).
+This can be explained by the fact that in the total loss, the share
+of the physical loss term is almost equal to the share of the term
+measuring the loss with respect to observed data~(\figref{seis-loss-pinn-array1-loss1}).
+The way these loss terms are imbalanced, the physics-informed neural
+network will rather keep its scattered wavefield prediction equal
+to zero to maintain its current physical loss than change its scattered
+wavefield prediction which would reduce the observed data loss but
+drastically increase the physical loss.
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-loss1-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_loss1_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-loss1-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_loss1_full}}\caption[Scattered wavefield predicted with a totally imbalanced loss function]{Same as \figref{seis-wavefield-scat-pinn-array1}, but with all the
+weights balancing the different terms of the physics-informed loss
+function set to~\num{1}.}\label{fig:seis-wavefield-scat-pinn-array1-loss1}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array1_loss1}\caption[Error on the wavefield predicted with a totally imbalanced loss function]{Same as \figref{seis-velocity-pinn-array1}, but with all the weights
+balancing the different terms of the physics-informed loss function
+set to~\num{1}.}\label{fig:seis-velocity-pinn-array1-loss1}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-loss1-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_loss1}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-loss1-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_loss1_log}}\caption[Evolution of the loss with a totally imbalanced loss function]{Same as \figref{seis-loss-pinn-array1}, but with all the weights
+balancing the different terms of the physics-informed loss function
+set to~\num{1}.}\label{fig:seis-loss-pinn-array1-loss1}
+\end{figure}
+
+
+\subsubsection{Fixed Scalar Weights}
+
+We test different weights for the loss function terms measuring the
+respect of physics and of boundary conditions~(\tabref{seis-loss-weights}).
+We find that when both the physical and the boundary condition loss
+weights are equal to~${\phy{\lambda}=~\bound{\lambda}=\num{1e-5}}$,
+the array-like network predicts a scattered wavefield that features
+incoming waves at the boundaries, which means that the boundary conditions
+are not respected~(\figref{seis-wavefield-scat-pinn-array1-loss2}).
+The error on the scattered wavefield is nevertheless minimal at the
+surface~(\figref{seis-wavefield-err-pinn-array1-loss2}), and the
+predicted velocity correctly features both velocity interfaces~(\figref{seis-velocity-pinn-array1-loss2}).
+As expected, compared to the previous configuration, we observe that
+the loss weight responsible for observed data is a higher contributor
+to the total loss~(\figref{seis-loss-pinn-array1-loss2}).
+
+In order to make sure that the physics-informed neural network produces
+a scattered wavefield where the boundaries are correctly respected,
+we conclude that the optimal loss function weights in our tests are~${\phy{\lambda}=\num{1e-5}}$
+and~$~{\bound{\lambda}=\num{1e-2}}$, which is what we used in all
+the other sections.
+
+\begin{table}
+\centering
+\begin{tabular}{|c|r|r|rrrr|}
+\hline 
+Architecture & $\phy{\lambda}$ & $\bound{\lambda}$ & \multicolumn{1}{r|}{steps/s} & \multicolumn{1}{r|}{$J\times10^{3}$} & \multicolumn{1}{r|}{$u_{\mathrm{err}}\times10^{-3}$} & $v_{\mathrm{err}}\times10^{1}$\tabularnewline
+\hline 
+\hline 
+\multirow{14}{*}{Array} & $10^{0\hphantom{-}}$ & \multirow{8}{*}{$10^{-2}$} & 47 & 11859.97 & 6.67 & 2.57\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-1}$ &  & 48 & 1240.16 & 6.38 & 2.45\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-2}$ &  & 50 & 499.97 & 4.65 & 1.73\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-3}$ &  & 51 & 35.47 & 1.90 & 0.78\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-4}$ &  & 52 & 1.17 & 1.57 & 0.83\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-5}$ &  & 57 & 0.10 & 1.54 & 0.74\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-6}$ &  & 49 & 0.02 & 1.56 & 0.83\tabularnewline
+\cline{2-2}\cline{4-7}
+ & $10^{-7}$ &  & 49 & 0.01 & 1.58 & 0.90\tabularnewline
+\cline{2-7}
+ & \multirow{6}{*}{$10^{-5}$} & $10^{0\hphantom{-}}$ & 48 & 0.81 & 1.58 & 0.92\tabularnewline
+\cline{3-7}
+ &  & $10^{-1}$ & 49 & 0.18 & 1.56 & 0.81\tabularnewline
+\cline{3-7}
+ &  & $10^{-2}$ & 57 & 0.10 & 1.54 & 0.74\tabularnewline
+\cline{3-7}
+ &  & $10^{-3}$ & 49 & 0.11 & 1.56 & 0.88\tabularnewline
+\cline{3-7}
+ &  & $10^{-4}$ & 50 & 0.12 & 1.62{*} & 0.86\tabularnewline
+\cline{3-7}
+ &  & $10^{-5}$ & 49 & 0.33 & 2.15{*} & 0.70\tabularnewline
+\hline 
+\end{tabular}
+
+\caption[Seismic imaging results with different loss function weights]{Same as \tabref{seis-arch}, but only with an array-like architecture
+with an identical grid spacing to the one used by the finite difference
+method, and where the scalar weight~$\protect\phy{\lambda}$ in front
+of the physical loss term and the scalar weight~$\protect\bound{\lambda}$
+in front of the boundary condition loss term set to different values.}\label{tab:seis-loss-weights}
+\end{table}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-loss2-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_loss2_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array1-loss2-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array1_loss2_full}}\caption[Scattered wavefield predicted with a slighlty imbalanced loss function]{Same as \figref{seis-wavefield-scat-pinn-array1}, but with the weights
+balancing the loss terms with respect to physics and the boundary
+conditions both set to~\num{1e-5}.}\label{fig:seis-wavefield-scat-pinn-array1-loss2}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{24pt}\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-loss2-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_loss2_surf}}
+\subcaptionsetup{margin={0pt,55pt}}
+\subcaptionbox{\label{fig:seis-wavefield-err-pinn-array1-loss2-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array1_loss2_full}}\caption[Error on the wavefield predicted with a slighlty imbalanced loss function]{Same as \figref{seis-wavefield-err-pinn-array1}, but with the weights
+balancing the loss terms with respect to physics and the boundary
+conditions both set to~\num{1e-5}.}\label{fig:seis-wavefield-err-pinn-array1-loss2}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array1_loss2}\caption[Velocity model predicted with a slighlty imbalanced loss function]{Same as \figref{seis-velocity-pinn-array1}, but with the weights
+balancing the loss terms with respect to physics and the boundary
+conditions both set to~\num{1e-5}.}\label{fig:seis-velocity-pinn-array1-loss2}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={33pt,0pt}}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-loss2-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_loss2}}
+\subcaptionsetup{margin=0pt}
+\subcaptionbox{\label{fig:seis-loss-pinn-array1-loss2-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array1_loss2_log}}\caption[Evolution of the loss with a slighlty imbalanced loss function]{Same as \figref{seis-loss-pinn-array1}, but with the weights balancing
+the loss terms with respect to physics and the boundary conditions
+both set to~\num{1e-5}.}\label{fig:seis-loss-pinn-array1-loss2}
+\end{figure}
+
+
+\subsubsection{Adaptive Training}
+
+In more complex problems, fixed scalar loss function weights may prove
+insufficient for a physics-informed neural network to perform a satisfying
+inversion~\parencite{wangWhenWhyPINNs2022}. There have been many
+propositions in literature regarding how to better set these weights~\parencites{wangUnderstandingMitigatingGradient2021}{liuDualDimerMethodTraining2021}{wangWhenWhyPINNs2022}{madduInverseDirichletWeighting2022}{vandermeerOptimallyWeightedLoss2022}{mcclennySelfadaptivePhysicsinformedNeural2023}{perezAutoweightedBayesianPhysicsInformed2023}.
+One of such propositions is to regularly adapt those weights throughout
+the optimization process in a direction that will maximize the total
+loss, typically every hundreds or thousands of optimization steps~\autocite{mcclennySelfadaptivePhysicsinformedNeural2023}.
+We call this process the minimax method. A great advantage of this
+method is that loss function weights can be set to initial values
+of~${\phy{\lambda}=0}$ and~${\bound{\lambda}=0}$, removing the
+need to choose these hyperparameters manually. In the context of seismic
+imaging, solving the imaging problem while using adaptive weights
+and the minimax method is exactly identical to the original formulation
+called wavefield reconstruction inversion and detailed in \subsecref{bg-seis-wri}~\autocite{vanleeuwenMitigatingLocalMinima2013}.
+
+Other weighting methods have been proposed including, for example,
+using weights that differ based on the coordinates~$x$ and~$t$
+at which a loss function term is evaluated. We provide a more detailed
+analysis of this question and propose a new way to set those weights
+based on the stochastic partial differential equation framework, the
+major result of this thesis, in \chapref{spde}.
+
+\section{Conclusion}
+
+We have developed a first seismic imaging algorithm based on the physics-informed
+neural network method and we conducted a systematic study of the impact
+of the neural network architecture, the spacing of a grid discretization
+and the use of regularization. We observed that the number of irregularities
+in the loss landscape greatly depends on the type of neural network
+architecture, and that the resulting loss function is much more monotonous
+when using a Tikhonov regularization on the predicted velocity model.
+
+We also found that, to represent the wavefield accurately and successfully
+inverted for the velocity model, typical dense neural networks with
+hyperbolic tangent activation functions require more parameters than
+the number of points to represent the same wavefield on a grid. We
+also tested sinusoidal representation networks (SIREN) and a homemade
+architecture that we called the “wavelet architecture” and found that
+these architectures can give satisfying inversions with fewer parameters
+than dense neural networks. Nevertheless, we decided to compare these
+architectures to a simple array-like architecture that is equivalent
+to a grid, and we found that we were able to increase the grid spacing
+such that the number of parameters required for a successful inversion
+is inferior to with other neural network architectures.
+
+We make two conclusions from these tests. First, the different neural
+network architectures that tested do not provide a higher expressiveness
+per parameter than a simple array-like architecture representing the
+wavefield on a grid. Second, while discretizing the wavefield on a
+grid, the physics-informed neural network method allows using a coarser
+grid spacing than the one used by in full waveform inversion, which
+must be small enough to allow for stable wavefield propagation by
+the finite difference method

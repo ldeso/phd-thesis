@@ -1,0 +1,1199 @@
+\global\long\def\vect#1{\boldsymbol{#1}}%
+\global\long\def\op#1{\mathcal{#1}}%
+\global\long\def\phyop{\op A}%
+\global\long\def\boundop{\op B}%
+\global\long\def\obs#1{#1_{\mathrm{d}}}%
+\global\long\def\deriv#1#2{\frac{\mathrm{d}#1}{\mathrm{d}#2}}%
+\global\long\def\dtt#1{\frac{\partial^{2}#1}{\partial t^{2}}}%
+\global\long\def\dt#1{\frac{\partial#1}{\partial t}}%
+\global\long\def\dx#1{\frac{\partial#1}{\partial x}}%
+\global\long\def\grad{\vect{\nabla}}%
+\global\long\def\diver{\grad\cdot}%
+\global\long\def\lapl{\Delta}%
+\global\long\def\pinn#1{#1_{\mathrm{PINN}}}%
+\global\long\def\weak#1{#1_{\mathrm{weak}}}%
+\global\long\def\hard#1{#1_{\mathrm{hard}}}%
+\global\long\def\bayes#1{#1_{\mathrm{SPDE}}}%
+\global\long\def\pinnbayes#1{#1_{\mathrm{PINN\mathchar45SPDE}}}%
+\global\long\def\coeff{\vect{\lambda}}%
+\global\long\def\had{\odot}%
+\global\long\def\norm#1{\left\Vert #1\right\Vert }%
+\global\long\def\mse#1{\frac{1}{2}\norm{#1}^{2}}%
+\global\long\def\phy#1{#1_{\mathrm{p}}}%
+\global\long\def\bound#1{#1_{\mathrm{b}}}%
+\global\long\def\init#1{#1_{\mathrm{i}}}%
+\global\long\def\argmin{\operatorname*{argmin}}%
+\global\long\def\argmax{\operatorname*{argmax}}%
+\global\long\def\dotprod#1#2{#1\cdot#2}%
+\global\long\def\prob{\pi}%
+\global\long\def\mat#1{\boldsymbol{#1}}%
+\global\long\def\e{\mathrm{e}}%
+\global\long\def\restrictop{\op R}%
+\global\long\def\tran#1{#1^{\intercal}}%
+\global\long\def\diff{\mathrm{d}}%
+\global\long\def\var{\operatorname{Var}}%
+\global\long\def\refer#1{#1_{0}}%
+\global\long\def\pert#1{\delta#1}%
+\global\long\def\abs#1{\left|#1\right|}%
+\global\long\def\cov{\operatorname{Cov}}%
+\global\long\def\true#1{#1_{\mathrm{true}}}%
+\global\long\def\du#1{\frac{\partial#1}{\partial u}}%
+\global\long\def\dv#1{\frac{\partial#1}{\partial v}}%
+\global\long\def\scat#1{#1_{\mathrm{scatt}}}%
+\global\long\def\first#1{#1_{\mathrm{first}}}%
+
+
+\section{Introduction}
+
+Deep learning algorithms are well suited for solving problems where
+they can learn from large amounts of data~\parencite{lecunDeepLearning2015}.
+On the other hand, scientific problems often feature small amounts
+of data, because observational data are typically expensive to acquire.
+As a consequence, numerical solvers are often based on the use of
+prior knowledge, typically encoded as differential equations or covariance
+functions. The emerging field of scientific machine learning strives
+to connect existing methods that are tailored to specific numerical
+problems (such as the finite difference method and the finite element
+method) and new machine learning methods that have brought impressive
+results to other fields but typically require large amounts of training
+data~\parencite{rackauckasUniversalDifferentialEquations2021}.
+
+Physics-informed neural networks~\parencite{raissiPhysicsinformedNeuralNetworks2019}
+are a scientific machine learning method that was first imagined in
+the 90s~\parencite{dissanayakeNeuralnetworkbasedApproximationsSolving1994,meadeNumericalSolutionLinear1994,lagarisArtificialNeuralNetworks1998}
+and that rose in popularity in recent years, leading to applications
+in diverse fields including fluid mechanics~\parencite{sunSurrogateModelingFluid2020,kagPhysicsinformedDataBased2022},
+medical science~\parencite{caiArtificialIntelligenceVelocimetry2021},
+epidemiology~\parencite{caiFractionalSEIRModel2022}, material science~\parencite{liuMultiFidelityPhysicsConstrainedNeural2019,shuklaPhysicsInformedNeuralNetwork2022}
+and geophysics~\parencite{rasht-beheshtPhysicsInformedNeuralNetworks2022,desouzaFirstStepsApplication2022,chenEikonalTomographyPhysicsInformed2022}.
+Physics-informed neural networks consist in solving physical problems
+by approximating all of their physical variables with neural networks,
+and training those networks by measuring how well they satisfy partial
+differential equations. Physics-informed neural networks are particularly
+useful for solving inverse problems where, in addition to fitting
+a partial differential equation, fitting some observational data permits
+the recovery of physical quantities of interest~\parencite{raissiPhysicsinformedNeuralNetworks2019,cuomoScientificMachineLearning2022}.
+
+To solve inverse problems, traditional numerical methods consist in
+minimizing a loss function that contains a term measuring the misfit
+between synthetic and observed data, while partial differential equations
+and boundary and initial conditions are assumed to be always perfectly
+respected. In contrast to traditional numerical methods, physics-informed
+neural networks are trained by minimizing a loss function that is
+a linear combination of loss terms accounting for not only the misfit
+between synthetic and observed data, but also the misfit with respect
+to partial differential equations, and the misfit with respect to
+initial and boundary conditions. While simply summing these loss terms
+without any weighting may give satisfying solutions for some problems,
+this often produces biased results due to an imbalance between the
+loss terms~\parencite{wangUnderstandingMitigatingGradient2021,wangWhenWhyPINNs2022,mishraEstimatesGeneralizationError2023}.
+Physics-informed neural networks are therefore typically implemented
+with a different weights applied to their loss terms. These weights
+are then treated as hyperparameters that are either static, or updated
+throughout the optimization~\parencite{wangUnderstandingMitigatingGradient2021}.
+Several methods have been proposed for tuning those weights, and have
+been applied to solving diverse equations such as the wave equation~\parencite{wangUnderstandingMitigatingGradient2021,wangWhenWhyPINNs2022,mcclennySelfadaptivePhysicsinformedNeural2023},
+the heat equation~\parencite{liuDualDimerMethodTraining2021}, the
+Navier--Stokes equation~\parencite{madduInverseDirichletWeighting2022,perezAutoweightedBayesianPhysicsInformed2023},
+the Laplace equation~\parencite{vandermeerOptimallyWeightedLoss2022},
+the convection--diffusion equation~\parencite{vandermeerOptimallyWeightedLoss2022},
+the reaction-diffusion equation~\parencite{mcclennySelfadaptivePhysicsinformedNeural2023},
+or the Burgers equation~\parencite{mcclennySelfadaptivePhysicsinformedNeural2023},
+making this an active area of research.
+
+In this paper, we present a Bayesian interpretation of physics-informed
+neural networks that gives an explicit expression for the balancing
+coefficients in their loss function. The approach developed in this
+paper is partly similar to the approach called Bayesian physics-informed
+neural networks, where the Bayesian formulation is obtained by considering
+observed data or the parameters inverted by the physics-informed neural
+networks as random variables~\parencite{yangBPINNsBayesianPhysicsinformed2021,linkaBayesianPhysicsInformed2022,perezAdaptiveWeightingBayesian2023}.
+In our approach, however, the Bayesian formulation results from the
+assumption that the parameters inverted by the physics-informed neural
+networks are subject to a small perturbation that is a random variable
+of known variance. After a linearization, we can therefore compute
+the variance of each loss term and use the inverse of this variance
+as an \emph{explicit} weight.
+
+While it has already been proposed to tune the balancing coefficients
+of Bayesian physics-informed neural networks based on the variance
+of the gradient of their loss~\parencite{madduInverseDirichletWeighting2022},
+and while the approach we present in this paper has already been proposed
+in the context of solving partial differential equations represented
+with B\nobreakdash-splines~\parencite{xunParameterEstimationPartial2013},
+this is the first time that an explicit value is given to the coefficients
+of the loss functions in the context of physics-informed neural networks.
+
+We apply our Bayesian formulation of physics-informed neural networks
+to a seismic imaging problem. The goal of this inverse problem is
+to retrieve some characteristic properties of a physical medium by
+emitting a seismic wave and observing the wavefield recorded at the
+surface by some receivers~\parencites{fichtnerTheoreticalBackgroundContinental2008}{virieuxOverviewFullwaveformInversion2009}.
+The current state-of-the-art method for seismic imaging is called
+full waveform inversion~\parencite{laillySeismicInverseProblem1983,tarantolaInversionSeismicReflection1984}.
+This is a ``hard-constraint'' method based on the method of Lagrange
+multipliers~\parencite{pontryaginMathematicalTheoryOptimal1962},
+that relies on perfectly and efficiently solving the wave equation
+and its adjoint at every update of the velocity model~\parencite{plessixReviewAdjointstateMethod2006}.
+A ``weak constraint'' method has also been proposed under the name
+of wavefield reconstruction inversion~\parencite{vanleeuwenMitigatingLocalMinima2013,aghamiryImprovingFullwaveformInversion2019}.
+This method consists of retrieving characteristic properties of a
+medium and the associated wavefield by alternating between minimizing
+a loss function that measures the misfit to observed data and the
+misfit to the wave equation as separate terms, and maximizing coefficients
+weighting those terms. While the formulation of this ``weak-constraint''
+method is similar to the formulations of ``weak-constraint'' methods
+for physics-informed neural networks~\parencite{liuDualDimerMethodTraining2021,mcclennySelfadaptivePhysicsinformedNeural2023},
+it differs from our method because it does not give an explicit value
+to the weights that are balancing the terms of the loss function.
+
+The paper is organized as follows. In section~\ref{sec:spde-methods},
+we give a general formulation of an inverse problem and define an
+example of a seismic imaging problem. We describe how to solve this
+inverse problem with physics-informed neural networks, and we add
+descriptions for general ``weak-constraint'' and ``hard-constraint''
+methods. In section~\ref{sec:spde-theory}, we use our approach to
+define a Bayesian formulation of the seismic imaging problem, and
+we derive an explicit expression of this variance of the loss function
+term that measures the misfit with respect to the physics. In section~\ref{sec:spde-res},
+we provide a statistical verification for the expression of the variance
+through an elementary one-dimensional seismic imaging problem. We
+then solve a two-dimensional seismic imaging problem with a physics-informed
+neural network, where we use the expression of the inverse of this
+variance as the weight for the physical loss term of the loss function,
+while the weights of the other loss terms are set heuristically. After
+comparing these results with the results obtained when setting all
+the weights of the loss function heuristically, we discuss these results
+in section~\ref{sec:spde-discuss}, and conclude in section~\ref{sec:spde-concl}.
+
+\section{Methods}\label{sec:spde-methods}
+
+This section provides a theoretical background and introduces the
+relevant associated methods. This article aims to show that interpreting
+an inverse problem as a stochastic problem can lead to a physics-informed
+neural network formulation with a statistical meaning and an explicit
+value for each of the balancing weights found in the loss function.
+
+We start by formally describing a general type of inverse problem
+in section~\ref{subsec:spde-inv-prob}, and present an example known
+as the seismic imaging problem. We then introduce the focus of this
+article, the physics-informed neural network formulation for solving
+inverse problems, in section~\ref{subsec:spde-pinn}. In section~\ref{subsec:spde-minimax},
+we recall that the physics-informed neural network formulation with
+a minimax optimization scheme can be interpreted as a weak-constraint
+formulation, and in section~\ref{subsec:spde-constrained} we describe
+the link between weak-constraint formulations and hard-constraint
+formulations that are typically used for solving inverse problems.
+Finally, in section~\ref{sec:spde-theory}, we introduce the stochastic
+partial differential equation framework, which results from interpreting
+an inverse problem as a stochastic problem.
+
+The analysis of these different methods is provided with the aim to
+show a link between the physics-informed neural network formulation
+and stochastic partial differential equations, which we will describe
+further in section~\ref{sec:spde-theory}.
+
+\subsection{Inverse Problems}\label{subsec:spde-inv-prob}
+
+We call ``inverse problem'' a problem where the objective is to
+recover the values of hidden parameters that govern a physical phenomenon,
+from sparse observed data that are related to this phenomenon~\parencite{tarantolaInverseProblemTheory2005}.
+As an example, the seismic imaging problem is an inverse problem where
+the aim is to determine the hidden properties of the subsurface (velocity,
+density\ldots ) that govern the propagation of pressure waves emitted
+by a seismic source, based on some direct observations of the pressure
+wavefield at the surface.
+
+We consider a well-defined inverse problem where a vector field~$\vect u$
+contains physical quantities that feature observed data (such as pressure
+or particle displacement), and a vector field~$\vect v$ contains
+physical quantities that govern an associated physical phenomenon
+but for which there is no direct observed data (such as velocity,
+density, or attenuation). We consider the case where $\vect u$ depends
+on the space and time coordinates~$\vect x$ and~$t$, while $\vect v$
+only depends on the space coordinate~$\vect x$. We describe the
+physics governing this inverse problem with a system of four equations:
+\begin{alignat}{3}
+\phy F(\vect u,\vect v) & =\phyop[\vect u,\vect v](\vect x,t)-\vect f(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\Omega\mbox{,}\enskip & t & \in T\mbox{,}\label{eq:spde-phys}\\
+\bound F(\vect u,\vect v) & =\boundop[\vect u,\vect v](\vect x,t)-\vect g(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\partial\Omega\mbox{,}\enskip & t & \in T\mbox{,}\label{eq:spde-bound}\\
+\init F(\vect u) & =\vect u(\vect x,0)-\vect h(\vect x)=\vect 0\mbox{,}\quad & \vect x & \in\overline{\Omega}\mbox{,}\label{eq:spde-init}\\
+\obs F(\vect u) & =\vect u(\vect x,t)-\vect d(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\obs{\Omega}\mbox{,}\enskip & t & \in\obs T\mbox{,}\label{eq:spde-obs}
+\end{alignat}
+where~$\phyop$ and~$\boundop$ are nonlinear differential operators,
+and~${T\subset\mathbb{R}^{+}}$ is the set of time coordinates. We
+interpret these equations as follows:
+\begin{description}
+\item [{Equation~(\ref{eq:spde-phys})}] is a partial differential equation
+that describes the physics inside the spatial domain, which is the
+set~${\Omega\subset\mathbb{R}^{n}}$ of $n$-dimensional spatial
+coordinates. We define the ``physical misfit'' functional~$\phy F$.
+\item [{Equation~(\ref{eq:spde-bound})}] describes the physics at the
+boundaries~$\partial\Omega$ of the spatial domain. We define the
+``boundary condition misfit'' functional~$\bound F$.
+\item [{Equation~(\ref{eq:spde-init})}] describes the initial state.
+This equation is defined at the initial time in the closure~$\overline{\Omega}$
+of the spatial domain, which is the union of the spatial domain~$\Omega$
+and its boundary~$\partial\Omega$. We define the ``initial condition
+misfit'' functional~$\init F$.
+\item [{Equation~(\ref{eq:spde-obs})}] describes the fit to observed
+data. This equation is defined only at the sets of spatial coordinates~$\obs{\Omega}$
+and temporal coordinates~$\obs T$ that feature observed data for
+$\vect u$, called~$\vect d$. The sets of coordinates~$\obs{\Omega}$
+and~$\obs T$ are typically the coordinates of the receivers used
+to acquire observed data. We define the ``data misfit'' functional~$\obs F$
+that should be minimized during the inversion to make the proposed
+solution for~$\vect u$ fit the observed data~$\vect d$.
+\end{description}
+We note that the difference between a forward problem and an inverse
+problem is that a forward problem does not feature observational data,
+and therefore does not require equation~(\ref{eq:spde-obs}).
+
+To solve this type of inverse problem, it is useful to define four
+terms evaluating misfits with regards to each of equations~(\ref{eq:spde-phys})--(\ref{eq:spde-obs}).
+We define the ``data misfit'' term~ $\obs J$, the ``physical
+misfit'' term~$\phy J$, the ``boundary condition misfit'' term~$\bound J$,
+and the ``initial condition misfit'' term~$\init J$ as
+\begin{align}
+\obs J(\tilde{\vect u},\obs{\coeff}) & =\mse{\obs{\coeff}\had\obs F(\tilde{\vect u})}_{\substack{\vect x\in\obs{\Omega}\\
+t\in\obs T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-obs}\\
+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff}) & =\mse{\phy{\coeff}\had\phy F(\tilde{\vect u},\tilde{\vect v})}_{\substack{\vect x\in\Omega\\
+t\in T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-phys}\\
+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff}) & =\mse{\bound{\coeff}\had\bound F(\tilde{\vect u},\tilde{\vect v})}_{\substack{\vect x\in\partial\Omega\\
+t\in T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-boundary}\\
+\init J(\tilde{\vect u},\init{\coeff}) & =\mse{\init{\coeff}\had\init F(\tilde{\vect u})}_{\vect x\in\overline{\Omega}}\mbox{,}\label{eq:spde-loss-pinn-initial}
+\end{align}
+where the Euclidian norms are computed using the coordinates in subscript,
+$\tilde{\vect u}$ and~$\tilde{\vect v}$ are proposed solutions
+to the inverse problem, and~$\obs{\coeff}$, $\phy{\coeff}$, $\bound{\coeff}$,
+and~$\init{\coeff}$ are balancing coefficients that are either scalar
+or vectors whose size permits an elementwise product denoted~$\had$.
+While we decided to define these misfit as least squares, it is also
+possible to use alternatives such as cross-correlation~\parencite{luoWaveequationTraveltimeInversion1991}
+or optimal transport~\parencite{metivierOptimalTransportApproach2016}.
+
+To illustrate this formulation and for a more intuitive understanding,
+we consider a seismic imaging problem where the objective is to establish
+the characteristics of a physical medium based on the propagation
+of pressure waves in this medium, given some observations of the pressure
+wavefield at specified receiver positions.
+
+We consider the simple case of a seismic imaging problem, where pressure
+waves are emitted by a known seismic source~$f_{\vect s}$ at the
+surface position~$\vect s$ of a physical medium that is entirely
+described by its true velocity~$\vect v(\vect x)$ (figure~\ref{fig:spde-velocity}).
+This configuration causes pressure waves to propagate in the physical
+medium following the acoustic wave equation, which results in the
+true wavefield~$\vect u(\vect x,t)$ (figure~\ref{fig:spde-wavefield-full}).
+A receiver located at the surface records observations of this pressure
+wavefield (figure~\ref{fig:spde-wavefield-surf}). In the above
+formulation, the acoustic wave equation can be formulated as equation~(\ref{eq:spde-phys})
+by defining the acoustic wave operator as
+\begin{equation}
+\phyop[\vect u,\vect v]=\frac{1}{\vect v^{2}}\dtt{\vect u}-\lapl\vect u\mbox{.}\label{eq:spde-wave-op}
+\end{equation}
+We define the seismic source term~$\vect f(\vect x,t)$ from the
+source wavelet~$\vect f_{\vect s}(t)$ as
+\begin{equation}
+\vect f(\vect x,t)=f_{\vect s}(t)\delta(\vect x-\vect s)\mbox{,}\quad[\vect s,\vect x]\in\Omega\mbox{,}\enskip t\in T\mbox{,}
+\end{equation}
+where~$\delta$ represents the Dirac delta function. In order to
+simulate a spatial domain of infinite size, we use the Mur absorbing
+boundary condition~\parencite{murAbsorbingBoundaryConditions1981},
+which models perfectly absorbing boundaries in one spatial dimension.
+Consequently, we define the boundary operator~$\boundop$ from equation~(\ref{eq:spde-bound})
+as
+\begin{equation}
+\boundop[\vect u,\vect v]=\frac{1}{\rho\vect v}\dt{\vect u}\pm\frac{\partial\vect u}{\partial x_{i}}\mbox{,}
+\end{equation}
+where~$x_{i}$ is a component of the coordinate vector~$\vect x$
+in the direction perpendicular to a boundary, and where the plus or
+minus sign describes whether a boundary is located respectively at
+a high or a low spatial coordinate. We consider that no force is exerted
+at spatial boundaries, which means the term~$\vect g(\vect x,t)$
+in equation~(\ref{eq:spde-bound}) is defined as
+\begin{equation}
+\vect g(\vect x,t)=\vect 0\mbox{,}\quad\vect x\in\partial\Omega\mbox{,}\enskip t\in T\mbox{.}
+\end{equation}
+We consider that the initial pressure field is at rest, which lets
+us define the initial condition term in equation~(\ref{eq:spde-init})
+as
+\begin{equation}
+\vect h(\vect x)=\vect 0\mbox{,}\quad\vect x\in\overline{\Omega}\mbox{.}
+\end{equation}
+Finally, we consider that the observed data~$\vect d$ in equation~(\ref{eq:spde-obs})
+is the true pressure field taken at the receiver coordinates~${\vect x\in\obs{\Omega}}$,
+at all times ${t\in T}$.
+
+To simplify the implementation of this seismic imaging problem, we
+define a scattered wavefield~\parencite{alkhalifahWavefieldSolutionsMachine2020}
+as the difference between the true wavefield~$\vect u$ and an initial
+guess for the wavefield~$\first{\vect u}$, which is computed by
+propagating the wavefield in an initial guess for the velocity model~$\first{\vect v}$
+using the finite difference method. This is equivalent to defining
+the differential operator from equation~(\ref{eq:spde-phys}) as
+\begin{equation}
+\scat{\phyop}[\vect u,\vect v]=\frac{1}{\vect v^{2}}\left(\dtt{\vect u}-\dtt{\first{\vect u}}\right)-(\lapl\vect u-\lapl\first{\vect u})+\left(\frac{1}{\vect v^{2}}-\frac{1}{\first{\vect v}^{2}}\right)\dtt{\first{\vect u}}\mbox{.}\label{eq:spde-scat-wave-op}
+\end{equation}
+Thanks to this substitution (which is not a linearization), the source
+term becomes
+\begin{equation}
+\scat{\vect f}(\vect x,t)=\vect 0\mbox{.}\label{eq:spde-scat-source}
+\end{equation}
+As working with the scattered wavefield~$\vect u-\first{\vect u}$
+instead of the wavefield~$\vect u$ alleviates the need to implement
+a source term, physics-informed neural network implemented in section~\ref{sec:spde-res}
+are all modeling the scattered wavefield~$\vect u-\first{\vect u}$.
+
+\begin{figure}
+\centering
+\hspace*{-15pt}\includegraphics[scale=0.85]{chapters/pinn-spde/figures/velocity}\caption[Mean and perturbed one-dimensional velocity profiles]{Subsurface velocity profile. The solid line represents the \textquotedblleft true\textquotedblright{}
+velocity profile. We construct the true velocity profile by adding
+a small random noise to a \textquotedblleft mean\textquotedblright{}
+velocity represented by the dashed line. The dotted line is the velocity
+profile obtained by adding a different realization of the random noise
+to the mean velocity profile.}\label{fig:spde-velocity}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace*{15pt}\subcaptionsetup{margin={25pt,0pt}}
+\subcaptionbox{\label{fig:spde-wavefield-surf}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/wavefield_surf}}
+\subcaptionsetup{margin={0pt,30pt}}
+\subcaptionbox{\label{fig:spde-wavefield-full}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/wavefield}}\caption[Wave propagation in the mean velocity profile]{Wave propagation in the subsurface, through the unperturbed or \textquotedblleft mean\textquotedblright{}
+velocity profile shown in figure~\ref{fig:spde-velocity}. (\subref{fig:spde-wavefield-surf})~Observed
+wavefield measured by surface receivers, where the depth is equal
+to zero. (\subref{fig:spde-wavefield-full})~Full wavefield. The
+locations of velocity discontinuities are shown with vertical dotted
+lines.}\label{fig:spde-wavefield}
+\end{figure}
+
+
+\subsection{Physics-Informed Neural Networks}\label{subsec:spde-pinn}
+
+\subsection{Weak Constraints and Minimax Optimization}\label{subsec:spde-minimax}
+
+In the ``weak-constraint'' class of methods for solving inverse
+problems, constraints are ``weakly enforced'' by assigning a coefficient
+to each constraint term and updating those coefficients such that
+they maximize the loss function. The process of finding coefficients
+that maximize the loss function is called ``dual problem'', and
+is carried out in parallel to the process of minimizing the loss function
+to find the solutions~$\tilde{\vect u}$ and~$\tilde{\vect v}$,
+which is the corresponding ``primal problem''. This is called a
+minimax optimization scheme and can also be written as
+\begin{equation}
+\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
+\end{equation}
+where~$\tilde{\vect u}$ and~$\tilde{\vect v}$ are candidate solutions
+to the inverse problem, $\obs{\coeff}$, $\phy{\coeff}$, and~$\bound{\coeff}$
+are coefficients that depend on space and time coordinates~$\vect x$
+and~$t$, $\init{\coeff}$ is a coefficient that depends on the space
+coordinate~$\vect x$, and~$\obs J$, $\phy J$, $\bound J$ and~$\init J$
+are respectively the ``data misfit'', ``physical misfit'', ``boundary
+condition misfit'' and ``initial condition misfit'' terms defined
+in equations~(\ref{eq:spde-loss-pinn-obs})--(\ref{eq:spde-loss-pinn-initial}).
+As what matters is the relative weight between these terms, the coefficient~$\obs{\coeff}$
+that is assigned to the data misfit is optional and does not change
+during the optimization.
+
+Minimax optimization schemes have been proposed to solve the problem
+of balancing the loss terms of physics-informed neural networks, first
+with scalar coefficients~\parencite{liuDualDimerMethodTraining2021}
+and more recently with weights that depends on space and time like
+in equation~(\ref{eq:spde-loss-minimax})~\parencite{mcclennySelfadaptivePhysicsinformedNeural2023}.
+In the context of seismic imaging, this type of optimization methods
+has been used since the 2010s under the name of wavefield reconstruction
+inversion~\parencite{vanleeuwenMitigatingLocalMinima2013}. A particularity
+of the wavefield reconstruction inversion approach is that the minimization
+and maximization steps are typically conducted separately in an alternated
+manner~\parencite{aghamiryImprovingFullwaveformInversion2019}.
+
+\subsection{Hard Constraints and Lagrange Multipliers}\label{subsec:spde-constrained}
+
+In contrast to ``weak-constraint'' methods described in section~\ref{subsec:spde-minimax},
+``hard-constraint'' methods consist in minimizing an observed data
+misfit while fully respecting all constraints throughout the entire
+optimization. In the inverse problem formulation introduced in section~\ref{subsec:spde-inv-prob},
+respecting the constraints means that equations~(\ref{eq:spde-phys}),
+(\ref{eq:spde-bound}), and (\ref{eq:spde-init}) are satisfied. These
+equations can therefore be solved numerically at each optimization
+step to obtain the proposed solution~$\tilde{\vect u}$ from~$\tilde{\vect v}$.
+In other words, $\tilde{\vect u}$ can be considered function of~$\tilde{\vect v}$.
+Using the mean squared error as the loss function, we can write this
+minimization problem as
+
+\begin{equation}
+\argmin_{\tilde{\vect v}}\hard J(\tilde{\vect u}(\tilde{\vect v}))=\mse{\obs F(\tilde{\vect u}(\tilde{\vect v}))}_{\substack{\vect x\in\obs{\Omega}\\
+t\in\obs T
+}
+}\mbox{,}\label{eq:spde-loss-constrained-obs}
+\end{equation}
+where~$\obs F$ is the ``observed data misfit'' functional defined
+in equation~(\ref{eq:spde-obs}). Assuming that the derivative of~$\hard J(\tilde{\vect u}(\tilde{\vect v}))$
+with respect to~$\tilde{\vect v}$ is continuous, a local minimum
+for~$\tilde{\vect v}$ is found when this derivative is equal to
+zero. To avoid having to compute the derivative of~$\tilde{\vect u}(\tilde{\vect v})$
+with respect to~$\tilde{\vect v}$ explicitly, we use the method
+of Lagrange multipliers to write the loss function as a Lagrangian,
+which contains all the constraints and their associated coefficients.
+According to this method, the minimization problem~(\ref{eq:spde-loss-constrained-obs})
+is equivalent to
+\begin{equation}
+\argmin_{\tilde{\vect v}}L(\tilde{\vect v},\phy{\coeff},\bound{\coeff},\init{\coeff})=\hard J(\tilde{\vect u}(\tilde{\vect v}))+\dotprod{\phy{\coeff}}{\phy F(\tilde{\vect u},\tilde{\vect v})}+\dotprod{\bound{\coeff}}{\bound F(\tilde{\vect u},\tilde{\vect v})}+\dotprod{\init{\coeff}}{\init F(\tilde{\vect u})}\mbox{,}
+\end{equation}
+where~$\phy F$, $\bound F$ and~$\init F$ are identical to the
+``physical misfit'' functional, ``boundary condition misfit''
+functional and ``initial condition misfit'' functional defined in
+equations~(\ref{eq:spde-phys})--(\ref{eq:spde-init}), and where
+the coefficients $\phy{\coeff}$, $\bound{\coeff}$, and~$\init{\coeff}$
+are ``Lagrange multipliers'' that depend on $\vect x$ and~$t$.
+Assuming that all these terms have continuous derivatives with respect
+to the proposed solution~$\tilde{\vect v}$, a local minimum is found
+when
+\begin{equation}
+\deriv{\hard J}{\tilde{\vect v}}=\frac{\partial\hard J}{\partial\tilde{\vect v}}=\vect 0\mbox{.}\label{eq:spde-loss-constrained-partial}
+\end{equation}
+ The values of the Lagrange multipliers are found by solving the system
+of equations~(\ref{eq:spde-phys}), (\ref{eq:spde-bound}), (\ref{eq:spde-init}),
+and~(\ref{eq:spde-loss-constrained-partial}), and can be used to
+compute the derivative of~$\hard J(\tilde{\vect u}(\tilde{\vect v}))$
+with respect to~$\tilde{\vect v}$ without needing to compute the
+derivative of~$\tilde{\vect u}(\tilde{\vect v})$ with respect to~$\tilde{\vect v}$
+explicitly.
+
+The method of Lagrange multipliers is also known as the adjoint-state
+method, which was first developed in the context of control theory
+\parencite{pontryaginMathematicalTheoryOptimal1962}. It was first
+applied to an inverse problem by \textcite{chaventIdentificationFunctionalParameters1974},
+and to the problem of seismic imaging for full waveform inversion
+by \textcite{laillySeismicInverseProblem1983} and \textcite{tarantolaInversionSeismicReflection1984}.
+\textcite{plessixReviewAdjointstateMethod2006} makes an overview
+of this method in the context of seismic imaging. \textcite{lecunTheoreticalFrameworkBackPropagation1988}
+notably proposed to use this method for training neural networks.
+More recently, \textcite{chenNeuralOrdinaryDifferential2018} introduced
+a new family of neural networks where the building blocks are traditional
+differential equation solvers that are based on this method. In the
+context of physics-informed neural networks, \textcite{luPhysicsInformedNeuralNetworks2021}
+have been able to use this method to design physics-informed neural
+networks with hard constraints.
+
+Here we described deterministic approaches that can be used to solve
+general inverse problems with physics-informed neural-networks. With
+these approaches, the loss function of physics-informed neural networks
+is a linear combination of loss terms whose balancing coefficients
+have to be determined during the optimization. The next section presents
+a new Bayesian approach that require a reinterpretation of the general
+inverse problem descried in section~\ref{subsec:spde-inv-prob} as
+a stochastic problem, and results in an explicit formulation for each
+balancing coefficient.
+
+\section{The Stochastic Partial Differential Equation Approach}\label{sec:spde-theory}
+
+In this section, we present a stochastic modeling approach for solving
+the general type of inverse problem formulated in section~\ref{subsec:spde-inv-prob}
+based on stochastic partial differential approach~\parencite{whittleStationaryProcessesPlane1954,lindgrenExplicitLinkGaussian2011,pereiraGeostatisticsLargeDatasets2022,allardFullyNonseparableGneiting2022}.
+Assuming a small perturbation of the physical parameter~$\vect v$,
+we operate a scale separation between a reference parameter~$\refer{\vect v}$
+responsible for the general large-scale structure of our physical
+quantity~$\vect u(\vect v)$, and a small-scale stochastic perturbation~$\pert{\vect v}$
+responsible for small details in~$\vect u(\vect v)$ that are difficult
+to obtain during the inversion. This small perturbation hypothesis
+allows us to derive an explicit formulation for the hyperparameters
+that are used to balance the different terms of the loss function
+of physics-informed neural networks, previously described in section~\ref{subsec:spde-pinn}.
+
+We consider an inverse problem where a parameter field~$\vect v(\vect x)$
+produces a variable~$\vect u(\vect x,t)$ according to a physical
+phenomenon where~$\vect x$ and~$t$ are respectively spatial and
+physical coordinates. We model the physical relationship between~$\vect u$
+and~$\vect v$ as a partial differential equation expressed as equation~(\ref{eq:spde-phys}).
+We consider that we have observations~$\vect d$ of the variable~$\vect u$
+at certain positions. In addition to the inverse problem formulation
+introduced in section~\ref{subsec:spde-inv-prob}, we consider that:
+\begin{enumerate}
+\item We have some a priori structural knowledge on~$\vect v$,
+\item The observations~$\vect d$ feature some uncertainty,
+\item Our proposed solution called~$\tilde{\vect v}$ also contains some
+uncertainty due to the loss of information caused by the inversion
+process.
+\end{enumerate}
+We model these uncertainties as Gaussian noises of known variances,
+which can typically be estimated from prior knowledge of the physical
+problem.
+
+We express the relationship between the variable~$\vect u$ and observed
+data~$\vect d$ as the equation
+\begin{equation}
+\obs{\tilde{F}}(\vect u)=\vect d-\restrictop\vect u+\obs{\vect{\varepsilon}}\mbox{,}\label{eq:spde-stoch-obs}
+\end{equation}
+where~$\obs{\tilde{F}}$ is the ``data misfit'' function which
+we are going to minimize, $\restrictop$ is an operator that samples~$\vect u$
+at observation positions, and~$\obs{\vect{\varepsilon}}$ is a random
+noise that follows a Gaussian distribution~$\op G$ of mean~$\vect 0$
+and variance~$\obs{\vect{\sigma}}^{2}$:
+\begin{equation}
+\obs{\vect{\varepsilon}}\sim\op G(\vect 0,\obs{\vect{\sigma}}^{2})\mbox{.}
+\end{equation}
+ Similarly, we express the proposed solution~$\tilde{\vect v}$ under
+the assumption of weak perturbations as
+\begin{equation}
+\tilde{\vect v}=\refer{\vect v}+\pert{\vect v}\mbox{,}\quad\mbox{with }\norm{\pert{\vect v}}\ll\norm{\refer{\vect v}},
+\end{equation}
+where~$\refer{\vect v}$ is a reference solution and~$\pert{\vect v}$
+is a perturbation that we assimilate to a random ``parameter misfit''
+noise~$\vect{\varepsilon}_{v}$. This noise~$\vect{\varepsilon}_{v}$
+has no unit, is normalized by~$\refer{\vect v}$, and has a variance~$\vect{\sigma}_{v}^{2}$.
+It is defined as
+\begin{equation}
+\vect{\varepsilon}_{v}=\frac{\pert{\vect v}}{\refer{\vect v}}\sim\op G(\vect 0,\vect{\sigma}_{v}^{2})\mbox{.}
+\end{equation}
+Assuming that the perturbation~$\pert{\vect v}$ is much smaller
+than the reference solution~$\refer{\vect v}$, we show in appendix~\ref{app:spde-app-bayes-pinn-loss}
+that we can express the important result of this paper, reading the
+``physical misfit'' variance~$\phy{\vect{\sigma}}^{2}$ of this
+noise as
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{.}\label{eq:spde-th-var}
+\end{equation}
+This expression gives a theoretical explicit value for the ``physical
+misfit'' variance~$\phy{\vect{\sigma}}^{2}$. As an example, by
+defining~$\phyop$ as the wave operator from equation~(\ref{eq:spde-wave-op})
+we obtain
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\left(\frac{2}{\refer{\vect v}^{2}}\dtt{\vect u}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{:}\quad\mbox{dynamic term, like\,}\vect u\mbox{ and\,}\refer{\vect v}\mbox{.}\label{eq:spde-th-var-seismic}
+\end{equation}
+Following the stochastic partial differential equation~(SPDE) framework,
+after a few standard substitutions detailed in appendix~\ref{app:spde-app-bayes-pinn-posterior},
+we can express the posterior probability density function of obtaining~$\vect u$
+and~$\vect v$ given observations~$\vect d$ as
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)\propto\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\text{\mbox{,}}\label{eq:spde-posterior-pinn}
+\end{equation}
+where~$\prob(\vect d|\vect u)$ is the likelihood of~$\vect u$
+given observations~$\vect d$, $\prob(\vect u|\vect v)$ is the probability
+that~$\vect u$ is produced by~$\vect v$ according to the partial
+differential equation, and~$\prob(\vect v)$ is the prior probability
+density function modeling the prior structural knowledge on~$\vect v$.
+Using a standard Bayesian approach, we express these terms as
+\begin{align}
+\prob(\vect d|\vect u) & \propto\exp\left(-\frac{\norm{\obs{\tilde{F}}(\vect u)}^{2}}{2\obs{\vect{\sigma}}^{2}}\right)\mbox{,}\\
+\prob(\vect u|\vect v) & \propto\exp\left(-\frac{\norm{\phy F(\vect u,\vect v)}^{2}}{2\phy{\vect{\sigma}}^{2}}\right)\mbox{,}\\
+\prob(\vect v) & \propto\exp\left(-\frac{\tran{\vect v}\mat{\Sigma}^{-1}\vect v}{2}\right)\mbox{,}
+\end{align}
+where~$\phy F$ and~$\obs{\tilde{F}}$ are respectively the ``physical
+misfit'' and ``data misfit'' functionals defined in equations~(\ref{eq:spde-phys})
+and~(\ref{eq:spde-stoch-obs}), $\obs{\vect{\sigma}}^{2}$ is the
+variance of the observation noise, and~$\mat{\Sigma}$ is the covariance
+matrix of~$\vect v$. Finally, substituting these expressions into
+relation~(\ref{eq:spde-posterior-pinn}) allows us to  formulate
+the inverse problem as the problem of minimizing a loss function~$\pinnbayes J$
+with a term measuring the ``data misfit'', a term measuring the
+``physical misfit'', and a third regularization term accounting
+for prior structural knowledge on~$\vect v$:
+\begin{equation}
+\argmin_{\vect u,\vect v}\pinnbayes J(\vect u,\vect v)=\obs J\left(\vect u,\frac{1}{\obs{\vect{\sigma}}^{2}}\right)+\phy J\left(\vect u,\vect v,\frac{1}{\phy{\vect{\sigma}}^{2}}\right)+\frac{\tran{\vect v}\mat{\Sigma}^{-1}\vect v}{2}\mbox{,}\label{eq:spde-loss-stoch}
+\end{equation}
+where~$\obs J$ and~$\phy J$ are respectively the ``data misfit''
+and the ``physical misfit'' functionals defined in equations~(\ref{eq:spde-loss-pinn-obs})
+and~(\ref{eq:spde-loss-pinn-phys}). This loss function corresponds
+to the loss function traditionally used in physics-informed neural
+networks described in section~\ref{subsec:spde-pinn}, with the exception
+that balancing coefficients are given explicitly as the inverses of
+the variances of the different loss terms, and that an additional
+regularization term is included to account for prior structural knowledge
+on~$\vect v$. The new aspect of this approach is that we derived
+a theoretical explicit expression of the ``physical variance''~$\phy{\vect{\sigma}}^{2}$
+as a function of~$\vect{\sigma}_{v}^{2}$, shown in equation~(\ref{eq:spde-th-var}).
+
+\section{Results}\label{sec:spde-res}
+
+This section showcases numerical results. In section~\ref{subsec:spde-res-verif},
+we use a one-dimensional seismic imaging problem to compare the theoretical
+``physical misfit'' variance computed using the method we proposed
+in section~\ref{sec:spde-theory} to an empirical value of this variance.
+In section~\ref{subsec:spde-res-1d}, we show how to apply this method
+to the same one-dimensional seismic imaging problem compared to a
+standard physics-informed neural network method with constant weights.
+Finally, in section~\ref{subsec:spde-res-2d} we show that applying
+this method to a more complex two-dimensional seismic inversion problem
+improves the convergence rate compared to using static loss function
+balancing coefficients.
+
+\subsection{Statistical Verification}\label{subsec:spde-res-verif}
+
+To solve the type of inverse problem formulated in section~\ref{sec:spde-methods},
+the stochastic approach that we presented in section~\ref{sec:spde-theory}
+uses the fact that the ``physical misfit'' variance~$\phy{\vect{\sigma}}^{2}$
+can be computed explicitly from the variance~$\vect{\sigma}_{v}^{2}$
+of the physical parameter according to equation~(\ref{eq:spde-th-var}).
+This section provides a statistical verification of equation~(\ref{eq:spde-th-var})
+through a hypothetical wave propagation example.
+
+We define a one-dimensional piecewise velocity model~$\refer{\vect v}$
+as a reference model, depicted as the ``mean'' profile in figure~\ref{fig:spde-velocity}.
+We then numerically solve the wave equation using the finite difference
+method to obtain the associated reference wavefield~$\vect u$, describing
+the propagation of a seismic wave in this model. The aim of this seismic
+imaging problem is to recover the velocity~$\refer{\vect v}$ based
+on observations of the wavefield at the surface. Due to the loss of
+information caused by the inversion process, at the end of the inversion
+process we expect to reach an imperfect approximation for the wavefield~$\vect u$
+and velocity model~$\refer{\vect v}$. We model the difference between
+the current approximation~$\tilde{\vect v}$ given by a physics-informed
+neural network and the reference velocity~$\refer{\vect v}$ as a
+stochastic perturbation~$\pert{\vect v}$. Like in section~\ref{sec:spde-theory},
+we express this perturbation~$\pert{\vect v}$ as the sum of the
+reference model~$\refer{\vect v}$ and a Gaussian noise~$\vect{\varepsilon}$
+of mean~$\vect 0$ and variance~$\vect{\sigma}_{v}^{2}$.
+
+The aim of this section is to compare the mean theoretical ``physical
+misfit'' variance~$\phy{\vect{\sigma}}^{2}$ computed using equation~(\ref{eq:spde-th-var})
+to an empirical measurement  that is computed as follows: after drawing
+$1000$~realizations of a perturbed velocity using a specific parameter
+variance~$\vect{\sigma}_{v}^{2}$, we compute from equation~(\ref{eq:spde-loss-pinn-phys})
+a ``physical misfit'' loss~$\phy J$ using the reference wavefield~$\vect u$
+and each realization of the perturbed velocity. We can then compute
+an empirical value for the ``physical misfit'' variance~$\phy{\vect{\sigma}}^{2}$
+by taking the variance of~$\phy J$. The square roots of the resulting
+theoretical and empirical ``physical misfit'' variances are depicted
+with~${\vect{\sigma}_{v}=5\,\%}$~(figure~\ref{fig:spde-res-std-dev}).
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={25pt,0pt}}
+\subcaptionbox{\label{fig:spde-res-std-dev-th}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/std_dev_phy_1}}
+\subcaptionsetup{margin={0pt,30pt}}
+\subcaptionbox{\label{fig:spde-res-std-dev-exp}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/std_dev_phy_2}}\caption[Theoretical and experimental physical misfit standard deviation]{(\subref{fig:spde-res-std-dev-th})~Theoretical \textquotedblleft physical
+misfit\textquotedblright{} standard deviation obtained by taking the
+square root of the right-hand side of equation~(\ref{eq:spde-th-var}),
+where~$\protect\refer{\protect\vect v}$ is the \textquotedblleft mean\textquotedblright{}
+velocity shown in figure~\ref{fig:spde-velocity}, $\protect\vect u$
+is computed by propagating a seismic wave in $\protect\refer{\protect\vect v}$,
+and ${\protect\vect{\sigma}_{v}=5\,\%}$. (\subref{fig:spde-res-std-dev-exp})~Empirical
+\textquotedblleft physical misfit\textquotedblright{} standard deviation
+obtained by computing the variance of the \textquotedblleft physical
+misfit\textquotedblright{} loss~$\protect\phy J$ using equation~(\ref{eq:spde-loss-pinn-phys})
+over $1000$ realizations of a perturbated velocity as shown in figure~\ref{fig:spde-velocity},
+and where~$\protect\vect u$ and~$\protect\vect{\sigma}_{v}$ have
+the same value as in (\subref{fig:spde-res-std-dev-th}). The values
+of the theoretical and empirical \textquotedblleft physical misfit\textquotedblright{}
+standard deviations at the locations shown by markers are compared
+in figure~\ref{fig:spde-comp-phys-fit} for different values of~$\protect\vect{\sigma}_{v}$.}\label{fig:spde-res-std-dev}
+\end{figure}
+
+Figure~\ref{fig:spde-comp-phys-fit} compares the square roots of
+the theoretical and empirical ``physical misfit'' standard deviations
+taken at the positions shown by markers in figure~\ref{fig:spde-res-std-dev},
+for a parameter standard deviation~$\vect{\sigma}_{v}$ ranging from~$0.5\,\%$
+to~$20\,\%$. We can see that when the parameter standard deviation~$\vect{\sigma}_{v}$
+is smaller than around~$5\,\%$, the theoretical ``physical misfit''
+standard deviation is a good approximation of the empirical equivalent
+at these positions. When the parameter standard deviation~$\vect{\sigma}_{v}$
+is higher than around~$5\,\%$, however, the theoretical and empirical
+``physical misfit'' standard deviations tend to diverge from each
+other. This is not surprising, as one of the hypotheses made to obtain
+the theoretical ``physical misfit'' variance in equation~(\ref{eq:spde-th-var})
+is that the parameter perturbation~$\pert{\vect v}$ is very small
+compared to the reference parameter~$\refer{\vect v}$. This hypothesis
+indeed becomes invalid when the parameter standard deviation~$\vect{\sigma}_{v}$
+is high, because it will cause a perturbation~$\pert{\vect v}$ that
+cannot be considered small compared to the reference~$\refer{\vect v}$~(linearization),
+and non-linear effects such as multi-scattering are no longer negligible.
+
+\begin{figure}
+\centering
+\hspace*{-15pt}\includegraphics[scale=0.85]{chapters/pinn-spde/figures/physical_fit}\caption[Statistical verification of physical misfit standard deviations]{Comparison of the theoretical and empirical \textquotedblleft physical
+misfit\textquotedblright{} standard deviations at positions shown by
+markers in figure~\ref{fig:spde-res-std-dev}, for a parameter variance~$\protect\vect{\sigma}_{v}$
+ranging from~$0.5\,\%$ to~$20\,\%$. For low parameter variances~(${\protect\vect{\sigma}_{v}\lesssim5\,\%}$),
+the theoretical and empirical values are very similar. For higher
+parameter variances~(${\protect\vect{\sigma}_{v}\gtrsim5\,\%}$),
+the theoretical and empirical values tend to diverge from each other.
+}\label{fig:spde-comp-phys-fit}
+\end{figure}
+
+
+\subsection{One-Dimensional Seismic Imaging}\label{subsec:spde-res-1d}
+
+Now that we justified the explicit expression for the ``physical
+misfit'' variance given in section~\ref{sec:spde-theory}, we show
+how to apply this stochastic approach to a one-dimensional seismic
+imaging problem.
+
+We define a ``true'' velocity profile as three homogeneous layers
+of different velocities~(figure~\ref{fig:spde-res-1d-vel}). A Ricker
+seismic wave propagates from the surface through this profile, creating
+a wavefield with reflections at the two interfaces~(figure~\ref{fig:spde-res-1d-wavefield-true}).
+We apply a Gaussian smoothing filter to the true velocity profile,
+resulting in a smooth, ``transparent'' initial velocity profile~(figure~\ref{fig:spde-res-1d-vel}).
+Propagating the Ricker seismic wave in this initial velocity profile
+results in an initial wavefield with less reflections as the initial
+velocity profile is less reflective~(figure~\ref{fig:spde-res-1d-wavefield-init}).
+
+The aim of this inverse problem, as defined in section~\ref{subsec:spde-inv-prob},
+is to reconstruct the best possible approximation of the true velocity
+profile using observations of the true wavefield at the surface. In
+order to minimize the impact of the choice of neural network architecture
+on our results, we define two physics-informed neural networks as
+simple array-indexing functions. A first neural network takes a spatial
+coordinate as an input, and returns the associated velocity value
+as an output by indexing an array of the same size as the velocity
+profile. This array constitutes the ``weights'' of the neural network
+and is set to initially approximate the initial velocity profile~(figure~\ref{fig:spde-res-1d-vel}).
+A second neural network takes a spatial and a temporal coordinates
+as inputs, and returns the associated value of the scattered wavefield
+as an output by indexing an array of the same size as the wavefield.
+As the neural network models the scattered wavefield, the actual wavefield
+prediction is obtained by adding the initial wavefield to the output
+of this neural network~(figure~\ref{fig:spde-res-1d-wavefield-init}).
+
+In a first optimization attempt, physics-informed neural networks
+are defined according to section~\ref{subsec:spde-pinn}, that is
+with a loss function where the different terms are balanced using
+static weights that we choose heuristically. The Adam optimizer~\parencite{kingmaAdamMethodStochastic2015}
+is then used to improve the wavefield and velocity approximations
+by the two physics-informed neural networks. The two physics-informed
+neural networks respectively predict a final velocity~(figure~\ref{fig:spde-res-1d-vel})
+and a final wavefield~(figure~\ref{fig:spde-res-1d-wavefield-pred-static})
+after $10,000$~optimizer iterations. Figure~\ref{fig:spde-res-1d-wavefield-err-static}
+shows the difference between the true wavefield~(figure~\ref{fig:spde-res-1d-wavefield-true})
+and this final prediction.
+
+In a second optimization attempt, the problem is interpreted as a
+stochastic problem where the wavefield predicted by physics-informed
+neural networks contains a perturbation modeled after a Gaussian noise
+of known variance, as described in section~\ref{sec:spde-theory}.
+We then use equation~(\ref{eq:spde-th-var}) to compute a theoretical
+``physical misfit'' variance from the current velocity and wavefield
+predictions, and we use the inverse of this variance as the balancing
+weight for the ``physical misfit'' loss term in the loss function,
+while the weights of the other loss terms are still set heuristically.
+To give an intuitive idea of the weight of the physical loss term,
+we show the ``physical misfit'' standard deviation computed at iteration~$10,000$~(figure~\ref{fig:spde-res-1d-phys-std})
+and the associated ``physical misfit'' weight as a function of space
+and time~(figure~\ref{fig:spde-res-1d-phys-lambda}). The two physics-informed
+neural networks with dynamic weights computed from the variance predict
+a final velocity~(figure~\ref{fig:spde-res-1d-vel}) and a final
+wavefield~(figure~\ref{fig:spde-res-1d-wavefield-pred-var}) after
+$10,000$~optimizer iterations. Figure~\ref{fig:spde-res-1d-wavefield-err-var}
+shows the difference between the true wavefield~(figure~\ref{fig:spde-res-1d-wavefield-true})
+and this final prediction.
+
+With this relatively simple one-dimensional problem, both the deterministic
+and stochastic approaches result in physics-informed neural networks
+that are approximating the wavefield very well near the surface~(figure~\ref{fig:spde-res-1d-wavefield-err}).
+This is expected, and simply means that the observed data at the surface
+is well respected. Throughout the optimization, physics-informed neural
+networks back-propagate the pressure wave from the surface to the
+interfaces, and are able to predict the locations of the interfaces
+up to a large wavelength~(figure~\ref{fig:spde-res-1d-vel}). This
+is also expected because, due to the presence of a single seismic
+source and a single receiver at the surface, the problem is not constrained
+enough to find precise interface locations.
+
+\begin{figure}
+\centering
+\hspace*{-15pt}\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-velocity}\caption[One-dimensional true, initial and predicted velocity models]{One-dimensional velocity profiles. The dashed grey line displays
+the true velocity profile. The dotted line shows the initial guess
+for the velocity, which is used as an initial smoothly varying approximation
+by the physics-informed neural network. The dashed black line and
+the solid line respectfully show the final predictions by the physics-informed
+neural network with either static balancing coefficients set heuristically,
+or dynamic balancing coefficients computed using the method presented
+in section~\ref{sec:spde-theory}.}\label{fig:spde-res-1d-vel}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={25pt,0pt}}
+\subcaptionbox{\label{fig:spde-res-1d-wavefield-true}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-true}}
+\subcaptionsetup{margin={0pt,30pt}}
+\subcaptionbox{\label{fig:spde-res-1d-wavefield-init}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-initial}}\caption[True wavefield and initial guess in a one-dimensional velocity model]{(\subref{fig:spde-res-1d-wavefield-true})~True wavefield. Computed
+numerically by propagating a seismic wave in the true velocity profile
+shown in figure~\ref{fig:spde-res-1d-vel}. (\subref{fig:spde-res-1d-wavefield-init})~Initial
+guess for the wavefield. Computed numerically by propagating a seismic
+wave in the initial velocity profile shown in figure~\ref{fig:spde-res-1d-vel},
+and used as an initial guess by the physics-informed neural network
+before starting the inversion.}\label{fig:spde-res-1d-wavefield}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={25pt,0pt}}
+\subcaptionbox{Static weights.\label{fig:spde-res-1d-wavefield-pred-static}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-pred-static}}
+\subcaptionsetup{margin={0pt,30pt}}
+\subcaptionbox{Weights computed from the variance.\label{fig:spde-res-1d-wavefield-pred-var}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-pred-variance}}\caption[Final wavefield predicted by a PINN]{Final wavefield predicted by the physics-informed neural networks
+after $10,000$~iterations, using either (\subref{fig:spde-res-1d-wavefield-pred-static})~\emph{static}
+balancing weights set heuristically, or (\subref{fig:spde-res-1d-wavefield-pred-var})~with
+a \emph{dynamic} physical loss weight computed using the method presented
+in section~\ref{sec:spde-theory}.}\label{fig:spde-res-1d-wavefield-pred}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={25pt,0pt}}%
+\subcaptionbox{Static weights.\label{fig:spde-res-1d-wavefield-err-static}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-error-static}}
+\subcaptionsetup{margin={0pt,30pt}}%
+\subcaptionbox{Weights computed from the variance.\label{fig:spde-res-1d-wavefield-err-var}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-u-error-variance}}\caption[Error on the final wavefield predicted by a PINN]{Similarly to figure~\ref{fig:spde-res-1d-wavefield-pred}, error
+on the final wavefield predicted by the physics-informed neural networks
+after $10,000$~iterations, using either (\subref{fig:spde-res-1d-wavefield-err-static})~\emph{static}
+balancing weights set heuristically, or (\subref{fig:spde-res-1d-wavefield-err-var})~a
+\emph{dynamic} physical loss weight computed using the method presented
+in section~\ref{sec:spde-theory}. With this simple problem, both
+methods give very similar results.}\label{fig:spde-res-1d-wavefield-err}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-stddev-phy}
+
+\caption[Final physical misfit standard deviation with a PINN]{\textquotedblleft Physical misfit\textquotedblright{} standard deviation~$\protect\phy{\sigma}$
+computed at iteration~$10,000$ from equation~(\ref{eq:spde-th-var}),
+where~$\protect\refer{\protect\vect v}$ and~$\protect\vect u$
+are the previous velocity and wavefield predictions, and~$\protect\vect{\sigma}_{v}^{2}$
+is the known parameter variance.}\label{fig:spde-res-1d-phys-std}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/1d-lambda-phy}
+
+\caption[Final physical misfit balancing weight with a PINN]{\textquotedblleft Physical misfit\textquotedblright{} balancing weight~$\protect\phy{\protect\coeff}$
+computed at iteration~$10,000$ in accordance with equation~(\ref{eq:spde-loss-stoch}),
+as the squared inverse of the \textquotedblleft physical misfit\textquotedblright{}
+standard deviation shown in figure~ \ref{fig:spde-res-1d-phys-std}.}\label{fig:spde-res-1d-phys-lambda}
+\end{figure}
+
+
+\subsection{Two-Dimensional Seismic Imaging}\label{subsec:spde-res-2d}
+
+In the previous section, we have applied a new stochastic perturbation
+method to a simple one-dimensional seismic imaging problem to give
+an intuition on how it works. In this section, we demonstrate the
+advantage of this method by applying it to a more complex two-dimensional
+seismic imaging problem.
+
+We define a true velocity model by taking an area from the Marmousi2
+model~\parencite{martinMarmousi2ElasticUpgrade2006}, with five seismic
+sources at its surface~(figure~\ref{fig:spde-res-2d-vel-true}).
+A Ricker seismic wave propagates from each of these sources through
+the velocity profile, resulting in five independent wavefields~(figure~\ref{fig:spde-res-2d-wavefield-trueinit}).
+We apply a Gaussian smoothing filter to the true velocity profile,
+resulting in a smooth, ``transparent'' initial velocity profile~(figure~\ref{fig:spde-res-2d-vel-init-smooth}).
+Propagating the Ricker seismic wave in this initial velocity profile
+results in initial wavefields with less reflections~(figure~\ref{fig:spde-res-2d-wavefield-trueinit}).
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-v-true-dataaspect}\caption[Two-dimensional true velocity model]{Two-dimensional true velocity model. Taken from the Marmousi2 model
+at~${2.5\mbox{\,km}<x<7.5\mbox{\,km}}$ and~${0.375\mbox{\,km}<z<1.375\mbox{\,km}}$,
+downsampled to a size of~${561\times281}$, and shown with new centered
+coordinates~\parencite{martinMarmousi2ElasticUpgrade2006}. The five
+dots at the surface represent the locations of independent seismic
+sources, and the entire surface is used as a receiver.}\label{fig:spde-res-2d-vel-true}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-v-init-dataaspect}\caption[Initial guess for the two-dimensional true velocity model]{Initial guess for the two-dimensional velocity model. Obtained by
+downsampling the true model~(figure~\ref{fig:spde-res-2d-vel-true})
+to a size of~${201\times61}$ and applying a Gaussian smoothing filter
+that is less coarse near the surface. Used as an initial approximation
+by the physics-informed neural network.}\label{fig:spde-res-2d-vel-init-smooth}
+\end{figure}
+
+Following the formulation from section~\ref{subsec:spde-inv-prob},
+the aim of this seismic imaging problem is to reconstruct the best
+possible approximation of the true velocity model using observations
+of the five scattered wavefields along the entire surface. We define
+six physics-informed neural networks consisting of a simple array-like
+layer, and set to initially approximate the initial velocity profile~(figure~\ref{fig:spde-res-2d-vel-init-smooth})
+and five zero-valued scattered wavefields before starting the optimization
+process (one for each source). Apart from the additional spatial dimension,
+neural network architectures are the same as in section~\ref{subsec:spde-res-1d}.
+
+In a first optimization attempt, physics-informed neural networks
+are defined according to section~\ref{subsec:spde-pinn}, with a
+loss function where the different terms are balanced using static
+weights chosen heuristically. The Adam optimizer~\parencite{kingmaAdamMethodStochastic2015}
+is then used to improve the wavefield and velocity approximations
+by the two physics-informed neural networks. The physics-informed
+neural networks respectively predict a final velocity~(figure~\ref{fig:spde-res-2d-vecolity-pred-static})
+and final scattered wavefields~(figure~\ref{fig:spde-res-2d-wavefield-scatpred})
+after $10,000$~optimizer iterations. After around a thousand iterations,
+we see all the terms of the loss function stabilize except for the
+term describing the misfit with regard to observed data. This terms
+is still subject to a steady exponential decay at until a thousand
+iterations where it is around $8$~times smaller than at the beginning
+of the optimization~(figure~\ref{fig:spde-res-2d-loss-static}).
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-v-pred-static-dataaspect}\caption[Final velocity model predicted with scalar balancing weights]{Final velocity predicted by the physics-informed neural network after
+\num{10\,000}~iterations using \emph{static} balancing weights
+set heuristically.}\label{fig:spde-res-2d-vecolity-pred-static}
+\end{figure}
+
+In a second optimization attempt, the problem is interpreted as a
+stochastic problem where the scattered wavefields predicted by physics-informed
+neural networks contain a perturbation modeled after a Gaussian noise
+of known variance, as described in section~\ref{sec:spde-theory}.
+We then use equation~(\ref{eq:spde-th-var}) to compute five theoretical
+``physical misfit'' variances from the current velocity and scattered
+wavefield predictions, and we use the inverses of these variances
+as the balancing weights for the five ``physical misfit'' loss terms
+in the loss function. The balancing weights for the ``data misfit'',
+``boundary condition misfit'', and ``initial condition misfit''
+terms are set heuristically. The six physics-informed neural networks
+with dynamic balancing weights computed from the variance predict
+a final velocity~(figure~\ref{fig:spde-res-2d-vecolity-pred-var})
+and a final wavefield~(figure~\ref{fig:spde-res-2d-wavefield-scatpred})
+after $10,000$~optimizer iterations. We see all the terms of the
+loss function reach a slow decrease regime stabilize after around
+a thousand iterations, including the term describing the misfit with
+regard to observed data~(figure~\ref{fig:spde-res-2d-loss-var}).
+After around a thousand iterations, this term is around $17$~times
+smaller than at the beginning of the optimization.
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-v-pred-variance-dataaspect}\caption[Final velocity model predicted with explicit balancing weights]{Final velocity predicted by the physics-informed neural network after
+\num{10\,000}~iterations using \emph{dynamic} balancing weights
+computed using the stochastic method presented in section~\ref{sec:spde-theory}.}\label{fig:spde-res-2d-vecolity-pred-var}
+\end{figure}
+
+We can see that with this two-dimensional seismic imaging problem,
+the stochastic approach results in a significantly better velocity
+model after the same number of iterations as the deterministic approach.
+This is further confirmed when comparing the loss functions, where
+we see that the term describing the misfit to the observed data decays
+much faster using the stochastic approach compared to the deterministic
+approach.
+
+We note that, with both approaches, the reconstructed scattered wavefields
+do not feature any reflection after a certain depth of around~\qty{1.3}{\kilo\meter}.
+This is expected, as this is roughly the depth after which there are
+no more interfaces in the true velocity model, which means that there
+is no energy reflected to the surface receivers, making it to the
+observed data.
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-u-trueinit}\caption[True wavefield and initial guess in a two-dimensional velocity model]{Wavefield associated with the central seismic source. Top: True wavefield,
+computed numerically by propagating a seismic wave in the true velocity
+profile~(figure~\ref{fig:spde-res-2d-vel-true}). Bottom: Initial
+guess for the wavefield, computed numerically by propagating a seismic
+wave in the initial velocity profile~(figure~\ref{fig:spde-res-2d-vel-init-smooth}),
+and used as an initial guess by the physics-informed neural network
+before starting the inversion.}\label{fig:spde-res-2d-wavefield-trueinit}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-u-scatpred}\caption[Scattered wavefields associated with the central seismic source]{Scattered wavefields associated with the central seismic source.
+From top to bottom: 1.~True scattered wavefield, computed as the
+difference between the true and initial wavefield~(figure~\ref{fig:spde-res-2d-wavefield-trueinit}).
+2.~Final scattered wavefield predicted by the physics-informed neural
+network after \num{10\,000}~iterations using \emph{static} balancing
+weights set heuristically. 3.~Final scattered wavefield predicted
+by the physics-informed neural network after \num{10\,000}~iterations
+using a \emph{dynamic} physical loss weight computed using the stochastic
+method presented in section~\ref{sec:spde-theory}.}\label{fig:spde-res-2d-wavefield-scatpred}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={23pt,0pt}}
+\subcaptionbox{Log scale.\label{fig:spde-res-2d-loss-static-log}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-loss-static-log}}
+\subcaptionsetup{margin={0pt,5pt}}
+\subcaptionbox{Log-log scale.\label{fig:spde-res-2d-loss-static-loglog}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-loss-static-loglog}}\caption[Evolution of the loss with scalar balancing weights]{Evolution of the total loss and the different loss terms during an
+optimization that uses static balancing weights set heuristically.}\label{fig:spde-res-2d-loss-static}
+\end{figure}
+
+\begin{figure}
+\centering
+\subcaptionsetup{margin={23pt,0pt}}
+\subcaptionbox{Log scale.\label{fig:spde-res-2d-loss-var-log}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-loss-variance-log}}
+\subcaptionsetup{margin={0pt,5pt}}
+\subcaptionbox{Log-log scale.\label{fig:spde-res-2d-loss-var-loglog}}{\includegraphics[scale=0.85]{chapters/pinn-spde/figures/2d-loss-variance-loglog}}\caption[Evolution of the loss with explicit balancing weights]{Evolution of the total loss and the different loss terms during an
+optimization that uses dynamic balancing weights computed using the
+stochastic method presented in section~\ref{sec:spde-theory}.}\label{fig:spde-res-2d-loss-var}
+\end{figure}
+
+
+\section{Discussion}\label{sec:spde-discuss}
+
+In section~\ref{subsec:spde-res-1d}, the numerical results obtained
+with a physics informed neural network with loss function weights
+derived from the Bayesian method do not differ from the results obtained
+with weights that are set heuristically. This can be explained by
+the fact that the array-like neural network architecture that we used
+to represent the wavefield has one independent parameter for each
+area in the wavefield. By definition, the Adam optimizer is therefore
+able to increasing the different momentum coefficients that it attributes
+to the gradient of each parameter used to represent the wavefield
+where the respective loss function terms are evaluated, which compensates
+originally imbalanced loss weights: because this one-dimensional seismic
+imaging problem is relatively straightforward, the momentum correction
+of the Adam optimizer is sufficient to obtain a good final solution,
+even when the loss function terms are imbalanced.
+
+In section~\ref{subsec:spde-res-2d}, the two-dimensional seismic
+imaging problem is complex enough for the loss terms to remain imbalanced
+even with the implicit reweighing operated by the Adam optimization
+algorithm. The effect of the coefficients balancing the loss terms
+become visible, and we observe that setting those coefficients using
+the stochastic method gives much better results than with static coefficients
+set heuristically. This can be explained by the fact that the coefficients
+are updated each iteration to tell the neural network exactly which
+parts of the wavefield and velocity model have the smallest variance,
+which results in updates that have a stronger impact on the loss than
+with static scalar weights.
+
+A open question that remains is how well the explicit values given
+by the Bayesian formulation presented in section~\ref{sec:spde-theory}
+hold in other contexts than the wave propagation example shown in
+section~\ref{subsec:spde-res-verif}. Their computation indeed relies
+on the assumption that the magnitude of the stochastic perturbation
+is very small compared to the estimated parameters, and this linearization
+may not be possible to apply to any type of physical problem.
+
+Finally, one could imagine that a wrong choice of the physical equation
+used to describe the physics of an inverse problem could result in
+another additional ``noise'' in the parameter estimation. This is
+not taken into account in our model; therefore it would require a
+different model than the one presented in section~\ref{sec:spde-theory}.
+
+\section{Conclusion}\label{sec:spde-concl}
+
+Physics-informed neural networks have been used successfully to solve
+many different kinds of forward and inverse problems, but have been
+found to be difficult to train due to their necessity to have correct
+weights to balance the different terms of their loss function. In
+this paper we have shown a new balancing method that is based on a
+stochastic interpretation of the problem at hand. Unlike other Bayesian
+approaches for physics-informed neural networks found in literature,
+this approach based on a small stochastic perturbation~(\ref{eq:spde-th-var})
+can give an explicit, physical value to weights that balance the terms
+of the loss function, which removes the need to tune those weights
+during optimization. After performing a statistical verification and
+laying out an intuitive application of this method to a simple one-dimensional
+seismic imaging example, we have shown that this method gives better
+results than a standard method with static weights on a more complex
+two-dimensional example. Using a dynamic space- and time-dependent
+weight for the physical loss term based on this method, physics-informed
+neural networks were able to converge much faster than using only
+static weights set heuristically.
+
+Further research should be conducted to determine what are the limits
+of this approach caused by the hypothesis of small perturbations on
+other types of problems that may be more impacted by imbalanced loss
+function terms. This could be done by applying this approach to different
+types of equations such as the diffusion equation or the heat equation.
+
+\newpage{}
+
+\section{Appendix -- Physical Misfit Variance}\label{app:spde-app-bayes-pinn-loss}
+
+In this appendix, we show how we can model the physical parameters~$\vect v(\vect x)$
+from section~\ref{sec:spde-theory} as perturbed by a small random
+noise to obtain an explicit expression of a ``physical misfit''
+variance called~$\phy{\vect{\sigma}}^{2}$.
+
+As defined in section~\ref{sec:spde-theory}, a parameter~$\vect v(\vect x)$
+produces the variable~$\vect u(\vect x,t)$ through a physical phenomenon
+modeled by the physical differential equation, where~$\vect x$ and~$t$
+are respectively space and time coordinates. We consider that a proposed
+solution for~$\vect v$, called~$\tilde{\vect v}$, can be expressed
+as the sum of a reference solution~$\refer{\vect v}$ and some perturbations~$\pert{\vect v}$:
+\begin{equation}
+\tilde{\vect v}=\refer{\vect v}+\pert{\vect v}\mbox{.}
+\end{equation}
+We assimilate~$\pert{\vect v}$ to a random ``parameter misfit''
+noise~$\vect{\varepsilon}_{v}$ of variance~$\vect{\sigma}_{v}^{2}$
+defined as
+\begin{equation}
+\vect{\varepsilon}_{v}=\frac{\pert{\vect v}}{\refer{\vect v}}\sim\op G(\vect 0,\vect{\sigma}_{v}^{2})\mbox{.}\label{eq:spde-app-pert}
+\end{equation}
+We express the partial differential equation modeling the relationship
+between~$\vect u$ and~$\vect v$ as
+\begin{equation}
+\phyop[\vect u,\vect v](\vect x,t)-f(\vect x,t)=0\mbox{,}\label{eq:spde-app-pde-ref}
+\end{equation}
+where~$\phyop$ is a partial differential operator.
+
+Given two proposed solutions~$\tilde{\vect u}$ and~$\tilde{\vect v}$,
+we can compute a ``physical misfit'' functional~$\phy F(\tilde{\vect u},\tilde{\vect v})$
+that is equal to zero when equation~(\ref{eq:spde-app-pde-ref})
+is satisfied by defining it as
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}+\pert{\vect v}]-f\mbox{.}
+\end{equation}
+Assuming that the operator~$\phyop$ is defined and continuously
+derivable in~$\tilde{\vect u}$ and~$\refer{\vect v}$, this develops
+to
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}]+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}-f\mbox{, with }\pert{\vect v}\ll\refer{\vect v}\mbox{.}
+\end{equation}
+By removing the left side of equation~(\ref{eq:spde-app-pde-ref}),
+we obtain
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}\mbox{.}
+\end{equation}
+Recalling equation~(\ref{eq:spde-app-pert}), we can compute the
+variance~$\phy{\vect{\sigma}}^{2}$ of this term as
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\var\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\vect{\varepsilon}_{v}\right)=\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{.}
+\end{equation}
+As an example, if $\phyop$ is the wave equation operator defined
+in equation~(\ref{eq:spde-wave-op}) in section~\ref{subsec:spde-inv-prob},
+we have
+\begin{equation}
+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}=\frac{\partial}{\partial\refer{\vect v}}\left(\frac{1}{\rho\refer{\vect v}^{2}}\dtt{\tilde{\vect u}}-\diver\frac{1}{\rho}\grad\tilde{\vect u}\right)\refer{\vect v}=-\frac{2}{\rho\refer{\vect v}^{2}}\dtt{\tilde{\vect u}}\mbox{.}
+\end{equation}
+This gives to the ``physical misfit'' variance the explicit expression
+in equation~(\ref{eq:spde-th-var-seismic}).
+
+\newpage{}
+
+\section{Appendix -- Physical Misfit Posterior Distribution Function}\label{app:spde-app-bayes-pinn-posterior}
+
+In this appendix we show that, after some standard substitutions,
+we can obtain a relation of proportionality between the posterior
+probability density function~$\prob(\vect u,\vect v|\vect d)$ defined
+in section~\ref{sec:spde-theory} and some simple terms that can
+easily be computed based on our definition of the problem.
+
+We consider the problem from section~\ref{sec:spde-theory}, where
+some parameters~$\vect v$ produce a variable~$\vect u(\text{\ensuremath{\vect v})}$
+and where we have some observations of~$\vect u$ called~$\vect d$.
+The probability density function of the intersection of~$\vect d$,
+$\vect u$, and $\vect v$ can be expressed as
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect d|\vect u,\vect v)\prob(\vect u,\vect v)=\prob(\vect d|\vect u,\vect v)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+Once $\vect v$ is determined, the likelihood~$\prob(\vect d|\vect u,\vect v)$
+simplifies to~$\prob(\vect d|\vect u)$ because $\vect d$ only directly
+depends on~$\vect u$. We can therefore write
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+Using the identity
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect u,\vect v|\vect d)\prob(\vect d)\mbox{,}
+\end{equation}
+we can write the posterior probability density function
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)=\frac{\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)}{\prob(\vect d)}\mbox{,}
+\end{equation}
+which simplifies to the proportionality relation
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)\propto\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+

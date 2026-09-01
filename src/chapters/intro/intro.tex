@@ -1,0 +1,480 @@
+
+\chapter{Introduction}\label{chap:intro}
+\selectlanguage{french}%
+
+\section*{\emph{1\enspace{}Introduction}}
+
+\emph{En \cite*{raissiPhysicsinformedNeuralNetworks2019}, Raissi
+}et al.\emph{ ont popularisé les réseaux neuronaux informés par la
+physique, un algorithme d'apprentissage automatique qui a la particularité
+d'exploiter à la fois les données expérimentales et les lois physiques.
+La possibilité de reproduire des équations physiques en plus des données
+expérimentales est particulièrement utile pour résoudre les problèmes
+inverses et, depuis 2019, les réseaux neuronaux informés par la physique
+ont été appliqués dans divers domaines, notamment la mécanique des
+fluides, les sciences médicales, l'épidémiologie, les sciences des
+matériaux et la géophysique.}
+
+\emph{Le domaine de l'imagerie sismique vise à créer des méthodes
+permettant de produire des images du sous-sol à partir de mesures
+sismiques qui sont généralement enregistrées à la surface. Comme les
+mesures ne sont disponibles qu'en surface, les problèmes d'imagerie
+sismique sont des problèmes inverses non linéaires difficiles, et
+la norme actuelle en matière d'imagerie sismique, appelée inversion
+des formes d'ondes complètes, nécessite de la puissance de calcul
+et des stratégies adaptées pour retrouver les propriétés de la subsurface.
+L'objectif de cette thèse est de développer une nouvelle approche
+pour l'imagerie sismique basée sur les réseaux neuronaux informés
+par la physique.}
+
+\emph{Cette thèse se situant à l'intersection de l'apprentissage automatique
+et de l'imagerie sismique, les deux premières sections de ce chapitre
+sont rédigées comme deux introductions destinées à leurs communautés
+respectives. La première donne une brève introduction au domaine de
+l'imagerie sismique et décrit l'inversion des formes d'ondes complètes
+et ses limitations, telles que son coût computationnel élevé, sa susceptibilité
+aux minima locaux (connue sous le nom de «\,}\foreignlanguage{english}{cycle
+skipping}\emph{\,»), et son hypothèse stricte d'une parfaite adhérence
+aux lois physiques. La deuxième section définit l'apprentissage automatique
+et les réseaux neuronaux dans le contexte de la thèse, et donne quelques
+exemples d'applications en géophysique. Elle aborde également les
+inconvénients généraux de l'apprentissage automatique, tels que le
+besoin de grandes quantités de données expérimentales et la nature
+de «\,boîte noire\,» de certains algorithmes. Enfin, la troisième
+section présente les réseaux neuronaux informés par la physique, et
+la quatrième section détaille le plan et les objectifs de la thèse.}
+\selectlanguage{english}%
+
+\section*{Preamble}
+
+In recent years, the rise of computational power and data availability
+has caused an explosion in the use of machine learning and deep learning
+across many disciplines. This thesis takes place in the context of
+the emergence of machine learning in science, and more specifically
+in a field of geophysics called seismic imaging. Compatibility between
+machine learning techniques and traditional scientific computing is
+not straightforward: while machine learning algorithms are typically
+only effective after a training phase where they learn from vast amounts
+of data, traditional scientific computing may only access small amounts
+of experimental data due to the cost and complexity of data acquisition.
+To compensate, traditional scientific computing techniques exploit
+additional (\emph{a priori}) information that is typically encoded
+as physical laws~\autocite{rackauckasUniversalDifferentialEquations2021}.
+
+In~\cite*{raissiPhysicsinformedNeuralNetworks2019}, \citeauthor{raissiPhysicsinformedNeuralNetworks2019}
+popularized \emph{physics-informed neural networks}\index{physics-informed neural networks},
+a machine learning algorithm first imagined in the 1990s~\autocite{dissanayakeNeuralnetworkbasedApproximationsSolving1994,meadeNumericalSolutionLinear1994,lagarisArtificialNeuralNetworks1998}
+that has the particularity of exploiting both experimental data and
+physical laws. The possibility to fit physical equations in addition
+to experimental data is particularly useful for solving inverse problems~\autocite{raissiPhysicsinformedNeuralNetworks2019,cuomoScientificMachineLearning2022}
+and, since~2019, physics-informed neural networks have been applied
+in a variety of fields including fluid mechanics~\autocite{sunSurrogateModelingFluid2020,kagPhysicsinformedDataBased2022},
+medical science~\autocite{caiArtificialIntelligenceVelocimetry2021},
+epidemiology~\autocite{caiFractionalSEIRModel2022}, material science~\autocite{liuMultiFidelityPhysicsConstrainedNeural2019,shuklaPhysicsInformedNeuralNetwork2022},
+and geophysics~\autocite{rasht-beheshtPhysicsInformedNeuralNetworks2022,desouzaFirstStepsApplication2022,chenEikonalTomographyPhysicsInformed2022}.
+
+The field of seismic imaging aims to create methods for producing
+images of the underground based on seismic measurements that are usually
+recorded at the surface. Because measurements are only available at
+the surface, seismic imaging problems are difficult nonlinear inverse
+problems and the current state-of-the-art method, called \emph{full
+waveform inversion}, requires computing power as well as suited strategies
+to recover the properties of the subsurface~\autocite{virieuxOverviewFullwaveformInversion2009}.
+The objective of this thesis is to develop a new approach for seismic
+imaging based on physics-informed neural networks.
+
+As this thesis is at the intersection of machine learning and seismic
+imaging, we wrote the first two sections of this chapter as two introductions
+aimed to their respective communities. In \secref{intro-seismic-imaging},
+we give a short introduction to the field of seismic imaging and describe
+the state-of-the-art seismic imaging method called \emph{full waveform
+inversion} and its limitations. In \secref{intro-ml}, we define machine
+learning and neural networks in the context of this thesis, and we
+give examples of applications in geophysics and detail why it is challenging
+to use machine learning for seismic imaging. In \secref{intro-pinn},
+we introduce physics-informed neural networks, the central device
+of this thesis. Finally, in \secref{intro-outline}, we detail the
+objectives of this thesis, and we introduce the outline of the remaining
+chapters.
+
+\section{A Short Introduction to Seismic Imaging}\index{seismic imaging}\label{sec:intro-seismic-imaging}
+
+In the domain of exploration geophysics, geophysicists use numerical
+methods to create images of what is under the surface of the Earth
+---~the \emph{subsurface}\index{subsurface}~--- from seismic
+data recorded at its surface. Such images are then interpreted by
+geologists to assess the presence of natural resources such as oil
+and gas, or to monitor the subsurface for CO\textsubscript{2} sequestration.
+This section aims to give a general introduction to this process,
+known as seismic imaging.
+
+Seismic imaging first requires recording and pre-processing data.
+The first phase, called seismic acquisition, consists in recording
+experimental seismic data at the surface of the earth. The second
+phase, called processing, consists in processing acquired data numerically
+to obtain an image featuring the geometry and properties of the subsurface.
+Finally, in a final phase called interpretation, geologists analyze
+the geometry and properties of the subsurface to make a geological
+interpretation which includes the types of rock in the subsurface,
+their location, and the presence of fluids such as petroleum and natural
+gas.
+
+We start by describing the seismic acquisition phase and the first
+parts of the processing phase in \subsecref{intro-seis-acquisition}.
+In \subsecref{intro-fwi}, we define the processing stage as an inverse
+problem whose physics can be described by the wave equation, and we
+introduce the state-of-the-art processing method that this thesis
+is based on, called full waveform inversion. Last, we give an overview
+of the limits of full waveform inversion in \subsecref{intro-fwi-limits}.
+
+\subsection{Seismic Acquisition and Pre-Processing}\label{subsec:intro-seis-acquisition}
+
+The first phase of seismic imaging is the acquisition of seismic data.
+We distinguish between land acquisition, where an industrial seismic
+source is typically mounted on a truck, and marine acquisition, where
+the seismic source is carried by a boat. In both cases, the seismic
+source is activated at regular intervals and creates acoustic waves
+that propagate several kilometers below the surface. As they propagate,
+the shape and trajectory of these acoustic waves change depending
+on the geometry and the properties of the subsurface, and only part
+of the energy is reflected to the surface. A large array of seismic
+receivers is laid out at well-known distances from the seismic source.
+In land acquisition, these seismic receivers are called geophones
+and are anchored into the ground, while in marine acquisition, they
+are called hydrophones and are floating at controlled positions behind
+the boat carrying the seismic source, a few meters below the sea surface.
+
+As seismic receivers are continuously recording the evolution of acoustic
+pressure in all directions, they can pick up signal from the acoustic
+waves reflected to the surface. Due to the sensitivity of the seismic
+receivers, their response curve, the fact that they are not truly
+omnidirectional and many other causes that are not directly related
+to the geometry or properties the subsurface, signals recorded by
+seismic receivers are typically very noisy.
+
+The result of seismic acquisition is a collection of time series called
+\emph{seismic traces}\index{trace~(seismic)}, each trace corresponding
+to the evolution of the acoustic pressure recorded at the position
+of a single seismic receiver~(\figref{intro-shot-gather}). These
+time series are sent to processing centers where the second phase
+of seismic imaging can start. Due to the low signal-to-noise ratio
+and fact that data are recorded in the time domain, but the Earth
+parameters should be interpreted along a spatial axis, before geophysicists
+can start inferring the geometry and properties of the subsurface
+through which the seismic waves propagated, they must applying a large
+number of processing sequences that aim to isolate relevant signal
+from unrelated noise~\autocite{yilmazSeismicDataAnalysis2001}. These
+pre-processing sequences are extremely various and complex, and some
+of them are the topics of recent PhD theses~\autocite{tschannenDeepLearningSeismic2020,chambefortControleQualiteEtude2021}.
+Some examples of pre-processing sequences are noise removal, deghosting,
+horizon picking and quality control.
+
+After pre-processing, the signal-to-noise ratio is good enough to
+start transforming seismic traces into a single image that contains
+the geometry and properties of the subsurface. This is a complex non-linear
+process known as an inverse problem. In the next section, we are going
+to describe the stat-of-the-art processing method called full waveform
+inversion.
+
+\begin{figure}
+\centering
+\includegraphics{chapters/intro/figures/shot_gather}\caption[Example of seismic traces]{Example of seismic traces. Each vertical line corresponds to the
+signal measured by one seismic receiver.}\label{fig:intro-shot-gather}
+\end{figure}
+
+
+\subsection{State-of-the-Art Processing by Full Waveform Inversion}\index{full waveform inversion}\label{subsec:intro-fwi}
+
+The state-of-the-art method for solving the inverse problem of seismic
+imaging is called \emph{full waveform inversion}~\autocite{laillySeismicInverseProblem1983,tarantolaInversionSeismicReflection1984}.
+When using this method, it is assumed that the propagation of seismic
+waves in the subsurface is perfectly described by a wave equation.
+The simplest wave equation, which we are going to use throughout this
+thesis, is the constant-density acoustic wave equation
+\begin{equation}
+\frac{1}{v(\vect x)^{2}}\dtt u(\vect x,t)-\lapl u(\vect x,t)=f(\vect x,t)\mbox{,}
+\end{equation}
+where the independent variables~$\vect x$ and~$t$ are respectively
+the position and time, the dependent variables~$u$ and~$v$ are
+respectively the wavefield and velocity model, and~$\lapl$ is the
+Laplace operator. The right-hand side is the source and is equal to
+zero everywhere except at the source.
+
+In a first step, the propagation of seismic waves is simulated by
+solving the wave equation numerically, using an initial guess for
+the properties of the subsurface which we call the \emph{initial model}\index{initial model}.
+This results in a field of seismic wave amplitudes simulated at each
+place and time, which we call \emph{computed wavefield}\index{computed wavefield}.
+Next, this computed wavefield is compared to the wavefield that is
+measured at the positions of the receivers, called \emph{observed
+wavefield}\index{observed wavefield}. As the initial model is never
+perfect, there is always a difference between the first computed wavefield
+and the observed wavefield. We quantify this difference with an \emph{objective
+function}\index{objective function}. By convention, the bigger is
+the number given by the objective function ---~the \emph{error}~---
+the bigger is the difference between the computed and the observed
+wavefield, and therefore the further the initial model of the subsurface
+is expected to be from the truth. A technique known as the \emph{adjoint-state
+method}\index{adjoint-state method} is then used to compute the gradient
+of this error with respect to the properties of the initial model
+at each position, and the initial model is improved using a local
+gradient-based optimization algorithm. This whole process constitutes
+one iteration of the full waveform inversion algorithm, and it needs
+to be repeated many times before the model is sufficiently good to
+explain the wavefield observed by the seismic receivers. We give a
+more complete description of full waveform inversion in \chapref{bg}.
+
+\subsection{Limits of Full Waveform Inversion}\label{subsec:intro-fwi-limits}
+
+Today, full waveform inversion is the most powerful method for seismic
+imaging and is widely used in the industry. This method has some limitations.
+First, it is extremely computationally expensive because, for each
+update of the model of the subsurface, it requires solving the wave
+equation numerically twice in the entire time and space domain ---~once
+for the direct propagation of the seismic wave, and once for the adjoint
+propagation used to compute the gradients of the error. As the primary
+way of increasing the image resolution is by increasing the frequency
+of seismic waves, getting a better image therefore becomes increasingly
+expensive: the number of samples required by typical finite difference
+schemes in three dimensions grows with the fourth power of the highest
+frequency~\autocite{chaurisFullWaveformInversion2019}. In a three-dimensional
+case, doubling the resolution would result in sixteen times the computational
+complexity! Furthermore, due to the oscillating nature of the problem,
+there are typically many local minima in the objective function, and
+the inversion process can end up ``catching the wrong phase'', a
+problem also known as cycle skipping~\autocite{virieuxOverviewFullwaveformInversion2009}.
+As a consequence, the full waveform inversion method can end up with
+very different solutions even though it is initialized from very similar
+starting conditions. Last but not least, this method assumes that
+the wave equation perfectly describes the propagation of waves in
+the subsurface, which may not be true when using a simplified wave
+equation.
+
+Many approaches have been proposed to solve these problems. One of
+them relies on the theory of optimal transport, and consists of using
+a different and more robust objective function based on the Wasserstein
+distance~\textcite{metivierOptimalTransportApproach2016,poncetFWIOptimalTransport2018,messudMultidimensionalOptimalTransport2019}.
+Another approach, known as \emph{wavefield reconstruction inversion}\index{wavefield reconstruction inversion},
+consists of relaxing the physics in the formulation of the problem~\textcite{vanleeuwenMitigatingLocalMinima2013,aghamiryAccurateEfficientDataassimilated2020,aghamiryEfficientFrequencydomainFullwaveform2021,aghamiryMultiparameterWavefieldReconstruction2020}.
+This thesis aims to solve each of the shortcomings by developing a
+new approach for seismic imaging that also consists in relaxing the
+physics in the formulation of the problem, but that is based on a
+machine learning algorithm called physics-informed neural networks.
+
+The next section defines ``machine learning'' in the context of
+this thesis and gives examples of how it is currently used for scientific
+computing and its limitations.
+
+\section{Machine Learning and Neural Networks}\index{machine learning}\label{sec:intro-ml}
+
+In the context of this thesis, we define \emph{machine learning} as
+a collection of computing techniques where an algorithm learns to
+solve a problem by gradually improving itself based on a feedback.
+This section starts by describing the class of machine learning algorithms
+that is most used for solving the type of problem encountered in this
+thesis, called \emph{supervised learning}. In supervised learning,
+the feedback given to an algorithm contains both some input data and
+the desired output for the algorithm, which we call \emph{observed
+data}. Afterwards, this section presents how machine learning has
+been used for solving scientific problems and discusses some of its
+current limits.
+
+\subsection{A Data-Driven Approach}
+
+\emph{Supervised learning}\index{supervised learning} is a type of
+machine learning where an algorithm is trained to give a certain output
+when exposed to a certain input. For example, a supervised learning
+algorithm can be trained to read an image as an input and give the
+number of subjects in the image as an output. Training an algorithm
+consists in showing a relatively large number of input--output pairs,
+called \emph{training data}\index{training data}, and correcting
+its response to each input such that it gradually becomes closer to
+the corresponding desired output. After a successful training, a supervised
+learning algorithm is able to produce the desired output not only
+when shown the same input data that it has been shown during training,
+but even when shown new input data that it has never been exposed
+to: this is called \emph{extrapolation}~\autocite{goodfellowDeepLearning2016}.
+
+Supervised learning offers many advantages compared to traditional
+methods used for scientific computing:
+\begin{itemize}
+\item There is \emph{little need for \emph{a priori} parameterization}:
+with the right architecture and enough computing power, a generic
+supervised learning algorithm can be sufficiently powerful to solve
+a wide variety of problems.
+\item Supervised learning algorithms are \emph{easy to adapt and expand}.
+There are many ways to slightly change their architecture that can
+bring huge improvements.
+\item Supervised learning algorithm are \emph{scalable}. This is primarily
+because training an algorithm consists of running the same set of
+simple operations many times over, only with different inputs. These
+simple operations, typically matrix multiplications and additions,
+are simple enough that they can be run simultaneously for large batches
+of data on dedicated \emph{graphical processing units} (GPUs)\index{graphical processing unit (GPU)}.
+\end{itemize}
+
+\subsection{Machine Learning Applications}
+
+Machine learning algorithms have been applied successfully in many
+fields of science and engineering~\autocite{lecunDeepLearning2015}.
+They have been used for many applications in the industry as well,
+including search engines, online advertising, time series forecasting,
+fraud detection, insurance, machine translation, medical diagnosis,
+sentiment analysis, speech recognition, computer vision, and more
+recently text and image generation. A particular field of machine
+learning called deep learning started receiving a lot of interest
+in the early 2010s, as deep neural network algorithms started to establish
+state-of-the art records in international image classification competitions~\autocites{krizhevskyImageNetClassificationDeep2012}{heDeepResidualLearning2016}.
+Deep learning consists in using deep neural networks as the building
+blocks of a machine learning algorithm. Applications in seismic processing
+will be discussed in detail \subsecref{intro-ml-in-seismic}.
+
+Despite a rise in popularity, using machine learning for scientific
+computing is not without limitations.
+
+\subsection{Limits of Machine Learning}
+
+Due to the relative scarcity of observed data available from scientific
+experiments, traditional scientific computing methods are built around
+the use of extra information known as \emph{a priori} information.
+For example, as seen in~\secref{intro-seismic-imaging}, traditional
+imaging methods for seismic imaging rely on the law of physics describing
+the behavior of seismic waves in the inverted medium: the wave equation~\autocite{chaurisFullWaveformInversion2019,virieuxOverviewFullwaveformInversion2009}.
+On the contrary, machine learning algorithms work best when they are
+trained with a large amount of data~\autocite{goodfellowDeepLearning2016}.
+This fundamental difference is the biggest challenge when using machine
+learning for scientific computing: as experimental data is expensive
+to collect, large amounts of data are often not achievable in scientific
+problems. Furthermore, it is often difficult to interpret machine
+learning methods. Many machine learning algorithms, such as dense
+neural networks for example, behave like black boxes: it is very difficult
+to understand what happens between their input and their output. Interpretability
+of machine learning is an active area of research, and some alternative
+machine learning architectures with higher transparency have been
+proposed for example to solve the deghosting problem~\autocite{pengProposalDunetNeural2021}.
+
+\subsection{Machine Learning in Seismic Processing}\label{subsec:intro-ml-in-seismic}
+
+Machine learning and deep learning have been used for many applications
+in the field of geoscience~\autocite{dramschChapterOne702020}, and
+particularly in geophysics~\autocite{tschannenDeepLearningSeismic2020}.
+A notable application is the successful extraction of horizon surfaces
+from reflections found in a seismic image, also known as horizon picking:
+a neural network was able to solve this traditionally time consuming
+task after only one hour of training with carefully picked real-world
+data~\autocite{tschannenExtractingHorizonSurfaces2020,tschannenDetectionPointScatterers2020}.
+Another example is the extraction of high-resolution data from diffracted
+seismic waves. This approach, known as diffraction imaging, consists
+of exploiting diffraction patterns in seismic images to obtain data
+at a frequency higher than the wave frequency. These diffraction patterns
+are often not possible to exploit using traditional methods due to
+the much lower energies compared to the rest of the wavefield. A neural
+network was able to use these patterns to automatically detect scattering
+points in seismic images.
+
+In the field of seismic imaging, the first proposition to use neural
+networks for seismic inversion dates from the 1990s~\autocite{rothNeuralNetworksInversion1994}.
+With the rise of the availability of computational power, there have
+several new propositions in the last years. For example, a neural
+network has been trained to produce a velocity field from shot gathers
+with about an hour of training~\autocite{araya-poloDeeplearningTomography2018}.
+Neural networks have also been used successfully in data processing~\autocites{chambefortBuildingUnderstandingDeep2021}{lesieurAdversarialTrainingPredictive2020}{messudUnderstandingHowDeep2020}.
+Furthermore, a type of neural networks called \emph{generative adversarial
+networks}\index{generative adversarial network} has been used to
+solve several geophysical problems~\autocite{halpertDeepLearningenabledSeismic2018,mosserStochasticSeismicWaveform2018,zhangDataDrivenSeismicWaveform2020}.
+Nevertheless, most machine learning applications to seismic imaging
+still concern the pre-processing phase, and fewer propositions have
+been made to use machine learning to solve the inverse problem of
+transforming seismic traces into images of the subsurface~\autocites{alkhalifahWavefieldSolutionsMachine2020}{waheedPINNtomoSeismicTomography2021}{huangPINNupRobustNeural2022}{waheedHolisticApproachComputing2022}.
+
+\section{Physics-Informed Neural Networks}\index{physics-informed neural networks}\label{sec:intro-pinn}
+
+This thesis is focusing on a specific type of machine learning algorithm
+called \emph{physics-informed neural networks}~\autocite{raissiPhysicsinformedNeuralNetworks2019}.
+Recalling the notion of objective function defined in~\subsecref{intro-fwi},
+physics-informed neural networks are based on the idea of representing
+the quantities of a interest of an inverse problem (such as the wavefield,
+or subsurface properties) as neural networks, and training these neural
+networks by minimizing an objective function. This differs from the
+standard seismic imaging approach, where only the velocity is a parameter
+and the wavefield is obtained from the velocity by solving . A physics-informed
+loss function is formulated as
+\begin{equation}
+\pinn J=\obs J+\phy J\mbox{.}
+\end{equation}
+In other words, the objective function is the weighted sum of a ``data
+misfit'' term~$\obs J$, that quantifies the error with respect
+to experimental data (such as seismic traces), and a ``physical misfit''
+term~$\phy J$, that measures the error with respect to \emph{a priori}
+knowledge (such as the respect of the wave equation). As with standard
+supervised learning algorithms, the objective function is minimized
+by computing its gradient with respect to each neural network parameter
+using automatic differentiation, a method that automatically computes
+the adjoint of arbitrary source code~\autocite{rackauckasGeneralizedPhysicsInformedLearning2020}.
+The neural network parameters are then updated in an iterative manner
+with a gradient-based optimization scheme such as Adam~\autocite{kingmaAdamMethodStochastic2015}.
+This architecture, which incorporates some of the advantages of traditional
+methods into a machine learning framework, has already seen promising
+results in seismic tomography~\autocite{waheedPINNtomoSeismicTomography2021}.
+
+Depending on the problem, the different terms of the loss function
+may not be well balanced, which implies that minimizing the loss function
+does not give satisfying solutions~\autocite{wangUnderstandingMitigatingGradient2021,wangWhenWhyPINNs2022,mishraEstimatesGeneralizationError2023}.
+Several approaches have been proposed to tackle this challenge. A
+common method is to introduce a scalar weight in front of each term,
+which are then considered as hyperparameters that are either static
+or updated during the optimization~\autocite{wangUnderstandingMitigatingGradient2021},
+using for example a gradient-based optimizer and following a minimax
+optimization scheme~\autocite{liuDualDimerMethodTraining2021,mcclennySelfadaptivePhysicsinformedNeural2023}.
+Nevertheless, finding the most appropriate balancing method for the
+loss terms of physics-informed neural networks remains an open challenge
+today and an active area of research~\autocites{wangUnderstandingMitigatingGradient2021}{liuDualDimerMethodTraining2021}{wangWhenWhyPINNs2022}{madduInverseDirichletWeighting2022}{vandermeerOptimallyWeightedLoss2022}{mcclennySelfadaptivePhysicsinformedNeural2023}.
+
+\section{Objectives and Outline}\label{sec:intro-outline}
+
+The primary objective of this thesis is to develop a new method for
+seismic imaging based on physics-informed neural networks. We detail
+the theoretical background required to develop this method in \chapref{bg},
+where we give a detailed description of neural networks, physics-informed
+neural networks, and how to train them. In the second half of this
+chapter, we switch our focus to the processing phase of the seismic
+imaging problem and how it is solved with the full waveform inversion
+method.
+
+Armed with the necessary background knowledge on physics-informed
+neural networks and full waveform inversion, we dedicate \Chapref{seis}
+to the combination of these methods. After defining a simple one-dimensional
+seismic imaging problem, we create a first physics-informed neural
+network that can solve the problem. Throughout the rest of the chapter,
+we study crucial aspects such as the impact of the neural network
+architecture, the necessity of regularization. We end the chapter
+with a first study of the influence of the weighs balancing the different
+terms of the physics-informed loss function, which we aim to be a
+foreshadowing of \chapref{spde}, in which we will study this problem
+in detail and show the major result of this thesis.
+
+Before looking at these results, in \chapref{julia} we make brief
+detour by sharing our opinion of Julia, the only programming language
+that we used for this thesis. After discussing what we perceive as
+the main advantages and disadvantages of this choice, we finish the
+chapter with a practical example where we explain what type of performance
+modification were needed to switch to two-dimensional seismic imaging.
+
+In \chapref{spde}, we propose a novel solution to the problem of
+balancing the different loss terms of physics-informed neural networks.
+We show that a physics-informed neural networks formulation can be
+reached from a Bayesian interpretation of the seismic imaging problem,
+and that this can lead to an explicit formulation of balancing weights
+for the loss function of physics-informed neural networks. We test
+this balancing method statistically and apply it to a physics-informed
+neural network solution to a larger two-dimensional seismic imaging
+problem.
+
+Finally, we conclude with a general discussion of the results of this
+thesis and propose perspectives for future work in \chapref{concl}.
+
+This thesis has been the subject of two scientific articles. The first
+one was presented at the 83rd annual conference of the European Association
+of Geoscientists~\&~Engineers~\autocite{desouzaFirstStepsApplication2022},
+and the second one~(\chapref{spde}) was submitted to the Journal
+of Computational Physics and is currently under review. 

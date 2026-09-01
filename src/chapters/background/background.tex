@@ -1,0 +1,1519 @@
+
+\chapter{Background and Numerical Tools}\label{chap:bg}
+\selectlanguage{french}%
+
+\section*{\emph{2\enspace{}Contexte et outils numériques}}
+
+\emph{L'objectif de ce deuxième chapitre est de donner au lecteur
+une compréhension générale du contexte théorique et des outils numériques
+utilisés dans la thèse. Le chapitre commence par décrire et distinguer
+les notions de problème direct et de problème inverse. Après avoir
+montré comment certains problèmes d'approximation peuvent être résolus
+par des réseaux neuronaux basiques, on montre que ces réseaux ne sont
+pas à la hauteur pour résoudre certains problèmes inverses en raison
+d'un manque de données d'observation. La définition des réseaux neuronaux
+est alors élargie celle des réseaux neuronaux informés par la physique
+: en ajoutant des connaissances }a priori\emph{ supplémentaires aux
+données d'apprentissage, les réseaux neuronaux deviennent capables
+de trouver des solutions satisfaisantes à ces problèmes inverses.}
+
+\emph{La deuxième section de ce chapitre se penche sur le processus
+d'apprentissage par l'algorithme du gradient. La section commence
+par donner des définitions et exemples de certains algorithmes, du
+plus simple appelé «\,descente de gradient\,» au plus répandu en
+apprentissage automatique appelé «\,Adam\,», principal algorithme
+utilisé dans cette thèse. Ces algorithmes se basent sur le calcul
+des gradients, c'est-à-dire de l'influence de chaque paramètre d'un
+réseau neuronal sur sa sortie. La section se termine en définissant
+trois classes de méthodes de calcul des gradients, de la plus intuitive
+appelée «\,différences finies\,» à la plus pratique dans le contexte
+de cette thèse, appelée «\,méthode de l'état adjoint\,», également
+connue sous le nom de «\,dérivation automatique en mode inverse\,».}
+
+\emph{La troisième et dernière section de ce chapitre se concentre
+sur le problème de l'imagerie sismique. Après avoir décrit la physique
+du problème, elle décrit l'état de l'art en imagerie sismique appelé
+«\,inversion des formes d'ondes complètes\,», et montre que cette
+méthode repose sur le calcul efficace du gradient de la fonction objectif
+grâce à la méthode de l'état adjoint. Le chapitre se termine en décrivant
+une méthode alternative d'imagerie sismique appelée reconstruction
+des champs d'onde, et montre que celle-ci est à bien des égards identique
+à la méthode des réseaux de neurones informée par la physique développée
+dans cette thèse.}
+\selectlanguage{english}%
+
+\section*{Preamble}
+
+The aim of this chapter is to give the reader a general understanding
+of the theoretical background and numerical tools used in this thesis.
+The chapter is split into three sections and aims to explain physics-informed
+neural networks with a pedagogical example; to explain how we compute
+the gradient, which is a key element throughout the thesis; and to
+give a detailed introduction to seismic imaging.
+
+This thesis is about solving seismic imaging (an inverse problem)
+using physics-informed neural networks. We start this chapter by describing
+and distinguishing of the notions of \emph{direct problem} and \emph{inverse
+problem}~\autocite{tarantolaInverseProblemTheory2005}. For pedagogical
+purposes, we take a ``top-down'' approach, where we begin by describing
+explicit knowledge first, and then describing implicit knowledge on
+that basis. We therefore start by giving examples of simple approximation
+problems, and we show what happens when we attempt to solve these
+problems with simple neural networks. After precisely defining neural
+networks, we observe that they can fail to find satisfying solutions
+of inverse problems due to a lack of observational data to learn from.
+By extending their definition, we can make neural networks learn from
+additional \emph{a priori} knowledge and find satisfying solutions
+to inverse problems: these are called \emph{physics-informed neural
+networks}.
+
+Although the first section of this chapter directly gives examples
+of numerical solutions found with neural networks, it skips over the
+details of how these solutions are obtained. The second section of
+this chapter dives into the details of this process, called gradient-based
+optimization. The section starts by giving definitions and examples
+of gradient-based optimization algorithms, from the simplest algorithm
+called gradient descent to a more complex one called Adam optimizer,
+which has become ubiquitous for optimizing neural networks and is
+the main optimization algorithm used in this thesis. Of course, gradient-based
+optimization can only be conducted after computing the gradients,
+that is, how much each parameter of a function influences its output.
+We end this section by defining three classes of methods for computing
+gradients, from the most intuitive one called finite differences to
+the most practical one in the context of this thesis, called adjoint-state
+method, also known as reverse-mode automatic differentiation.
+
+In the third and final section of this chapter, we switch our focus
+to the seismic imaging problem. After describing the physics of the
+problem, we describe the state-of-the-art seismic imaging technique
+called full waveform inversion~\autocites{fichtnerTheoreticalBackgroundContinental2008}{virieuxOverviewFullwaveformInversion2009},
+and show that it is directly based on the efficient computation of
+the gradient of the objective function with the adjoint-state method.
+We finish this chapter by describing an alternative seismic imaging
+method called wavefield reconstruction inversion~\autocite{vanleeuwenMitigatingLocalMinima2013},
+and we show that this method is in many regards identical to the method
+of physics-informed neural networks developed in this thesis.
+
+\section[PINNs: Definition and Application to a Pedagogical Example]{Physics-Informed Neural Networks: Definition and Application to
+a Pedagogical Example}\label{sec:bg-pinn}
+
+This section aims to give an intuitive understanding of the central
+notions of this thesis called direct problems, inverse problems, neural
+networks and physics-informed neural networks. Through a few pedagogical
+examples that are chosen to be as simple as possible, we show how
+to use neural networks to solve direct problems and inverse problems.
+We realize that simple neural networks are unable to solve inverse
+problems due to a lack of direct observational data to learn from,
+and we show that their formulation can be modified to incorporate
+\emph{a priori} knowledge on top of the knowledge of observational
+data, giving rise to a new formulation called physics-informed neural
+networks.
+
+\subsection{A Well-Posed Problem of Function Interpolation}\label{subsec:bg-direct-prob}\index{well-posed problem}
+
+In the context of this thesis, a \emph{well-posed problem} is one
+of recovering a function from a sufficiently lagre number of direct
+samples, which we call \emph{observed data}\index{observed data}.
+We introduce the well-posed problem where the goal is to approximate
+the function
+\begin{equation}
+\true f(x)=\sin x\mbox{,}\label{eq:bg-sin}
+\end{equation}
+based on values that this function takes at a hundred points between~${x=\num{0}}$
+and ${x=\num{10}}$~(\figref{bg-sin}). In the next section, we show
+how this direct problem can be solved with a numerical tool called
+neural network.
+
+\begin{figure}
+\centering
+\hspace{-25pt}%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/sin}%
+}
+
+\caption[Values taken by the sine function at a \num{100}~points between~\num{0}
+and~\num{10}]{Values taken by the sine function at a hundred points between~\num{0}
+and~\num{10}.}\label{fig:bg-sin}
+\end{figure}
+
+
+\subsection{Approximation with a Neural Network}\index{neural network}
+
+Neural networks are the central devices of a numerical discipline
+called deep learning~\autocites{lecunDeepLearning2015}{goodfellowDeepLearning2016}.
+They are machine learning algorithms that aim to approximate a function
+from observational data, by an alternating series of linear combinations
+of matrices and elementwise nonlinear functions. This section describes
+the simplest type of neural network, known as dense neural network,
+fully connected neural network or multilayer perceptron~\autocite{rosenblattPerceptronProbabilisticModel1958}.
+After briefly defining its elementary constituents called neurons,
+we show how to assemble neurons to form a simple dense neural network.
+We then use this simple neural network to solve the elementary problem
+of function interpolation defined in~\subsecref{bg-direct-prob}.
+
+\subsubsection{Neural Network Architecture}\index{architecture}
+
+A \emph{neuron}\index{neuron} is the elementary constituent of a
+neural network. It is defined as the function
+\begin{equation}
+f_{\mathrm{neuron}}(x)=wx+b\mbox{,}\label{eq:bg-nn-neuron}
+\end{equation}
+where~$x$ represents a neuron's input, $w$ its\emph{ weight}\index{weight}
+and~$b$ its \emph{bias}\index{bias}. Per definition, a single neuron
+is only able to approximate affine functions. We call the degree of
+complexity that can be represented by a function its \emph{expressiveness}\index{expressiveness}.
+In a neural network, several neurons are assembled and work together
+to increase their expressiveness and approximate arbitrarily complex
+functions~\autocite{goodfellowDeepLearning2016}.
+
+There are two ways to assemble neurons together. First, neurons can
+be ``stacked'' in parallel, forming what is called a \emph{layer}\index{layer}.
+The definition of a layer is obtained from \eqref{bg-nn-neuron} by
+replacing the scalar weight~$w$ with a matrix of weights~$\mat W$
+and the scalar bias~$b$ with vector of biases~$\vect b$, whose
+sizes are proportional to the number of neurons in the layer, known
+as the layer's \emph{width}\index{width~(neural network)}. A layer
+is defined as
+\begin{equation}
+f_{\mathrm{layer}}(\mat X)=\mat W\mat X+\vect b\tran{\vect 1}\mbox{,}
+\end{equation}
+where~the layer's input~$\mat X$ can be either a scalar or a matrix,
+in which case its height must be identical to the width of~$\mat W$,
+such that the product between~$\mat W$ and~$\mat X$ is possible.
+In addition, the width of the row vector of ones~$\tran{\vect 1}$
+should be identical to the width of~$\mat X$, such that the product
+between~$\vect b$ and~$\tran{\vect 1}$ results in a matrix of
+the same size as the result of the product between~$\mat W$ and~$\mat X$.
+
+The second way to assemble neurons is by forming a chain of layers,
+which means taking the output of one layer and using it as the input
+of the following layer. For example, a chain of two layers can be
+defined as
+\begin{equation}
+f_{\mathrm{chain}}(\mat X)=\mat W_{2}(\mat W_{1}\mat X+\vect b_{1}\tran{\vect 1})+\vect b_{2}\tran{\vect 1}\mbox{,}\label{eq:bg-nn-chain}
+\end{equation}
+where~$\mat W_{1}$ and~$\vect b_{1}$ are the weights and biases
+of the first layer, and~$\mat W_{2}$ and~$\vect b_{2}$ are the
+weights and biases of the second layer. The number of layers of a
+neural network is called its \emph{depth}\index{depth~(neural network)}.
+
+Even if a neural network would consist of a chain of layers like in
+\eqref{bg-nn-chain}, it would still only be a combination of affine
+functions, and therefore it would still only be able to approximate
+affine functions. To have the ability to approximate nonlinear functions,
+a neural network's definition must feature some nonlinearity. This
+nonlinearity is achieved by introducing a nonlinear \emph{activation
+function}\index{activation function}, a function that applies the
+same operation elementwise to the output of each intermediary layer.
+After adding an activation function between the two layers of \eqref{bg-nn-chain},
+we obtain a \emph{dense neural network}\index{dense neural network},
+or \emph{multilayer perceptron}\index{perceptron}~\autocite{rosenblattPerceptronProbabilisticModel1958}.
+This is the most basic type of neural network, and is defined as
+\begin{equation}
+f_{\mathrm{perceptron}}(\mat X)=\mat W_{2}\,\sigma(\mat W_{1}\mat X+\vect b_{1}\tran{\vect 1})+\vect b_{2}\tran{\vect 1}\mbox{,}\label{eq:bg-nn-perceptron}
+\end{equation}
+where~$\sigma$ is an activation function that applies the same operation
+elementwise to its matrix argument. With nonlinear activation functions,
+deep enough neural networks are in theory capable of approximating
+any continuous function: they are said to be \emph{universal approximator}s~\autocite{hornikMultilayerFeedforwardNetworks1989}.
+The way that neurons are combined to form a neural network, such as
+in \eqref{bg-nn-perceptron}, is called the \emph{architecture} of
+a neural network.
+
+\subsubsection{Flow of Data}
+
+Let us solve the problem defined in~\subsecref{bg-direct-prob},
+which consists in approximating the sine function from a hundred observation
+points between~\num{0} and~\num{10}~(\figref{bg-sin}), using
+a neural network. We define a neural network with an \emph{input layer}\index{input layer}
+and a \emph{hidden layer}\index{hidden layer} that each have a width
+of \num{3}~neurons and an activation function~$\sigma$, followed
+by an \emph{output layer}\index{output layer} of \num{1}~neuron~(\figref{bg-nn-schematic-3x3}):
+\begin{equation}
+\net f(\mat X)=\outp{\mat W}\,\sigma(\hidd{\mat W}\,\sigma(\inp{\vect w}\mat X+\inp{\vect b}\tran{\vect 1})+\hidd{\vect b}\tran{\vect 1})+\outp b\tran{\vect 1}\mbox{,}\label{eq:bg-nn}
+\end{equation}
+where~$\mat X$ is an input matrix of size~${\num{1}\times n}$,
+$\inp{\vect w}$ and~$\inp{\vect b}$ are the weights and biases
+of the input layer, $\hidd{\mat W}$ and~$\hidd{\vect b}$ are the
+weights and biases of the hidden layer, and~$\outp{\mat W}$ and~$\outp b$
+are the weights and bias of the output layer. We define the activation
+function~$\sigma$ as the function that applies the hyperbolic tangent
+to each element of its matrix argument, that is
+\begingroup
+\setlength{\arraycolsep}{2pt}
+\renewcommand*{\arraystretch}{1.7}
+\begin{equation}
+\sigma(\mat Y)=\begin{bmatrix}\tanh y^{1,1} & \cdots & \tanh y^{1,n}\\
+\vdots & \ddots & \vdots\\
+\tanh y^{m,1} & \cdots & \tanh y^{m,n}
+\end{bmatrix},\quad\mbox{where }\mat Y=\begin{bmatrix}y^{1,1} & \cdots & y^{1,n}\\
+\vdots & \ddots & \vdots\\
+y^{m,1} & \cdots & y^{m,n}
+\end{bmatrix}\mbox{.}
+\end{equation}
+The flow of data in this neural network can be described as follows:
+\begin{enumerate}
+\item An input layer\index{input layer} takes the matrix~$\mat X$ of
+size~${\num{1}\times n}$ as an input. This first layer has \num{3}~neurons
+and therefore consists of 6~\emph{parameters}\index{parameters}:
+a weight vector~$\inp{\vect w}$ of \num{3}~elements and a bias
+vector~$\inp{\vect b}$ of \num{3}~elements. It outputs a matrix
+of size~${\num{3}\times n}$ defined as~${\inp{\mat Y}=\sigma(\inp{\vect w}\mat X+\inp{\vect b}\tran{\vect 1})}$,
+that is
+\begin{equation}
+\sigma\left(\vphantom{\begin{matrix}\\\\\\\end{matrix}}\right.\underbrace{\begin{bmatrix}\inp w^{1}\\
+\inp w^{2}\\
+\inp w^{3}
+\end{bmatrix}}_{\inp{\vect w}}\underbrace{\begin{bmatrix}x^{1,1} & x^{1,2} & \cdots & x^{1,n}\end{bmatrix}}_{\mat X}+\underbrace{\begin{bmatrix}\inp b^{1}\\
+\inp b^{2}\\
+\inp b^{3}
+\end{bmatrix}}_{\inp{\vect b}}\tran{\mathclose{\vect 1}}\left.\vphantom{\begin{matrix}\\\\\\\end{matrix}}\right)=\underbrace{\begin{bmatrix}\inp y^{1,1} & \inp y^{1,2} & \cdots & \inp y^{1,n}\\
+\inp y^{2,1} & \inp y^{2,2} & \cdots & \inp y^{2,n}\\
+\inp y^{3,1} & \inp y^{3,2} & \cdots & \inp y^{3,n}
+\end{bmatrix}}_{\inp{\mat Y}}\mbox{,}
+\end{equation}
+where~${\inp y^{i,j}=\tanh(\inp w^{i}x^{1,j}+\inp b^{i})}$.
+\item A hidden layer\index{hidden layer} takes the output of the first
+layer~$\inp{\mat Y}$, of size~${\num{3}\times n}$, as an input.
+This second layer has \num{3}~neurons and therefore consists of
+\num{12}~parameters\index{parameters}: a weight matrix~$\hidd{\mat W}$
+of size~${\num{3}\times\num{3}}$ and a bias vector~$\hidd{\vect b}$
+of \num{3}~elements. It outputs a matrix of size~${\num{3}\times n}$
+defined as~${\hidd{\mat Y}=\sigma(\hidd{\mat W}\inp{\mat Y}+\hidd{\vect b}\tran{\vect 1})}$,
+that is
+\begin{equation}
+\sigma\left(\vphantom{\begin{matrix}\\\\\\\end{matrix}}\right.\underbrace{\begin{bmatrix}\hidd w^{1,1} & \hidd w^{1,2} & \hidd w^{1,3}\\
+\hidd w^{2,1} & \hidd w^{2,2} & \hidd w^{2,3}\\
+\hidd w^{3,1} & \hidd w^{3,2} & \hidd w^{3,3}
+\end{bmatrix}}_{\hidd{\mat W}}\underbrace{\begin{bmatrix}\inp y^{1,1} & \inp y^{1,2} & \cdots & \inp y^{1,n}\\
+\inp y^{2,1} & \inp y^{2,2} & \cdots & \inp y^{2,n}\\
+\inp y^{3,1} & \inp y^{3,2} & \cdots & \inp y^{3,n}
+\end{bmatrix}}_{\inp{\mat Y}}+\underbrace{\begin{bmatrix}\hidd b^{1}\\
+\hidd b^{2}\\
+\hidd b^{3}
+\end{bmatrix}}_{\hidd{\vect b}}\tran{\mathclose{\vect 1}}\left.\vphantom{\begin{matrix}\\\\\\\end{matrix}}\right)=\underbrace{\begin{bmatrix}\hidd y^{1,1} & \hidd y^{1,2} & \cdots & \hidd y^{1,n}\\
+\hidd y^{2,1} & \hidd y^{2,2} & \cdots & \hidd y^{2,n}\\
+\hidd y^{3,1} & \hidd y^{3,2} & \cdots & \hidd y^{3,n}
+\end{bmatrix}}_{\hidd{\mat Y}}\mbox{,}
+\end{equation}
+where~$\hidd y^{i,j}=\tanh(\hidd w^{i,1\vphantom{j}}\inp y^{1,j}+\hidd w^{i,2\vphantom{j}}\inp y^{2,j}+\hidd w^{i,3\vphantom{j}}\inp y^{3,j}+\hidd b^{i\vphantom{j}})$.
+\item An output layer\index{output layer} takes the output of the second
+layer~$\hidd{\mat Y}$, of size~${\num{3}\times n}$, as an input.
+This final layer has a single neuron and therefore consists of \num{4}~parameters\index{parameters}:
+a weight matrix~$\outp{\mat W}$ of size~${\num{1}\times\num{3}}$
+and a scalar bias~$\outp b$. It outputs a matrix size~${\num{1}\times n}$
+defined as~${\outp{\mat Y}=\outp{\mat W}\hidd{\mat Y}+\outp b\tran{\vect 1}}$,
+or
+\begin{equation}
+\underbrace{\begin{bmatrix}\outp w^{1,1} & \outp w^{1,2} & \outp w^{1,3}\end{bmatrix}}_{\outp{\mat W}}\underbrace{\begin{bmatrix}\hidd y^{1,1} & \hidd y^{1,2} & \cdots & \hidd y^{1,n}\\
+\hidd y^{2,1} & \hidd y^{2,2} & \cdots & \hidd y^{2,n}\\
+\hidd y^{3,1} & \hidd y^{3,2} & \cdots & \hidd y^{3,n}
+\end{bmatrix}}_{\hidd{\mat Y}}+\,\outp b\tran{\vect 1}=\underbrace{\begin{bmatrix}\outp y^{1,1} & \outp y^{1,2} & \cdots & \outp y^{1,n}\end{bmatrix}}_{\outp{\vect y}}\mbox{,}
+\end{equation}
+where~$\outp y^{1,j}=\outp w^{1,1\vphantom{j}}\hidd y^{1,j}+\outp w^{1,2\vphantom{j}}\hidd y^{2,j}+\outp w^{1,3\vphantom{j}}\hidd y^{3,j}+\outp b$.
+\end{enumerate}
+\endgroup
+
+This neural network has a total of \num{22}~parameters\index{parameters}:
+\num{15}~weights and \num{7}~biases. Evaluate a neural network
+to obtain the output corresponding to a given input is what we call
+a \emph{direct problem}\index{direct problem}.
+
+\begin{figure}
+\centering
+\input{chapters/background/figures/2x3.tikz}
+
+\caption[Schematic view of a neural network with \num{2}~layers of \num{3}~neurons]{Schematic view of a neural network with an input layer of \num{3}~neurons~(in
+blue), a hidden layer of \num{3}~neurons~(in orange), and an output
+layer of~\num{1}~neuron~(in green). Lines represent the flow
+of data from the input~$\protect\vect x$, through the different
+neurons and to the output~$\protect\net f(\protect\vect x)$. An
+activation function~$\sigma$ is applied elementwise to the outputs
+of the first and second layers.}\label{fig:bg-nn-schematic-3x3}
+\end{figure}
+
+
+\subsubsection{Training Neural Networks}\index{training}
+
+We usually set the initial parameters of a neural network to random
+values, typically drawn from a normal distribution. The output of
+our dense neural network~$\net f$ is therefore initially random~(\figref{bg-sin-direct-init}).
+Our aim is to find the neural network parameters that will bring~$\net f$
+as close as possible to~$\true f$: this constitutes an \emph{inverse
+problem}\index{inverse problem}. To measure the distance between~$\net f$
+and~$\true f$, we define a \emph{loss function}\index{loss function},
+which is also called \emph{objective function}\index{objective function}.
+We choose a simple loss function called\emph{ sum of squared error}s\index{sum of squared errors}
+or \emph{least-squares misfit} and defined as
+\begin{equation}
+\obs J(\vect p)=\norm{\net f(\obs{\mat X},\vect p)-\true f(\obs{\mat X})}^{2}\mbox{,}\label{eq:bg-loss-nn}
+\end{equation}
+where the output of the neural network is now denoted as~$\net f(\obs{\mat X},\vect p)$
+where~$\vect p$ is a vector containing the \num{22}~parameters
+of the neural network. The sum of squared error is effectively the
+squared Euclidean norm of the differences between the values of~$\true f$
+and~$\net f$ at the positions~$\obs{\mat X}$ of all the observed
+data points.
+
+Using a technique known as \emph{automatic differentiation}\index{automatic differentiation}
+that we will describe in details in \subsecref{bg-diff}, we evaluate
+the gradient of the loss function with respect to the parameters~$\vect p$
+of the neural network at the positions~$\obs{\mat X}$, and we use
+these gradients in a gradient-based optimization algorithm such as
+Adam~\autocite{kingmaAdamMethodStochastic2015} to update the parameters.
+We call this process \emph{training}\index{training} the neural network,
+and we will explain it in detail in \secref{bg-opt}.
+
+We program the neural network defined in \eqref{bg-nn} in Julia~(\lisref{bg-sin-direct}).
+While we aim for this source code listing to be a materialization
+of the training process described above, we will give a more detailed
+introduction to the Julia programming language itself in \chapref{julia}.
+After a thousand training steps with Adam, this neural network gives
+a satisfying approximation of the sine function~(\figref{bg-sin-direct-pred}).
+
+\lstinputlisting[float,caption={[Approximation of a sine function from \num{100}~points by a neural network]Approximation of the sine function by a neural network from a hundred points of observed data in Julia. We generate \num{100}~points between~\num{0} and~\num{10}~(\lineref{bg-sin-x}) and the associated sine values~(\lineref{bg-sin-y}). After declaring a neural network architecture of \numproduct{3 x 2}~neurons~({\lineref[s]{bg-sin-arch-start}}--\lineref*{bg-sin-arch-end}) with random parameters~(\lineref{bg-sin-params}), we define a loss function as the sum of squared errors~({\lineref[s]{bg-sin-loss-direct-start}}--\lineref*{bg-sin-loss-direct-end}). We then set up a gradient-based optimizer~({\lineref[s]{bg-sin-opt}}--\lineref*{bg-sin-opt-state}) and train the network in a loop of \num{1\,000}~steps~({\lineref[s]{bg-sin-train-start}}--\lineref*{bg-sin-train-end}). At each step, we compute the gradients of the loss function with respect to the parameters of the network~(\lineref{bg-sin-grad}) and update these parameters~(\lineref{bg-sin-update}).},label={lis:bg-sin-direct}]{chapters/background/listings/sin-direct.jl}
+
+\begin{figure}
+\centering
+\hspace{-25pt}\subcaptionsetup{margin={25pt,0pt}}
+\subcaptionbox{\label{fig:bg-sin-direct-init}~Initial approximation.}{\includegraphics{chapters/background/figures/sin-direct-init}}
+\subcaptionbox{\label{fig:bg-sin-direct-pred}~Approximation after training.}{\includegraphics{chapters/background/figures/sin-direct-res}}
+
+\caption[Approximation of a sine function from \num{100}~points by a neural
+network]{Approximation of the sine function by a neural network from a hundred
+of observed data points (\subref{fig:bg-sin-direct-init})~before
+and (\subref{fig:bg-sin-direct-pred})~after training, as produced
+by \lisref{bg-sin-direct}. The solid line is the sine function, and
+the dashed line is its approximation by the neural network. After
+training, the neural network gives a satisfying approximation.}\label{fig:bg-sin-direct}
+\end{figure}
+
+
+\subsection{An Ill-Posed Problem with Limited Data}\label{subsec:bg-inverse-prob}\index{ill-posed problem}
+
+In contrast to direct problems, we define \emph{ill-posed problems}
+as problems that cannot be solved directly due to a limited amount
+of observed data. These problems therefore require using some additional
+prior knowledge such as physical laws, which are typically encoded
+as partial differential equations\index{partial differential equation}.
+To construct an example based on the direct problem from \subsecref{bg-direct-prob},
+we introduce a hypothetical physical system described by the differential
+equation
+\begin{equation}
+\frac{\d f_{\mathrm{true}}}{\d x}(x)=\cos x\mbox{,}\label{eq:bg-cos}
+\end{equation}
+where the unknown solution~$f_{\mathrm{true}}$ is the sine function
+from~\eqref{bg-sin}. We consider that this equation is a physical
+law, and therefore can assume that it is true for any~$x$. We define
+an inverse problem where the goal is to approximate a solution of
+\eqref{bg-cos} based on only four random observation data points
+between~${x=\num{0}}$ and~${x=\num{10}}$.
+
+We program an algorithm to train the standard neural network defined
+in \eqref{bg-nn} as an attempt to solve this problem in Julia~(\lisref{bg-sin-inverse-nn}).
+As can be seen from the result~(\figref{bg-sin-inverse-nn}), a standard
+neural network trained in this way does not give a satisfying approximation
+of~$f_{\mathrm{true}}$ outside from the locations of the four points
+of observed data. To improve the result, we need to use the knowledge
+of the ``physical law'' encoded in \eqref{bg-cos}: we can use a
+physics-informed neural network to solve this inverse problem\index{inverse problem}.
+
+\lstinputlisting[float,caption={[Approximation of a sine function from \num{4}~points by a neural network]Approximation of the sine function from four points of observed data by a neural network in Julia. Compared to \lisref{bg-sin-direct}, we now generate the observed data by randomly taking four observation points~$\vect x_{\mathrm{d}}$ between~\num{0} and~\num{10} and computing the corresponding values~$\vect y_{\mathrm{d}}$ taken by the sine function at those points~({\lineref[s]{bg-sin-xobs}}--\lineref*{bg-sin-yobs}). The loss function now only evaluates the sum of squared errors at~$\vect x_{\mathrm{d}}$ and~$\vect y_{\mathrm{d}}$~(\lineref{bg-sin-loss-inverse-nn}).},label={lis:bg-sin-inverse-nn}]{chapters/background/listings/sin-inverse-nn.jl}
+
+\begin{figure}
+\centering
+\hspace{-25pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-sin-inverse-init-nn}~Initial approximation.}{\includegraphics{chapters/background/figures/sin-inverse-init}}
+\subcaptionbox{\label{fig:bg-sin-inverse-res-nn}~Approximation after training.}{\includegraphics{chapters/background/figures/sin-inverse-res-nn}}
+
+\caption[Approximation of a sine function from \num{4}~points by a neural
+network]{Approximation of the sine function from \emph{four} observed data
+points by a neural network (\subref{fig:bg-sin-inverse-init-nn})~before
+and (\subref{fig:bg-sin-inverse-res-nn})~after training, as produced
+from \lisref{bg-sin-inverse-nn}. The solid line is the sine function,
+the dashed line is its approximation by the neural network, and the
+circles are the observed data. After training, the neural network
+gives an approximation that is only satisfying at the locations of
+observed data.}\label{fig:bg-sin-inverse-nn}
+\end{figure}
+
+
+\subsection{Physics-Informed Neural Networks}\label{subsec:bg-pinn}\index{physics-informed neural network}
+
+A physics-informed neural network is a neural network that does not
+only try to fit observational data, but also receives a feedback based
+on whether its output is solution of a partial differential equation
+encoding a physical law. This feedback is implemented as a ``physical
+misfit'' function~$\phy J$ in the physics-informed loss function
+\begin{equation}
+\pinn J(\vect p)=\obs J(\vect p)+\phy J(\vect p)\mbox{,}\label{eq:bg-loss-pinn}
+\end{equation}
+where~$\vect p$ represents a vector containing all the parameters
+of the physics-informed neural network, and where the ``data misfit''
+function~$\obs J$ is the standard neural network loss function such
+as the one defined in \eqref{bg-loss-nn}.
+
+To solve the inverse problem introduced in \subsecref{bg-inverse-prob},
+the physical misfit function~$\phy J$ measures how well the output
+of the neural network~$\net f$ respects \eqref{bg-cos}. We define
+the physical misfit function~$\phy J$ as the sum of the squared
+differences between each side of \eqref[name=the ``physical'' equation~]{bg-cos},
+where~$\true f$ is substituted with~$\net f$, evaluated at some
+\emph{collocation points}\index{collocation points}~$\phy{\mat X}$:
+\begin{equation}
+\phy J(\vect p)=\norm{\frac{\d\net f}{\d x}(\phy{\mat X},\vect p)-\cos\phy{\mat X}}^{2}\mbox{.}\label{eq:bg-loss-phy}
+\end{equation}
+As the ``physical law'' encoded in \eqref{bg-cos} is valid everywhere,
+the locations of the collocation points~$\obs{\mat X}$ are not restricted
+to the locations of observed data~$\obs{\mat X}$ and can be chosen
+freely.
+
+Using \eqref{bg-loss-phy}, we program a physics-informed training
+algorithm for the neural network defined in \eqref{bg-nn} in Julia~(\lisref{bg-sin-inverse-pinn}),
+wherein the physics are tested at a hundred collocation points between~\num{0}
+and~\num{10}. Compared to a standard neural network~(\figref{bg-sin-inverse-nn}),
+the physics-informed neural network gives a satisfying approximation
+of the sine function~(\figref{bg-sin-inverse-pinn}).
+
+We conclude with two important remarks. First we did not multiply
+the different terms~$\obs J$ and~$\phy J$ by any coefficient in
+\eqref{bg-loss-pinn}. Although this inverse problem can be solved
+without specifying coefficients, most inverse problems require adding
+coefficients to balance the loss terms of physics-informed neural
+networks. We will demonstrate this problem in \chapref{seis} and
+study it in more details in \chapref{spde}. Second, in more realistic
+cases such as the inverse problems that we will show in \secref{bg-seis}
+and \chapref{seis}, the physical loss term is based on a partial
+differential equation that describes the physics of the problem.
+
+So far, we have not given precise details of how neural network are
+trained, that is how we can use their loss function to update their
+parameters and improve their output. We explain this process in detail
+in the next section.
+
+\lstinputlisting[float,caption={[Approximation of a sine function from \num{4}~points by a PINN]Approximation of the sine function from four points of observed data by a physics-informed neural network in Julia. Compared to \lisref{bg-sin-inverse-nn}, we define a function to compute the derivative of the neural network with respect to its input using forward-mode automatic differentiation~({\lineref[s]{bg-sin-deriv-start}}--\lineref*{bg-sin-deriv-end}) and use this function to compute an additional “physical misfit” term in the loss function~(\lineref{bg-sin-loss-inverse-pinn}).},label={lis:bg-sin-inverse-pinn}]{chapters/background/listings/sin-inverse-pinn.jl}
+
+\begin{figure}
+\centering
+\hspace{-25pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-sin-inverse-init-pinn}~Initial approximation.}{\includegraphics{chapters/background/figures/sin-inverse-init}}
+\subcaptionbox{\label{fig:bg-sin-inverse-res-pinn}~Approximation after training.}{\includegraphics{chapters/background/figures/sin-inverse-res-pinn}}
+
+\caption[Approximation of a sine function from \num{4}~points by a PINN]{Approximation of the sine function from \emph{four} points of observed
+data by a physics-informed neural network (\subref{fig:bg-sin-inverse-init-pinn})~before
+and (\subref{fig:bg-sin-inverse-res-pinn})~after training, as
+produced by \lisref{bg-sin-inverse-pinn}. The solid line is the sine
+function, the dashed line is its approximation by the neural network,
+and the circles are the observed data. After training, the physics-informed
+neural network gives an approximation that is not only satisfying
+at the locations of observed data but also between those locations,
+where it follows the \textquotedblleft physical law\textquotedblright .}\label{fig:bg-sin-inverse-pinn}
+\end{figure}
+
+
+\section{Optimization Theory}\index{optimization}\label{sec:bg-opt}
+
+In the last section we have seen that, to improve the output of a
+neural network, we can define a loss function and use an optimizer
+to update the neural network parameters. We then defined the central
+element of this thesis, physics-informed neural networks, as neural
+networks with a special type of loss function that is informed by
+physics.
+
+This section aims to precisely explain how to train a neural network
+with a gradient-based approach. The section starts by defining different
+optimization algorithms, while giving examples by minimizing a function
+that is specifically designed to test the performance of these algorithms.
+We finish the section by describing different approaches to computing
+gradients, from the most intuitive one called finite difference method,
+to the one that is most practical in the context of this thesis, called
+adjoint-state method or reverse-mode automatic differentiation~\autocite{boltyanskiiTheoryOptimalProcesses1960}.
+
+\subsection{Gradient-Based Optimizers}\index{optimizer}\label{subsec:bg-optimizer}
+
+This section explains the principle of gradient-based optimization
+by describing gradually more complex optimization algorithms called
+\emph{optimizers}\index{optimizer} and showing their behavior when
+minimizing a particular loss function that is designed to test their
+performance. This gradual increase of complexity culminates in the
+Adam optimizer\index{optimizer}~\autocite{kingmaAdamMethodStochastic2015},
+which is probably the most widely adopted optimizer to train neural
+networks, and whose understanding will be important to understand
+some of the results that we will present in \chapref{spde}.
+
+\subsubsection{The Rosenbrock Function}\index{Rosenbrock function}
+
+The \emph{Rosenbrock function}~\autocite{rosenbrockAutomaticMethodFinding1960}
+is a function that can be used to test the performance of optimizers.
+It is defined as
+\begin{equation}
+\rosenb f(x,y)=(a-x)^{2}+b(y-x^{2})^{2}\mbox{,}\label{eq:bg-rosenbrock}
+\end{equation}
+where~$x$ and~$y$ are independent variables and~$a$ end~$b$
+are constants. We set~$a$ and~$b$ to the standard values of~${a=\num{1}}$
+and~${b=\num{100}}$. With those values, the Rosenbrock function
+features a single global minimum at~${(\num{1},\num{1})}$, at the
+bottom of a long and narrow valley~(\figref{bg-rosenbrock}). In
+our performance test, an optimizer has to find the minimum of this
+function by optimizing its independent variables~$x$ and~$y$ starting
+from the initial values~${x=\num{-1}}$ and~${y=\num{0}}$, giving
+the Rosenbrock function an initial value
+\begin{equation}
+\rosenb f(-1,0)=(1-(-1))^{2}+100(0-(-1)^{2})^{2}=\num{1.04e2}\mbox{.}\label{eq:bg-rosenbrock-init}
+\end{equation}
+It is typically easy for an optimizer to find values for~$x$ and~$y$
+that fall within the valley~(\figref{bg-rosenbrock}), but difficult
+to find values near its global minimum.
+
+\begin{figure}
+\centering
+\hspace{25pt}\includegraphics{chapters/background/figures/opt-rosenbrock}
+
+\caption[Rosenbrock function]{The Rosenbrock function defined in \eqref{bg-rosenbrock} with~${a=\num{1}}$
+and~${b=\num{100}}$, evaluated in the domain~${x\in[\num{-2},\num{2}]},{y\in[\num{-1},\num{3}]}$.
+The black cross represents the minimum.}\label{fig:bg-rosenbrock}
+\end{figure}
+
+
+\subsubsection{Gradient Descent}\index{gradient descent}
+
+The most straightforward gradient-based optimization algorithm is
+called \emph{gradient descent}~\autocite{cauchyMethodeGeneralePour1847}.
+Given a function's gradient~$g_{t}$ with respect to a parameter~$\theta_{t-1}$
+at a the iteration~${t-\num{1}}$, this algorithm consists of updating
+the parameter~$\theta_{t-1}$ with the opposite of its gradient,
+scaled by a factor~$\eta$ called \emph{learning rate}\index{learning rate}.
+This factor, which we design as \emph{hyperparameter}\index{hyperparameter},
+is set in advance and does not change during the entire optimization
+process. The parameter~$\theta_{t}$ at the next iteration~$t$
+is therefore given by the formula
+\begin{equation}
+\theta_{t}=\theta_{t-1}-\eta g_{t}\mbox{.}
+\end{equation}
+
+The result of the gradient descent algorithm applied to the Rosenbrock
+function is shown in \figref{bg-opt-descent}. While a well-balanced
+learning rate of~$\eta=\num{0.001}$ lets the algorithm find values
+for~$x$ and~$y$ that fall within the valley after only a few iterations,
+further convergence towards the minimum is very slow. After \num{500}~iterations,
+the algorithm finds parameters~$x$ and~$y$ that give the Rosenbrock
+function a value of~\num{4.6e-1}~(\tabref{bg-opt}), starting
+from an initial value of~\num{1.04e-2} given by \eqref{bg-rosenbrock-init}.
+
+\begin{figure}
+\centering
+\hspace{-10pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-opt-descent-res}~Optimization path.}{%
+\makebox[5cm]{%
+\includegraphics{chapters/background/figures/opt-descent-res}%
+}}
+\subcaptionbox{\label{fig:bg-opt-descent-loss}~Value of the Rosenbrock function.}{%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/opt-descent-loss}%
+}}
+
+\caption[Rosenbrock function optimization by gradient descent]{Gradient descent optimization of the Rosenbrock function with a learning
+rate~${\eta=\num{0.001}}$. We show (\subref{fig:bg-opt-descent-res})~the
+optimization path on the left and (\subref{fig:bg-opt-descent-loss})~the
+value of the Rosenbrock function on the right. The algorithm finds
+the valley in very few iterations but takes many iterations to find
+the minimum.}\label{fig:bg-opt-descent}
+\end{figure}
+
+
+\subsubsection{Controlling the Rate with RMSProp}\index{RMSProp}
+
+As shown above, the gradient descent algorithm results in parameter
+updates that are always directly proportional to the gradient. Consequently,
+a very high number of iterations are needed when this gradient decreases
+by many orders of magnitude, such as with the Rosenbrock function.
+To solve this issue, the gradient descent algorithm can be modified
+such that the rate of optimization adapts itself as a function of
+the gradient. One of such modifications is called \emph{RMSProp}~\autocite{tielemanLectureRMSProp2012},
+standing for ``root mean squared propagation''.
+
+At each iteration, before updating a parameter~$\theta_{t-1}$, the
+RMSProp algorithm divides the update step by a factor~$\sqrt{v_{t}}$
+that is proportional to the gradient~$g_{t}$ of the minimized function
+with regard to that parameter. This factor, called the \emph{magnitude}
+of the gradient, is constructed according to the formula for the exponential
+moving average
+\begin{equation}
+v_{t}=\beta v_{t-1}+(1-\beta)g_{t}^{2}\mbox{,}\label{eq:bg-rmsprop-mov-avg}
+\end{equation}
+where a hyperparameter~$\beta$ controls how much of the factor~$v_{t}$
+comes from its previous value~$v_{t-1}$, and where~${v_{0}=\num{0}}$.
+The magnitude is specific to each parameter and must be stored in
+memory during the entire optimization process. The update for a parameter~$\theta_{t}$
+is therefore given by
+\begin{equation}
+\theta_{t}=\theta_{t-1}-\eta\frac{g_{t}}{\sqrt{v_{t}}}\mbox{,}
+\end{equation}
+where~$\theta_{t-1}$ is the value of the parameter at the previous
+iteration, $g_{t}$ is the gradient of the minimized function with
+respect to that parameter, and~$\sqrt{v_{t}}$ is the magnitude of
+the gradient.
+
+As shown in \eqref{bg-rmsprop-mov-avg}, the gradient~$g_{t}$ is
+squared. In addition to ensuring that the result is positive, this
+causes an increasing gradient to raise the moving average quickly
+and, on the contrary, a decreasing gradient to make the moving average
+drop slowly. Since the parameter step is then divided by (the square
+root of) this moving average, this property can be seen as a conservative
+precaution: the parameter step takes very few iterations to decrease
+in case of a sudden raise in the gradient, but it takes many iterations
+to increase in case of a gradient drop.
+
+The result of the RMSProp algorithm applied to the Rosenbrock function
+is shown in \figref{bg-opt-rmsprop}. The best result is obtained
+with~${\eta=\num{0.01}}$ as the learning rate and the recommended
+value~${\beta=\num{0.9}}$ for the moving average hyperparameter.
+Compared to gradient descent optimization, here parameter updates
+are of a similar size throughout the entire optimization process,
+allowing RMSProp to reach a much further point in the valley. After
+500~iterations, RMSProp finds parameters~$x$ and~$y$ that give
+the Rosenbrock function a value of~\num{7.9e-2}~(\tabref{bg-opt}).
+
+\begin{figure}
+\centering
+\hspace{-10pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-opt-rmsprop-res}~Optimization path.}{%
+\makebox[5cm]{%
+\includegraphics{chapters/background/figures/opt-rmsprop-res}%
+}}
+\subcaptionbox{\label{fig:bg-opt-rmsprop-loss}~Value of the Rosenbrock function.}{%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/opt-rmsprop-loss}%
+}}
+
+\caption[Rosenbrock function optimization by RMSProp]{RMSProp optimization of the Rosenbrock function with a learning rate~${\eta=\num{0.01}}$
+and a moving average hyperparameter~${\beta=\num{0.9}}$. We show
+(\subref{fig:bg-opt-rmsprop-res})~the optimization path on the
+left and (\subref{fig:bg-opt-rmsprop-loss})~the value of the Rosenbrock
+function on the right. The algorithm has a steady pace and starts
+getting close to the minimum of the valley.}\label{fig:bg-opt-rmsprop}
+\end{figure}
+
+
+\subsubsection{Gradient Descent with Momentum}\index{gradient descent with momentum}\index{momentum}
+
+We have seen that if a function that is being minimized features a
+suddenly very flat valley around its minimum, both a gradient descent
+and the RMSProp optimization algorithms are unable to give large parameter
+updates. To solve this problem, we can implement a mechanism that
+increases the gradient step if the gradient remains in the same direction.
+This mechanism is called \emph{momentum}. In the algorithm of gradient
+descent with momentum~\autocite{rumelhartLearningRepresentationsBackpropagating1986},
+a momentum~$m_{t}$ is computed for each parameter according to
+\begin{equation}
+m_{t}=\rho m_{t-1}+\eta g_{t}\mbox{,}\label{eq:bg-descent-magnitude}
+\end{equation}
+where~$g_{t}$ is the gradient of the minimized function with respect
+to the parameter being updated, $\eta$ is the learning rate, and~$\rho$
+is a hyperparameter controlling how much weight is given to the momentum~$m_{t-1}$
+from the previous iteration. To compute the initial momentum~$m_{1}$,
+we set the value of~$m_{0}$ to~\num{0}. Like the magnitude value
+in RMSProp, the gradient descent algorithm with momentum must store
+one momentum in memory for each parameter that is updated. The update
+of a parameter~$\theta_{t}$ is then given by
+\begin{equation}
+\theta_{t}=\theta_{t-1}-m_{t}\mbox{,}
+\end{equation}
+where~$\theta_{t-1}$ is the value of the parameter at the previous
+iteration, and~$m_{t}$ is the magnitude computed in \eqref{bg-descent-magnitude}.
+
+The result of the gradient descent algorithm with momentum applied
+to the Rosenbrock function is shown in \figref{bg-opt-momentum}.
+Keeping the same learning rate~${\eta=\num{0.001}}$ as the gradient
+descent algorithm, the best results are obtained by setting the hyperparameter
+controlling the weight of the previous momentum to the recommended
+value of~${\rho=\num{0.9}}$. Compared to simple gradient descent,
+this algorithm conducts a much wider exploration of the parameter
+space. Moreover, after reaching the flat part of the valley, the momentum
+ensures that the parameters keep being updated by a significant amount.
+After 500~iterations, the algorithm of gradient descent with momentum
+finds parameters~$x$ and~$y$ that give the Rosenbrock function
+a value of~\num{2.1e-3}~(\tabref{bg-opt}). A important side effect
+is that, due to the momentum, the Rosenbrock function is not necessarily
+decreasing at each iteration.
+
+\begin{figure}
+\centering
+\hspace{-10pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-opt-momentum-res}~Optimization path.}{%
+\makebox[5cm]{%
+\includegraphics{chapters/background/figures/opt-momentum-res}%
+}}
+\subcaptionbox{\label{fig:bg-opt-momentum-loss}~Value of the Rosenbrock function.}{%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/opt-momentum-loss}%
+}}
+
+\caption[Rosenbrock function optimization by gradient descent with momentum]{Gradient descent optimization of the Rosenbrock function with momentum,
+with a learning rate~${\eta=\num{0.01}}$ and a moving average hyperparameter~${\beta=\num{0.9}}$.
+We show (\subref{fig:bg-opt-momentum-res})~the optimization path
+on the left and (\subref{fig:bg-opt-momentum-loss})~the value
+of the Rosenbrock function on the right. The momentum lets the algorithm
+reach a final value very close to the minimum.}\label{fig:bg-opt-momentum}
+\end{figure}
+
+
+\subsubsection{Controlling Both Rate and Momentum with Adam}\index{Adam}
+
+Adam~\autocite{kingmaAdamMethodStochastic2015} can be seen as the
+RMSProp algorithm augmented with a momentum. Due to its efficiency
+and its and its robustness to ill-shaped parameter spaces, in a few
+years Adam has become the most widely used algorithm for deep learning
+optimization.
+
+Like RMSProp, at each iteration Adam estimates the \emph{first and
+second moments} of the gradients. Given the gradient~$g_{t}$ of
+a minimized function with respect to a parameter~$\theta_{t-1}$,
+the algorithm computes those estimates as the exponential moving averages
+\begin{equation}
+m_{t}=\beta_{1}m_{t-1}+(1-\beta_{1})g_{t}\quad\mbox{and}\quad v_{t}=\beta_{2}v_{t-1}+(1-\beta_{2})g_{t}^{2}\mbox{,}\label{eq:bg-adam-moments}
+\end{equation}
+where~$\beta_{1}$ and~$\beta_{2}$ are hyperparameters controlling
+which part of the estimates~$m_{t}$ and~$v_{t}$ are coming from
+their previous values~$m_{t-1}$ and~$v_{t-1}$, respectively. Like
+the algorithms previously discussed, the values of those two moment
+estimates are stored for each parameter during the entire optimization.
+
+During the first iteration, the first and second moments estimates
+are computed by setting~${m_{0}=\num{0}}$ and~${v_{0}=\num{0}}$.
+As can be derived from \eqref{bg-adam-moments}, this has the effect
+of discounting the moments by a factor~${(1-\beta_{i})}$, penalizing
+their value during the first iterations. To counteract this effect,
+Adam introduces the \emph{biased moment estimates}~$\hat{m}_{t}$
+and~$\hat{v}_{t}$ defined by
+\begin{equation}
+\hat{m}_{t}=\frac{m_{t}}{1-(\beta_{1})^{t}}\quad\mbox{and}\quad\hat{v}_{t}=\frac{v_{t}}{1-(\beta_{2})^{t}}\mbox{,}
+\end{equation}
+where~$t$ is the iteration number, and the power at which to raise
+the hyperparameters~$\beta_{1}$ and~$\beta_{2}$.
+
+Connecting those pieces together, the parameter update is obtained
+by multiplying the learning rate by the biased first moment estimate~$\hat{m}_{t}$,
+which controls the momentum, and dividing it by the biased second
+moment estimate~$\hat{v}_{t}$, which adapts the rate to the gradient.
+This is implemented by the formula
+\begin{equation}
+\theta_{t}=\theta_{t-1}-\eta\frac{\hat{m}_{t}}{\sqrt{\hat{v}_{t}+\epsilon}}\mbox{,}
+\end{equation}
+where the hyperparameter $\epsilon$ is a positive number preventing
+a division by zero, and therefore enforcing an upper bound on the
+step size in case the second moment estimate~$\hat{v}_{t}$ approaches
+zero. This hyperparameter is usually set to the machine epsilon corresponding
+to the floating-point representation used for the optimization. For
+the optimizations presented here, we set this parameter to~${\epsilon=\num{2.2e-16}}$.
+
+The result of our first attempt of applying Adam to the Rosenbrock
+function is shown in \figref{bg-opt-adam}. To keep the first update
+step to a similar size as for the gradient descent algorithm, the
+learning rate is set to~${\eta=\num{0.3}}$. The hyperparameters
+controlling the exponential decay rates are set to their recommended
+values of~${\beta_{1}=\num{0.90}}$ and~${\beta_{2}=\num{0.999}}$.
+Compared to the results obtained with the algorithms previously presented,
+Adam manages to keep a stable update path and reaches parameters~$x$
+and~$y$ that give the Rosenbrock function a value of~\num{4.3e-4}.
+We apply Adam a second time with a more aggressive learning rate of~${\eta=\num{1}}$
+and the exponential decay rate hyperparameters set to~${\beta_{1}=\num{0.95}}$
+and~${\beta_{2}=\num{0.999}}$, as shown in \figref{bg-opt-adam-agg}.
+With those hyperparameters, Adam is able to reach parameters~$x$
+and~$y$ that give the Rosenbrock function a value of~\num{1.1e-6}~(\tabref{bg-opt}).
+
+\begin{figure}
+\centering
+\hspace{-10pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-opt-adam-res}~Optimization path.}{%
+\makebox[5cm]{%
+\includegraphics{chapters/background/figures/opt-adam-res}%
+}}
+\subcaptionbox{\label{fig:bg-opt-adam-loss}~Value of the Rosenbrock function.}{%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/opt-adam-loss}%
+}}
+
+\caption[Rosenbrock function optimization by Adam]{Adam optimization of the Rosenbrock function. The learning rate is
+set to~${\eta=\num{0.3}}$ and the hyperparameters controlling the
+exponential decay rates are set to~${\beta_{1}=\num{0.90}}$ and~${\beta_{2}=\num{0.999}}$.
+We show (\subref{fig:bg-opt-adam-res})~the optimization path on
+the left and (\subref{fig:bg-opt-adam-loss})~the value of the
+Rosenbrock function on the right. The algorithm follows an efficient
+path featuring damped oscillations, and almost reaches the minimum
+of the valley.}\label{fig:bg-opt-adam}
+\end{figure}
+
+\begin{figure}
+\centering
+\hspace{-10pt}\subcaptionsetup{margin={22pt,0pt}}
+\subcaptionbox{\label{fig:bg-opt-adam-agg-res}~Optimization path.}{%
+\makebox[5cm]{%
+\includegraphics{chapters/background/figures/opt-adam-agg-res}%
+}}
+\subcaptionbox{\label{fig:bg-opt-adam-agg-loss}~Value of the Rosenbrock function.}{%
+\makebox[6.5cm]{%
+\includegraphics{chapters/background/figures/opt-adam-agg-loss}%
+}}
+
+\caption[Rosenbrock function optimization by Adam with high learning rate]{Same as \figref{bg-opt-adam}, but with~${\eta=\num{1}}$, ${\beta_{1}=\num{0.95}}$
+and~${\beta_{2}=\num{0.999}}$. We show (\subref{fig:bg-opt-adam-agg-res})~the
+optimization path on the left and (\subref{fig:bg-opt-adam-agg-loss})~the
+value of the Rosenbrock function on the right. The algorithm conducts
+an exhaustive exploration of the parameter space, before following
+an efficient path that ends extremely close to the minimum of the
+valley.}\label{fig:bg-opt-adam-agg}
+\end{figure}
+
+
+\subsubsection{Comparison Between Optimizers}
+
+The evolution of the value of the Rosenbrock function throughout the
+minimization is shown for each optimizer in \figref{bg-opt-comparison}.
+The final values and parameters are detailed in \tabref{bg-opt}.
+As expected, Adam can reach the lowest value, with more than \num{3}~orders
+of magnitude of difference with the second-best performing optimizer.
+For this reason, we are going to use the Adam algorithm for optimizations
+taking place in this thesis.
+
+In the next section, we are going to explore different ways to compute
+gradients, the central part for the optimization.
+
+\begin{figure}
+\centering
+\hspace{65pt}\includegraphics{chapters/background/figures/opt-comparison}
+
+\caption[Evolution of the loss with different optimizers]{Value given to the Rosenbrock function throughout the minimization
+with different optimization algorithms. Adam can reach the lowest
+value, with more than \num{3}~orders of magnitude of difference
+from the second best-performing optimizer.}\label{fig:bg-opt-comparison}
+\end{figure}
+
+\begin{table}
+\centering
+\begin{centering}
+\renewcommand*{\arraystretch}{1.5}%
+\begin{tabular}{|c|lcc|c|c|c|}
+\hline 
+Optimizer & \multicolumn{3}{c|}{Hyperparameters} & $x$ & $y$ & $\rosenb f(x,y)$\tabularnewline
+\hline 
+\hline 
+Descent & $\eta=0.001$ &  &  & 0.323 & 0.101 & $4.6\times10^{-1}$\tabularnewline
+\cline{1-1}\cline{5-7}
+RMSProp & $\eta=0.01$ & $\beta=0.9$ &  & 0.753 & 0.554 & $7.9\times10^{-2}$\tabularnewline
+\cline{1-1}\cline{5-7}
+Momentum & $\eta=0.001$ & $\rho=0.9$ &  & 0.954 & 0.910 & $2.1\times10^{-3}$\tabularnewline
+\cline{1-1}\cline{5-7}
+Adam \#1 & $\eta=0.3$ & $\beta_{1}=0.90$ & $\beta_{2}=0.999$ & 0.979 & 0.959 & $4.3\times10^{-4}$\tabularnewline
+\cline{1-1}\cline{5-7}
+Adam \#2 & $\eta=1.0$ & $\beta_{1}=0.95$ & $\beta_{2}=0.999$ & 0.999 & 0.998 & $1.1\times10^{-6}$\tabularnewline
+\hline 
+\end{tabular}
+\par\end{centering}
+\caption[Rosenbrock function optimization results with different optimizers]{Parameters of the Rosenbrock function found by different optimizers
+after \num{500}~iterations and associated minimized values. The
+actual minimum of the Rosenbrock function is located at~${x=\num{1}}$
+and~${y=\num{1}}$ and is equal to~${\protect\rosenb f(\num{1},\num{1})=\num{0}}$.}\label{tab:bg-opt}
+\end{table}
+
+
+\subsection{Numerical, Symbolic and Automatic Differentiation}\index{differentiation}\label{subsec:bg-diff}
+
+In the previous section, we saw that given a function with continuous
+first-order derivatives, we can search for the function parameters
+that correspond to its local minima or maxima using a process called
+\emph{gradient-based optimization}\index{gradient-based optimization}:
+due to the fact that, at a local extremum, the gradients of such a
+function with respect its parameters will be zero, we can use a gradient-based
+optimization algorithm to iteratively update the parameters based
+on these gradients until the function reaches a local minimum or maximum.
+The act of computing gradients is also called \emph{differentiation}.
+
+As an important remark, in the problems that we will study in this
+thesis, we consider that it is enough to reach a local minimum even
+if it is not the global one, as we will use neural networks which
+have been found to have similar performance across all of their local
+minima~\autocite{choromanskaLossSurfacesMultilayer2015}.
+
+This section defines three general differentiation methods and applies
+each of them to a simple problem similar to the direct problem from
+\secref{bg-pinn}, where we aim to approximate a function based on
+the values represented as a row vector of observed data~$\mat D$,
+that the function takes at some positions~$\obs{\mat X}$, with a
+neural network. To reduce the number of computations, we simplify
+the neural network to an architecture of only two layers. We defined
+this neural network as
+\begin{equation}
+\simple f(\mat X,\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b)=\outp{\mat W}\,\sigma(\inp{\vect w}\mat X+\inp{\vect b}\tran{\vect 1})+\outp b\tran{\vect 1}\mbox{,}
+\end{equation}
+where the input~$\mat X$ is a row vector of size~${\num{1}\times n}$,
+the parameters~$\inp{\vect w}$ and~$\inp{\vect b}$ are column
+vectors of size~${\num{3}\times\num{1}}$, $\outp{\mat W}$ is a
+row vector of size~${\num{1}\times\num{3}}$, $\outp b$ is a scalar,
+and~$\sigma$ is an elementwise activation function. To simplify,
+we can also define this neural network as a function of its layers~$\inp f$
+and~$\outp f$, that is
+\begin{equation}
+\simple f(\mat X,\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b)=\outp f(\inp f(\mat X,\inp{\vect w},\inp{\vect b}),\outp{\mat W},\outp b)\mbox{,}
+\end{equation}
+where
+\begin{align}
+\inp f(\mat X,\inp{\vect w},\inp{\vect b}) & =\sigma(\inp{\vect w}\mat X+\inp{\vect b}\tran{\vect 1})\mbox{,}\label{eq:bg-diff-fin}\\
+\outp f(\inp{\mat Y},\outp{\mat W},\outp b) & =\outp{\mat W}\inp{\mat Y}+\outp b\tran{\vect 1}\mbox{,}\label{eq:bg-diff-fout}
+\end{align}
+and where the output~$\inp{\mat Y}$ of the first layer is an array
+with \num{3}~rows and the same number of columns as~$\mat X$.
+
+Similar to the direct problem from \secref{bg-pinn}, we define a
+loss function
+\begin{equation}
+\obs J(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b)=\sse(\simple f(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b),\mat D)\mbox{,}\label{eq:bg-diff-loss}
+\end{equation}
+where~$\sse$ is the sum of squared errors. We define the sum of
+squared errors as
+\begin{equation}
+\sse(\outp{\mat Y},\true{\mat Y})=\norm{\outp{\mat Y}-\true{\mat Y}}^{2}\mbox{,}\label{eq:bg-diff-sse}
+\end{equation}
+where the row vectors~$\outp{\mat Y}$ and~$\true{\mat Y}$ have
+the same size. In order to improve the initial approximation given
+by the neural network for the observed data~$\mat D$, we are looking
+to compute the gradient of~$\obs J$ with respect each neural network
+parameter~$p$, where~$p$ is any element of~$\inp{\vect w}$,
+$\inp{\vect b}$, $\outp{\mat W}$ and~$\outp b$. We start with
+the most intuitive method to compute these gradients.
+
+\subsubsection{Finite Differences or Numerical Differentiation}\index{finite differences}\index{numerical differentiation}
+
+In essence, the gradient of a function with respect to one of its
+parameters is a value that predicts how much varying this parameter
+locally will change the function's output. Owing to this fact, it
+is possible to approximate the gradient of any differentiable function
+with respect to one of its parameters by evaluating the function at
+several values of the parameter that are very close but separated
+by a finite distance, before computing the difference between these
+outputs, and dividing this difference by the distance between the
+parameters. This type of numerical differentiation is called the \emph{finite
+difference method}~\autocite{taylorMethodusIncrementorumDirecta1715}.
+
+Using this method, we can approximate the gradient of the loss function~$\obs J$
+defined in \eqref{bg-diff-loss} with respect to one of its parameters~$p$
+as
+\begin{align}
+\frac{\partial\obs J}{\partial p}(p) & \approx\frac{\obs J(p+\Delta p)-\obs J(p)}{\Delta p}\mbox{,}
+\end{align}
+where~$\Delta p$ is a small distance by which to vary the parameter~$p$
+before computing the loss function again, typically chosen as the
+square root of the machine epsilon~\autocite{pressNumericalRecipes3rd2007}.
+This type of differentiation has the drawback of requiring two evaluations
+of~$\obs J$ to get its gradient with respect to one of its parameters~$p$.
+This is much more computationally intensive than other methods, and
+has the disadvantage of only being an approximation of the gradient,
+which is subject to round-off and truncation errors from floating-point
+arithmetic~\autocite{jerrellAutomaticDifferentiationInterval1997}.
+On the other hand, this method has the advantage of only relying on
+the loss function and can therefore be used to control other implementations
+of the gradient.
+
+\subsubsection{Symbolic or Analytic Differentiation}\index{symbolic differentiation}\index{analytic differentiation}
+
+The most straightforward exact method to compute the gradient of~$\obs J$
+is called \emph{symbolic differentiation}, or \emph{analytic differentiation}.
+It consists in deriving an analytic expression of the gradient using
+algebra, which is most of the time done by hand and sometimes using
+a computer algebra system, but is not always possible, for example
+in the case of partial differential equations such as in \secref{bg-seis}.
+
+The gradient of~$\obs J$ with respect to one of its parameters~$p$
+can be computed as
+\begin{equation}
+\frac{\partial\obs J}{\partial p}(p)=\frac{\partial\simple f}{\partial p}(\obs{\mat X},p)\frac{\partial\sse}{\partial\outp{\mat Y}}(\simple f(\obs{\mat X},p),\mat D)\mbox{.}
+\end{equation}
+While the second part of this expression can be computed rather easily
+as
+\begin{equation}
+\frac{\partial\sse}{\partial\outp{\mat Y}}(\simple f(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b),\mat D)=\tran{\simple f(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b)}-\tran{\mat D}\mbox{,}
+\end{equation}
+computing the first part, the gradient of~$\simple f$ with respect
+to a parameter~$p$, is not trivial. Denoting the elementwise product
+as~$\hadd$, and calling~$\vect e_{i}$ the unit vector along the~$i$-th
+component of the relevant vector parameter~$\inp{\vect w}$, $\inp{\vect b}$,
+or~$\outp{\mat W}$, we have:
+\begingroup
+\thinmuskip=2mu
+\medmuskip=3mu plus 2mu minus 3mu
+\thickmuskip=4mu plus 4mu
+\begin{enumerate}[wide]
+\item Derivative of~$\simple f$ with respect to the $i$-th component
+of~$\inp{\vect w}$:
+\begin{align}
+\frac{\partial\simple f}{\partial\inp w^{i}}(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\outp f}{\partial\inp{\mat Y}}(\inp f(\inp{\vect w},\inp{\vect b},\obs{\mat X}),\outp{\mat W},\outp b)\frac{\partial\inp f}{\partial\inp w^{i}}(\obs{\mat X},\inp{\vect w},\inp{\vect b})\mbox{,}\nonumber \\
+ & =\outp{\mat W}\vect e_{i}(\sigma^{\prime}(\inp w^{i}\obs{\mat X}+\inp b^{i}\tran{\vect 1})\hadd\obs{\mat X})\mbox{,}
+\end{align}
+\item Derivative of~$\simple f$ with respect to the $i$-th component
+of~$\inp{\vect b}$:
+\begin{align}
+\frac{\partial\simple f}{\partial\inp b^{i}}(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\outp f}{\partial\inp{\mat Y}}(\inp f(\inp{\vect w},\inp{\vect b},\obs{\mat X}),\outp{\mat W},\outp b)\frac{\partial\inp f}{\partial\inp b^{i}}(\obs{\mat X},\inp{\vect w},\inp{\vect b})\mbox{,}\nonumber \\
+ & =\outp{\mat W}\vect e_{i}\sigma^{\prime}(\inp w^{i}\obs{\mat X}+\inp b^{i}\tran{\vect 1})\mbox{,}
+\end{align}
+\item Derivative of~$\simple f$ with respect to the $i$-th component
+of~$\outp{\mat W}$:
+\begin{align}
+\frac{\partial\simple f}{\partial\outp w^{1,i}}(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\outp f}{\partial\outp w^{1,i}}(\inp f(\inp{\vect w},\inp{\vect b},\obs{\mat X}),\outp{\mat W},\outp b)\mbox{,}\nonumber \\
+ & =\sigma(\inp w^{i}\obs{\mat X}+\inp b^{i}\tran{\vect 1})\mbox{,}
+\end{align}
+\item Derivative of~$\simple f$ with respect to~$\outp b$:
+\begin{align}
+\frac{\partial\simple f}{\partial\outp b}(\obs{\mat X},\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\outp f}{\partial\outp b}(\inp f(\inp{\vect w},\inp{\vect b},\obs{\mat X}),\outp{\mat W},\outp b)\nonumber \\
+ & =\tran{\vect 1}\mbox{.}
+\end{align}
+\end{enumerate}
+\endgroup
+We can see that using this technique, the same expressions are computed
+again and again for different parameters. The number of computational
+steps to obtain the gradients through symbolic differentiation can
+indeed explode with the amount of complexity in the differentiated
+function~\autocite{corlissApplicationsDifferentiationArithmetic1988}.
+
+When aiming to compute a gradient of a function with more inputs than
+outputs, as is the case here with~$\obs J$, there is an alternative
+method that leverages the fact that certain steps are repeated to
+make the computation faster. This method is called the adjoint-state
+method.
+
+\subsubsection{The Adjoint-State Method or Reverse-Mode Automatic Differentiation}\index{adjoint-state method}\index{Lagrange multipliers}\index{backpropagation}\index{chain rule}\index{automatic differentiation}\index{reverse-mode automatic differentiation}\index{vector-Jacobian product}
+
+The adjoint-state method~\autocite{boltyanskiiTheoryOptimalProcesses1960}
+is also known as as the method of Lagrange multipliers~\autocite{lagrangeMechaniqueAnalitique1788},
+backpropagation~\autocite{rumelhartLearningRepresentationsBackpropagating1986},
+reverse-mode automatic differentiation~\autocite{speelpenningCompilingFastPartial1980,baydinAutomaticDifferentiationMachine2015},
+the chain rule or the vector-Jacobian product. This method is very
+popular in computational imaging~\autocite{plessixReviewAdjointstateMethod2006}.
+It consists of breaking down a differentiable expression into smaller
+bits in order to compute its gradient one piece at a time, which can
+lead to a smaller number of computing steps compared to symbolic differentiation,
+as some intermediary results can be reused.
+
+To apply the adjoint-state method to this problem, we split the loss
+function~$\obs J$ into three parts: a first part that describes
+the loss function itself, the sum of squared errors from \eqref{bg-diff-sse},
+and two separate parts called \emph{constraints}\index{constraints}
+that ensure that the first argument of the loss function is the output
+of the last layer, and that the first argument of the last layer is
+the output of the first layer. We define these constraints as
+\begin{align}
+\inp F(\mat X,\inp{\mat Y},\inp{\vect w},\inp{\vect b}) & =\inp f(\mat X,\inp{\vect w},\inp{\vect b})-\inp{\mat Y}=\mat 0\mbox{,}\label{eq:bg-diff-constr-in}\\
+\outp F(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b) & =\outp f(\inp{\mat Y},\outp{\mat W},\outp b)-\outp{\mat Y}=\mat 0\mbox{,}\label{eq:bg-diff-constr-out}
+\end{align}
+where~$\inp f$ and~$\outp f$ are respectively defined in \eqref[s]{bg-diff-fin}
+and~\eqref*{bg-diff-fin}. Using the Lagrange multiplier theorem,
+we reformulate the loss function~$\obs J$ as a higher-dimensional
+\emph{Lagrangian function}\index{Lagrangian function}~$\lagr$ that
+describes this relationship, defined as
+\begin{multline}
+\lagr(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}})=\sse(\outp{\mat Y},\mat D)\\
+\shoveright{+\outp{\vect{\lambda}}\cdot\tran{\outp F(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b)}}\hspace*{21pt}\\
++\vecop(\inp{\mat{\lambda}})\cdot\vecop(\inp F(\obs{\mat X},\inp{\mat Y},\inp{\vect w},\inp{\vect b}))\mbox{,}
+\end{multline}
+where~$\outp{\vect{\lambda}}$ and~$\inp{\mat{\lambda}}$ are respectively
+matrix and vector coefficients called \emph{Lagrange multipliers}\index{Lagrange multiplier},
+and where the~$\vecop$ operator stacks the columns of its matrix
+argument into a vector.
+
+By creating the variables $\inp{\mat Y}$ and~$\outp{\mat Y}$, we
+are overparametrizing the Lagrangian function, such that it has more
+arguments than it has degrees of freedom. To remove extra dimensions,
+we impose that the values of~$\outp{\mat Y}$ are such that the gradient
+of~$\lagr$ with respect to~$\outp{\mat Y}$ is zero. This gives
+us an explicit value for~$\outp{\vect{\lambda}}$:
+\begin{align}
+ &  & \frac{\partial\lagr}{\partial\outp{\mat Y}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}}) & =\vect 0\mbox{,}\\
+ & \iff & \outp{\vect{\lambda}}\frac{\partial\outp F}{\partial\outp{\mat Y}}(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b) & =-\frac{\partial\sse}{\partial\outp{\mat Y}}(\outp{\mat Y},\mat D)\mbox{,}\\
+ & \iff & \outp{\vect{\lambda}} & =\tran{\outp{\mat Y}}-\tran{\mat D}\mbox{.}
+\end{align}
+We apply the same reasoning with~$\inp{\mat Y}$, which gives us
+an explicit value for~$\inp{\vect{\lambda}}$:
+\begin{align}
+ &  & \frac{\partial\lagr}{\partial\inp{\mat Y}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}}) & =\mat 0\mbox{,}\\
+ & \iff & \outp{\vect{\lambda}}\frac{\partial\outp F}{\partial\inp{\mat Y}}(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b)+\tran{\inp{\mat{\lambda}}}\frac{\partial\inp F}{\partial\inp{\mat Y}}(\obs{\mat X},\inp{\mat Y},\inp{\vect w},\inp{\vect b}) & =\mat 0\mbox{,}\\
+ & \iff & \tran{\outp{\mat W}}\tran{\outp{\vect{\lambda}}} & =\inp{\mat{\lambda}}\mbox{.}
+\end{align}
+
+By definition, when the constraints defined in \eqref[s]{bg-diff-constr-in}
+and~\eqref*{bg-diff-constr-out} are satisfied, the loss function~$\obs J$
+is equal to the Lagrangian function~$\lagr$. We can therefore obtain
+the gradients of~$\obs J$ with respect to each parameter by computing
+the corresponding gradients of~$\lagr$:
+\begin{enumerate}[wide]
+\item Derivative of~$\obs J$ with respect to the $i$-th component of~$\inp{\vect w}$:
+\begin{align}
+\frac{\partial\obs J}{\partial\inp w^{i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\lagr}{\partial\inp w^{i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}})\mbox{,}\\
+ & =\tran{\inp{\mat{\lambda}}}\frac{\partial\inp F}{\partial\inp w^{i}}(\obs{\mat X},\inp{\mat Y},\inp{\vect w},\inp{\vect b})\mbox{,}
+\end{align}
+\item Derivative of~$\obs J$ with respect to the $i$-th component of~$\inp{\vect b}$:
+\begin{align}
+\frac{\partial\obs J}{\partial\inp b^{i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\lagr}{\partial\inp b^{i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}})\mbox{,}\\
+ & =\tran{\inp{\mat{\lambda}}}\frac{\partial\inp F}{\partial\inp b^{i}}(\obs{\mat X},\inp{\mat Y},\inp{\vect w},\inp{\vect b})\mbox{,}
+\end{align}
+\item Derivative of~$\obs J$ with respect to the $i$-th component of~$\outp{\mat W}$:
+\begin{align}
+\frac{\partial\obs J}{\partial\outp w^{1,i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\lagr}{\partial\outp w^{1,i}}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}})\mbox{,}\\
+ & =\outp{\vect{\lambda}}\frac{\partial\outp F}{\partial\outp w^{1,i}}(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b)\mbox{,}
+\end{align}
+\item Derivative of~$\obs J$ with respect to~$\outp b$:
+\begin{align}
+\frac{\partial\obs J}{\partial\outp b}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b) & =\frac{\partial\lagr}{\partial\outp b}(\inp{\vect w},\inp{\vect b},\outp{\mat W},\outp b,\inp{\mat Y},\outp{\mat Y},\inp{\mat{\lambda}},\outp{\vect{\lambda}})\mbox{,}\\
+ & =\outp{\vect{\lambda}}\frac{\partial\outp F}{\partial\outp b}(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b)\mbox{,}
+\end{align}
+\end{enumerate}
+Substituting $\inp{\mat Y}$ and~$\outp{\mat Y}$ with the expressions
+of~$\inp f$ and~$\outp f$ according to \eqref[s]{bg-diff-constr-in}
+and~\eqref*{bg-diff-constr-out} gives the full expressions for
+the gradients, which are identical to the expressions obtained through
+symbolic differentiation.
+
+This method has the advantage of being not only applicable to mathematical
+functions, but also to arbitrarily complex computer programs such
+as partial differential equation solvers. This can take place without
+any user input and is called automatic differentiation. Due to its
+rich ecosystem of computer libraries for automatic differentiation,
+this thesis is entirely conducted in the Julia programming language.
+We will give a overview of the Julia language and its libraries in
+the context of this thesis in \chapref{julia}.
+
+Throughout \secref[s]{bg-pinn} and~\secref*{bg-opt} we have given
+detailed definitions and explanations of the numerical tools used
+in this thesis. With these definitions in mind, we are now going to
+look at the physical side of this thesis, the seismic imaging problem.
+
+\section{The Seismic Imaging Problem}\label{sec:bg-seis}\index{seismic imaging}
+
+The objective of this thesis is to develop physics-informed machine
+learning techniques to solve seismic imaging problems. This section
+gives an overview of the seismic imaging problem~\autocite{yilmazSeismicDataAnalysis2001}.
+
+Seismic imaging consists of determining the geometry and properties
+of the \emph{subsurface}\index{subsurface} from seismic waves. In
+a typical seismic imaging problem, the characteristics of the subsurface
+are obtained by emitting a seismic wave from the surface, called \emph{source
+wave}\index{source wave}. Transmissions and reflections of this seismic
+wave are then recorded by multiple receivers as a function of time
+and space. Those recordings, called \emph{seismic traces}\index{seismic trace},
+are solution of an equation that describes the physics of the wave
+propagation as a function of the characteristics of the subsurface:
+the \emph{wave equation}.
+
+In an ideal case, receivers could be located everywhere in the subsurface,
+giving the solution of the wave equation at each position and time.
+From this information and the wave equation, the characteristics of
+the subsurface could easily be recovered. In reality however, it is
+not possible to set up receivers everywhere in the subsurface. Receivers
+are typically laid out at the surface of the earth, at regularly spaced
+intervals. Consequently, the wave propagation below the surface cannot
+be directly measured. This problem becomes much more difficult, and
+current methods require a large amount of computational power to solve
+it~\autocite{virieuxOverviewFullwaveformInversion2009,chaurisFullWaveformInversion2019}.
+
+\subsection{Describing Seismic Waves with the Wave Equation}\label{subsec:bg-seis-wave-eq}\index{wave equation}\index{acoustic wave equation}
+
+The equation that describes the physics of seismic waves propagating
+through the ground is called the wave equation. This equation can
+take many forms depending on what characteristics of the ground we
+choose to describe. These characteristics may include, for example,
+the velocity, the elasticity and the anisotropy of the ground at each
+point in space.
+
+The simplest form of the wave equation is called acoustic wave equation
+and can be expressed as
+\begin{equation}
+\phyop[\vect u,\vect v](\vect x,t)=f(\vect x,t)\mbox{,}\label{eq:bg-wave-eq}
+\end{equation}
+where~$\vect x$ is the spatial position, $t$ is the time, and~$\phyop$
+is the acoustic wave operator applied to the wavefield~$\vect u$
+and the velocity model~$\vect v$. The unknown parameter~$\vect v$
+describes the underground, and is what we are aiming to recover in
+a seismic imaging problem. The right side of \eqref{bg-wave-eq} is
+a seismic source term that describes a source wavelet~$f_{\vect s}$
+emitted at position~$\vect s$, defined as
+\begin{equation}
+f(\vect x,t)=f_{\vect s}(t)\delta(\vect x-\vect s)=\begin{cases}
+f_{\vect s}(t) & \mbox{if }\vect x=\vect s\mbox{,}\\
+\num{0} & \mbox{otherwise.}
+\end{cases}
+\end{equation}
+In the simplest case of acoustic waves assumed to propagate in a medium
+of constant density~(here~\qty{1}{\kilogram\per\litre}), the wave
+operator reads
+\begin{equation}
+\phyop[\vect u,\vect v]=\frac{1}{\vect v^{2}}\dtt{\vect u}-\lapl\vect u\mbox{,}
+\end{equation}
+where~$\lapl$ is the Laplace operator~(the sum of second-order
+partial derivatives with respect to space). Imposing the source position
+to be~${s=\num{0}}$, a one-dimensional wave equation can therefore
+be written explicitly as the partial differential equation
+\begin{equation}
+\frac{1}{v^{2}(x)}\dtt u(x,t)-\dxx u(x,t)=f_{s}(t)\delta(x)\mbox{.}\label{eq:bg-wave-eq-1d}
+\end{equation}
+In addition to the wave equation, we describe the initial and boundary
+conditions of a physical problem as additional equations. In the case
+of seismic imaging, we consider that the initial displacement and
+particle velocity are zero, which translates to
+\begin{align}
+u(x,t_{0}) & =\num{0}\mbox{,}\label{eq:bg-init-cond-1}\\
+\dt u(x,t_{0}) & =\num{0}\mbox{,}\label{eq:bg-init-cond-2}
+\end{align}
+where the initial time is~${t_{0}=\num{0}}$. As we will see in \chapref{seis},
+absorbing boundary conditions in one dimensions can be modeled by
+the one-way wave equation~\autocite{murAbsorbingBoundaryConditions1981}.
+
+In the next section, we will describe the state-of-the-art method
+for solving a seismic imaging problem, called full waveform inversion.
+
+\subsection{Full Waveform Inversion and the Adjoint-State Method}\label{subsec:bg-seis-fwi}\index{full waveform inversion}\index{adjoint-state method}
+
+\emph{Full waveform inversion}~(FWI) is a seismic imaging method
+in which the entire seismic wavefield is reconstructed from observed
+data in order to recover the parameters of interest of the inverse
+problem, such as the underground velocity field~\autocite{chaurisFullWaveformInversion2019}.
+As a matter of fact, full waveform inversion is a direct application
+of the adjoint-state method described in \subsecref{bg-diff}~\autocite{tarantolaInversionSeismicReflection1984,plessixReviewAdjointstateMethod2006}.
+
+\subsubsection{State Equation}
+
+Solving \eqref[name=the wave equation~]{bg-wave-eq} numerically
+with a particular model parameter~$\vect v$ is called the ``forward
+step'' of full waveform inversion, and yields a wavefield solution~$\vect u$.
+To show this relationship, from this point on we will denote the wavefield
+as~$\vect u(\vect v)$.
+
+A function~$\phy F$ is introduced as a substitution of the difference
+between the left and right sides of \eqref[name=the wave equation~]{bg-wave-eq},
+\begin{equation}
+\phy F(\vect u(\vect v),\vect v)=\vect 0\mbox{.}\label{eq:bg-state}
+\end{equation}
+In the context of the adjoint-state method, this equation is our constraint.
+It is known as the \emph{state equation}, forward equation or forward
+problem. In other words, the state variable~$\vect u$, here the
+wavefield, is a physical realization of \eqref[name=the state equation~]{bg-state}
+when~$\phy F(\vect u(\vect v),\vect v)$ is equal to zero.
+
+\subsubsection{Gradient of the Objective Function}
+
+In full waveform inversion, the aim is to find the model parameter~$\vect v$
+that leads to the closest reproduction of some observed wavefield~$\vect d$
+at certain receiver positions. To do so, the quality of a model parameter~$\vect v$
+has to be quantified. This is done with a function~$\obs J(\vect u(\vect v))$
+known as the objective function or loss function. As seen in \secref{bg-pinn},
+this function can be chosen freely as long as it finds its minimum
+when the wavefield~$\vect u(\vect v)$ at the receiver positions
+is closest to the observed wavefield~$\vect d$.
+
+A common choice for $\obs J(\vect u(\vect v))$ is the least square
+error
+\begin{equation}
+\obs J(\vect u(\vect v))=\mse{\restrictop\vect u(\vect v)-\vect d}\mbox{,}\label{eq:bg-loss}
+\end{equation}
+where~$\restrictop$ is a sampling operator that selects the parts
+of the wavefield that are located at the receiver positions. As shown
+in \secref{bg-opt}, The model parameter~$\vect v$ could then be
+updated by calculating the gradient of the objective function~$\obs J$
+with respect to~$\vect v$, that is
+\begin{equation}
+\frac{\d\obs J}{\d\vect v}(\vect u(\vect v))=\dv{\vect u}(\vect v)\du{\obs J}(\vect u)\mbox{.}\label{eq:bg-loss-grad}
+\end{equation}
+
+
+\subsubsection{Adjoint State Variable}
+
+Unfortunately, calculating the derivative of the forward pass~$\vect u(\vect v)$
+with respect to~$\vect v$ in \eqref{bg-loss-grad} is not trivial,
+for two reasons. First, $\vect u$ and~$\vect v$ are related through
+a partial differential equation. Second, computing this term would
+indeed require computing and storing a matrix with a size equal to
+the size of the wavefield~$\vect u(\vect v)$ multiplied by the size
+of the parameter~$\vect v$. To simplify this calculation, we rely
+on the adjoint-state method and substitute~$\obs J$ with the Lagrangian
+function
+\begin{equation}
+\lagr(\free{\vect u}(\vect v),\free{\vect{\lambda}},\vect v)=\mse{\restrictop\free{\vect u}(\vect v)-\vect d}-\dotprod{\free{\vect{\lambda}}}{\phy F(\free{\vect u}(\vect v),\vect v)}\mbox{,}\label{eq:bg-lagr}
+\end{equation}
+where~$\free{\vect u}$ denotes a state variable that is not necessary
+a physical realization~$\vect u$ of \eqref[name=the state equation~]{bg-state},
+and~$\free{\vect{\lambda}}$ is a Lagrange multiplier, also known
+as adjoint state variable.
+
+As a side remark, so far, the variable~$\free{\vect{\lambda}}$ can
+be considered ``free'': it can be the adjoint of any state variable~$\free{\vect u}$.
+This substitution is possible because, when the wavefield is a physical
+realization~$\vect u$ of \eqref[name=the state equation~]{bg-state},
+$\phy F$ is equal to zero. This means that for any~$\free{\lambda}$,
+we have
+\begin{equation}
+\dotprod{\free{\lambda}}{\phy F(\vect u(\vect v),\vect v)}=0\mbox{,}
+\end{equation}
+and therefore
+\begin{equation}
+\lagr(\vect u,\free{\lambda},\vect v)=\mse{\restrictop\vect u(\vect v)-\vect d}=\obs J(\vect u(\vect v))\mbox{.}\label{eq:bg-lagr-loss}
+\end{equation}
+
+
+\subsubsection{Adjoint State Equation}
+
+As when~${\free{\vect u}=\vect u}$ and~${\free{\vect v}=\vect v}$,
+the Lagrangian function and objective function are equal, it is possible
+to calculate the gradient of the objective function as the gradient
+of the Lagrangian function:
+\begin{align}
+\frac{\d\obs J}{\d\vect v}(\vect u(\vect v)) & =\frac{\d\lagr}{\d\vect v}(\vect u,\free{\lambda},\vect v)\nonumber \\
+ & =\dv{\vect u}(\vect v)\frac{\partial\lagr}{\partial\free{\vect u}}(\vect u,\free{\lambda},\vect v)+\dv{\free{\lambda}}\frac{\partial\lagr}{\partial\free{\lambda}}(\vect u,\free{\lambda},\vect v)+\dv{\lagr}(\vect u,\free{\lambda},\vect v)\mbox{.}
+\end{align}
+To simplify the computation of this gradient, we choose the adjoint
+state variable~$\lambda$ such that the partial derivative of~$\lagr$
+with respect to~$\free{\vect u}$ is zero, namely
+\begin{equation}
+\frac{\partial\lagr}{\partial\free{\vect u}}(\vect u,\lambda,\vect v)=0\mbox{.}\label{eq:bg-lagr-wavefield}
+\end{equation}
+Because we consider that the physics are always respected, $\phy F$
+equals zero so the definition of the Lagrangian given in \eqref{bg-lagr}
+implies that
+\begin{equation}
+\frac{\partial\lagr}{\partial\free{\lambda}}(\vect u,\lambda,\vect v)=\frac{\partial}{\partial\free{\lambda}}\dotprod{\free{\lambda}}{\phy F(\vect u,\vect v)}=0\mbox{.}\label{eq:bg-lagr-lambda}
+\end{equation}
+\Eqref{bg-lagr-wavefield} can therefore be solved to obtain the value
+of~$\lambda$:
+\begin{equation}
+\frac{\partial\lagr}{\partial\free{\vect u}}(\vect u,\lambda,\vect v)=\frac{\partial\obs J}{\partial\vect u}(\vect u)-\adjoint{\left(\frac{\partial\phy F}{\partial\vect u}(\vect u,\vect v)\right)}\lambda=0\mbox{.}\label{eq:bg-adj-state-eq}
+\end{equation}
+This equation is known as the adjoint state equation, or adjoint wave
+equation. In this equation, the residuals in the derivative of~$\obs J$
+can be seen as a non-local seismic source from which ``adjoint''
+seismic waves are propagated, or rather \emph{backpropagated}\index{backpropagation},
+using the adjoint of the forward function~$\phy F$. This similarity
+with \eqref[name=the wave equation~]{bg-wave-eq} is extremely
+useful as it lets us solve the backpropagation equation with the same
+numerical scheme that we employed to solve the propagation equation,
+barring very few changes.
+
+\subsubsection{The Full Waveform Inversion Algorithm}
+
+Knowing each individual brick composing the full waveform inversion
+algorithm, we can now summarize the algorithm.
+
+As seen in \subsecref{bg-seis-wave-eq}, the aim of seismic imaging
+is to find the best possible model~$\vect v$ of the subsurface.
+To reach this goal, full waveform inversion starts from a reference
+model~$\refer{\vect v}$ that needs to be as accurate as possible
+in order to be gradually updated through gradient-based optimization
+without falling in a local minimum~\autocite{chaurisFullWaveformInversion2019}.
+The initial model can be created from an initial knowledge of the
+ground, or by other imaging methods such as travel-time tomography~\autocite{virieuxOverviewFullwaveformInversion2009}.
+
+At each iteration, the first step of full waveform inversion is to
+compute the propagation of seismic waves from a known or estimated
+seismic source. This is called the forward pass and requires solving
+\eqref[name=the wave equation~]{bg-wave-eq} with the initial
+model. It represents the first major computational step of the full
+waveform inversion algorithm.
+
+Unless the initial model~$\refer{\vect v}$ perfectly represents
+the ground, the computed wavefield at the seismic receiver positions~$\vect s$
+will differ from the actual wavefield observed by these receivers.
+The second step of the algorithm consists of computing residuals from
+these differences with a function quantifying these differences known
+as the objective function and defined in \eqref{bg-loss}.
+
+To know how to improve the velocity field parameters we apply the
+adjoint-state method, where we backpropagate the residuals from the
+last step as an adjoint seismic source. This step is similar in computational
+cost to the forward pass, the difference being that the equation used
+to propagate the waves, known as \eqref[name=the adjoint state equation~]{bg-adj-state-eq},
+is integrated backwards.
+
+The next step, called cross-correlation, computes the actual values
+of the gradients of the objective function at each location of the
+subsurface by combining the forward and backward propagated fields.
+This step gives the direction in which to update the subsurface model.
+
+At each iteration, the last major computational step consists of forward
+propagating the wavefield again, like in the first step, but with
+an updated model that is modified in the direction indicated by the
+cross-correlation step. The residuals are then compared with the residuals
+obtained before the model update, and the difference is used to adjust
+the implicit parameters from the selected gradient-based optimization
+algorithm, typically the L-BFGS algorithm~\autocite{liuLimitedMemoryBFGS1989}.
+
+This ties up the description of the full waveform inversion algorithm.
+A more detailed description this algorithm can be found in \textcites{tarantolaInversionSeismicReflection1984}{fichtnerTheoreticalBackgroundContinental2008}{virieuxOverviewFullwaveformInversion2009}{chaurisFullWaveformInversion2019}.
+
+Finally, a new seismic imaging method has been gaining popularity
+in recent years. This method, called wavefield reconstruction inversion,
+is radically different from full waveform inversion as it does not
+assume that the wave equation is always perfectly respected. We will
+see how this relates to physics-informed neural networks and this
+thesis in general in the next section.
+
+\subsection{Minimax Optimization and Wavefield Reconstruction Inversion}\label{subsec:bg-seis-wri}\index{wavefield reconstruction inversion}
+
+In the context of seismic imaging, physics-informed neural networks
+are not the first method that relaxes the requirement to always respect
+physics. This type of approach has indeed already proposed under the
+name of \emph{wavefield reconstruction inversion}~(WRI).
+
+In the original formulation of wavefield reconstruction inversion~\autocite{vanleeuwenMitigatingLocalMinima2013},
+the wavefield~$\vect u$ and subsurface model~$\vect v$ are updated
+by minimizing an objective function~$J_{\mathrm{WRI}}$ that is similar
+to the Lagrangian function of the full waveform inversion method,
+except that the constraint is replaced by a weighted penalty term~$\phy J$
+measuring a mean squared error on the wave equation:
+\begin{equation}
+J_{\mathrm{WRI}}(\vect u,\vect v,\vect{\lambda})=\obs J(\vect u)+\phy{\vect{\lambda}}\phy J(\vect u,\vect v)\mbox{,}\label{eq:bg-losss-wri}
+\end{equation}
+where~$\phy{\vect{\lambda}}$ is a penalty parameter, and~$\obs J$
+is the mean squared error on the observed wavefield. This objective
+function is identical to \eqref{bg-loss-phy}, the objective function
+for physics-informed neural networks! An important difference, however,
+is that in wavefield reconstruction inversion, the wavefield~$\vect u$
+and the subsurface model~$\vect v$ are updated separately an alternating
+manner, whereas they are updated at the same time in physics-informed
+neural networks. This alternative update reduces computational complexity,
+but adds a degree of freedom to the algorithm: the user has to decide
+how many times to update the model~$\vect v$ before updating the
+wavefield~$\vect u$, and vice versa.
+
+Several improvements to wavefield reconstruction inversion have been
+proposed over the years. A notable improvement~\autocite{aghamiryImprovingFullwaveformInversion2019}
+is the association of wavefield reconstruction inversion with the
+alternating-direction method of multipliers~\autocite{hestenesMultiplierGradientMethods1969}.
+The objective function~$\lagr_{\mathrm{WRI\textrm{-}ADMM}}$ is slightly
+different from \eqref{bg-losss-wri} as it has an additional term:
+it is called an \emph{augmented Lagrangian function}. The method consists
+of not only minimizing the objective function with respect to the
+wavefield~$\vect u$ and the subsurface model~$\vect v$, but also
+maximizing it with respect to a Lagrange multiplier~$\vect{\lambda}$,
+that is
+\begin{equation}
+\min_{\vect u,\vect v}\max_{\vect{\lambda}}\lagr_{\mathrm{WRI\textrm{-}ADMM}}=\min_{\vect u,\vect v}\max_{\vect{\lambda}}\obs J(\vect u)+\dotprod{\vect{\lambda}}{\phy F(\vect u,\vect v)}+\phy{\vect{\lambda}}\phy J(\vect u,\vect v)\mbox{,}
+\end{equation}
+where~$\vect{\lambda}$ is the Lagrange multiplier associated with
+the state function~$\phy F$. Recalling the previous section on full
+waveform inversion, $\phy F$ is defined in \eqref[name=the state
+equation~]{bg-state} as the difference between the left and right
+side of the wave equation. The dot product means that this state function
+must be solved exactly, while the third term acts as a compromise
+between the data misfit~$\obs J$ and the physical misfit~$\phy J$.
+This augmented Lagrangian method has the advantage of converging to
+a more accurate solution compared to the original formulation of wavefield
+reconstruction inversion, provided that the estimation for the Lagrange
+multiplier~$\vect{\lambda}$ is accurate enough. The counterpart
+is that the method does not only require alternating between updating
+the wavefield~$\vect u$ and the subsurface model~$\vect v$, but
+also requires alternating between this minimization phase and the
+phase of maximization with respect to the Lagrange multiplier~$\vect{\lambda}$.
+A comprehensive convergence analysis can be found in~\textcite{aghamiryImprovingFullwaveformInversion2019}.
+Further improvements of the wavefield reconstruction inversion method
+have been proposed in~\textcite{aghamiryAccurateEfficientDataassimilated2020,aghamiryMultiparameterWavefieldReconstruction2020,aghamiryFullWaveformInversion2021}.
+
+This concludes the chapter on the background and numerical tools used
+in this thesis. In the next chapter, we are going to explore how to
+combine these notions to realize the objective of this thesis, which
+is to develop a physics-informed neural network method based on full
+waveform inversion.

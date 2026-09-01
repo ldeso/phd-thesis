@@ -1,0 +1,560 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties false
+\origin unavailable
+\textclass scrbook
+\begin_metadata
+lang=en,pdfversion=1.7,pdfstandard=A-2u
+\end_metadata
+\begin_preamble
+%%%% Engine
+
+%% Suppress pdfTeX warnings about page groups in included PDF files
+\pdfsuppresswarningpagegroup=1
+
+%%%% Packages
+
+%% Typeset PSL cover page
+\usepackage[nomaketitle]{psl-cover}
+
+%% Typeset SI units with product as middle dot
+\usepackage{siunitx}
+\sisetup{
+  inter-unit-product=\ensuremath{{}\cdot{}},
+  exponent-product=\ensuremath{{}\cdot{}},
+  separate-uncertainty=true,
+}
+
+%% Write text over pictures
+\usepackage[abs]{overpic}
+
+%% Enable context-sensitive quotes
+\usepackage{csquotes}
+
+%% Number subcaptions and let hyperref link them
+\usepackage[hypcap,oneside]{subcaption}
+\captionsetup[lstlisting]{font={stretch=1}}
+
+%% Typeset Julia source code listings
+\let\Bbbk\@undefined % jlcode requires amssymb, which conflicts with newtxmath
+\usepackage[
+  charsperline=67,
+  defaultmonofont=false,
+  theme=default-plain,
+]{jlcode}
+\renewcommand*{\jlbasicfont}{\linespread{0.85}\ttfamily\relsize{-1}\selectfont}
+\calcboxlengths
+\renewcommand*{\lstlistlistingname}{List of Source Code Listings}
+
+%%%% Page layout
+
+%% Use default font for dedication
+\setkomafont{dedication}{\normalfont}
+
+%% Recompute type area once all fonts are loaded
+\AtBeginDocument{\KOMAoption{DIV}{last}}
+
+%% Place floats after Mittelbach, F. (2014), How to influence the position
+%% of float environments like figure and table in LaTeX?
+\renewcommand{\topfraction}{0.9}       % largest top area     (default 0.7)
+\renewcommand{\bottomfraction}{0.8}    % largest bottom area  (default 0.3)
+\renewcommand{\textfraction}{0.07}     % smallest text area   (default 0.2)
+\renewcommand{\floatpagefraction}{0.8} % smallest float page  (default 0.5)
+
+%%%% Document structure
+
+%% Open document on the front matter
+\AtBeginDocument{\frontmatter}
+
+%% Give table of contents a bookmark of its own
+\NewCommandCopy{\tableofcontentsorig}{\tableofcontents}
+\RenewDocumentCommand\tableofcontents{}{%
+  \cleardoublepage%
+  \pdfbookmark[0]{\contentsname}{toc}%
+  \tableofcontentsorig%
+}
+
+%% Read the general bibliography before the one from the preprint
+\AddToHook{package/biblatex/after}{\addbibresource{bibliography.bib}}
+
+%%%% Compatibility fixes
+
+%% Fix compatibility between latex-lab and KOMA-Script contents lists
+\providecommand*{\@contentsline@destination}{}
+\NewCommandCopy{\TOCLineLeaderFillorig}{\TOCLineLeaderFill}
+\newcommand*{\tocentrylinked}[1]{%
+  \ifx\@contentsline@destination\@empty
+    #1%
+  \else
+    \begingroup\let\@par\relax
+      \renewcommand*{\TOCLineLeaderFill}[1][.]{\TOCLineLeaderFillorig[{\normalcolor##1}]}%
+      \hyper@linkstart{link}{\@contentsline@destination}#1\hyper@linkend
+    \endgroup\@par
+  \fi}
+\newcommand*{\chapterentrylinked}[1]{\usekomafont{chapterentry}\tocentrylinked{#1}}
+\DeclareTOCStyleEntries[entryformat=\tocentrylinked]{tocline}{section,subsection,figure,table}
+\DeclareTOCStyleEntries[entryformat=\chapterentrylinked]{tocline}{chapter}
+\AtBeginDocument{%
+  \renewcommand*{\l@lstlisting}[2]{%
+    \@dottedtocline{1}{1.5em}{2.3em}{#1}{#2}}%
+}
+
+%% Fix compatibility between latex-lab and KOMA-Script description labels
+\IfInstanceExistsT{item}{description}
+  {\EditInstance{item}{description}
+    {label-format = \normalfont\usekomafont{descriptionlabel}#1}}
+
+%% Fix compatibility between latex-lab and caption
+\NewCommandCopy{\makecaptionorig}{\@makecaption}
+\AtBeginDocument{%
+  \long\def\@makecaption#1#2{%
+    \UseHookWithArguments{cmd/@makecaption/before}{2}{#1}{#2}%
+    \UseTaggingSocket{caption/begin}{\@current@float@struct}%
+    \makecaptionorig{#1}{#2}%
+    \UseTaggingSocket{caption/end}%
+  }%
+}
+
+%% Fix compatibility between latex-lab and inline listings
+\ifdefined\MathCollectFalse
+\lst@AddToHook{TextStyle}{\MathCollectFalse}
+\fi
+
+%% Fix compatibility between latex-lab and page breaks after displays
+\ExplSyntaxOn
+\AtBeginDocument{
+  \cs_if_exist:NT \__math_prepare_display_end:
+    {
+      \tag_if_active:F
+        {
+          \cs_gset_eq:NN \__math_prepare_display_end: \prg_do_nothing:
+          \cs_gset_protected:Npn \__math_tag_dollardollar_display_end:
+            { \tag_socket_use:n { math/display/formula/end } }
+        }
+    }
+}
+\ExplSyntaxOff
+
+%% Fix compatibility between latex-lab and enumitem's wide key
+\ExplSyntaxOn
+\AtBeginDocument{
+  \IfInstanceExistsT{blockenv}{enumerate}
+    {
+      \RenewDocumentEnvironment{enumerate}{!O{}}
+        {
+          \str_if_eq:nnTF {#1} {wide}
+            {
+              \UseInstance{blockenv}{enumerate}
+                { left-margin = 0pt ,
+                  label-width = 0.7em ,
+                  item-indent = 12pt + \labelwidth + \labelsep }
+            }
+            { \UseInstance{blockenv}{enumerate} {#1} }
+        }
+        { \endblockenv }
+    }
+}
+\ExplSyntaxOff
+
+%%%% Cover page and abstracts
+
+\institute{Mines Paris -- PSL}
+\doctoralschool{Géosciences, ressources naturelles et environnement}{398}
+\specialty{Géosciences et géoingénierie}
+\jurymember{1}{Philippe PONCET}{Professeur des universités, Université de Pau}{Président}
+\jurymember{2}{Alessandra RIBODETTI}{Chargée de recherche, Université de Nice}{Rapporteur}
+\jurymember{3}{Nobuaki FUJI}{Maître de conférences, Université Paris Cité}{Rapporteur}
+\jurymember{4}{Ivo F. SBALZARINI}{Professeur, TU Dresden}{Examinateur}
+\jurymember{5}{Elie HACHEM}{Professeur, Mines Paris -- PSL}{Examinateur}
+\jurymember{6}{Nicolas DESASSIS}{Chargé de recherche, Mines Paris -- PSL}{Examinateur}
+\jurymember{7}{Hervé CHAURIS}{Professeur, Mines Paris -- PSL}{Directeur de thèse}
+\frabstract{
+  Cette thèse explore la mise en œuvre d'un apprentissage automatique
+  respectueux des lois physiques pour résoudre les problèmes d'imagerie
+  sismique. Après avoir montré les parallèles entre cette nouvelle méthode
+  et l'état de l'art en imagerie sismique, cette thèse examine ses avantages
+  et inconvénients ainsi que ceux de son implémentation dans le langage
+  de programmation Julia. Au terme de cette discussion est présentée
+  une nouvelle interprétation de cette méthode basée sur les équations
+  aux dérivées partielles stochastiques. Cette nouvelle interprétation,
+  qui permet de donner une valeur physique aux poids qui régissent l'équilibre
+  entre le respect de la physique et celui des données observées, est
+  mise en pratique sur un problème d'imagerie sismique d'un modèle de
+  vitesse en deux dimensions.
+}
+\enabstract{
+  This thesis explores the application of physics-informed machine learning
+  for solving seismic imaging problems. After showing the links between
+  this new method and the state of the art in seismic imaging, this
+  thesis discusses its advantages and disadvantages and those of its
+  implementation in the Julia programming language. Following this discussion,
+  a new interpretation of this method is presented based on the stochastic
+  partial differential equation framework. This new interpretation,
+  which gives a physical value to the weights governing the balance
+  between adherence to physics and observed data, is demonstrated on
+  a seismic imaging problem with a two-dimensional velocity model.
+}
+\frkeywords{
+  Apprentissage automatique, contraintes (intelligence artificielle),
+  équations aux dérivées partielles stochastiques, équations d'onde,
+  imagerie sismique, inversion (géophysique).
+}
+\enkeywords{
+  Constraints (artificial intelligence), imaging systems in seismology,
+  inversion (geophysics), machine learning, stochastic partial differential
+  equations, wave equation.
+}
+\end_preamble
+\options twoside=semi,BCOR=0mm,DIV=9,headinclude,headlines=1,listof=totoc
+\use_default_options true
+\begin_modules
+enumitem
+\end_modules
+\maintain_unincluded_children no
+\begin_local_layout
+Format 104
+Provides makeidx 1
+PackageOptions microtype nopatch=eqnum
+\end_local_layout
+\language english
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "cochineal" "default"
+\font_sans "helvet" "default"
+\font_typewriter "ADOBESourceCodePro" "default"
+\font_math "cochineal-ntxm" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 92 100
+\font_tt_scale 86 100
+\use_microtype true
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment center
+\paperfontsize 12
+\spacing single
+\use_hyperref true
+\pdf_title "Physics-informed machine learning: application to seismic imaging"
+\pdf_author "Léo Alexis DE SOUZA"
+\pdf_subject "PhD Thesis"
+\pdf_keywords "Constraints (artificial intelligence), imaging systems in seismology, inversion (geophysics), machine learning, stochastic partial differential equations, wave equation"
+\pdf_bookmarks true
+\pdf_bookmarksnumbered true
+\pdf_bookmarksopen false
+\pdf_bookmarksopenlevel 1
+\pdf_breaklinks true
+\pdf_pdfborder true
+\pdf_colorlinks true
+\pdf_backref false
+\pdf_pdfusetitle false
+\papersize default
+\use_geometry false
+\use_package amsmath 2
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_style plain
+\biblio_options backref,doi,isbn,url=false,giveninits,uniquename=false,uniquelist=minyear,minnames=1,maxnames=2,date=year,sorting=nyt,sortcites=false
+\biblatex_bibstyle authoryear-comp
+\biblatex_citestyle authoryear-comp
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 1
+\use_minted 0
+\use_lineno 0
+\branch Article PINN-SPDE
+\selected 0
+\filename_suffix 0
+\color background background
+\end_branch
+\branch Highlights
+\selected 0
+\filename_suffix 0
+\color background background
+\end_branch
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 2
+\tocdepth 2
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 2
+\paperpagestyle default
+\tablestyle default
+\listings_params "captionpos=b,escapechar={\#},extendedchars=true,frame=single,numbers=left,numberstyle={\scriptsize\color{black}},rulecolor={\color{black}}"
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+raggedbottom
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand input
+filename "frontmatter/symbols.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "frontmatter/title.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "frontmatter/abstract.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "frontmatter/acknowledgments.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset toc
+LatexCommand tableofcontents
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset FloatList figure
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset FloatList table
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+lstlistoflistings
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+mainmatter
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/intro/intro.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/background/background.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/pinn-seismic/pinn-seismic.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/julia/julia.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/pinn-spde/pinn-spde.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset include
+LatexCommand include
+filename "chapters/conclusion/conclusion.lyx"
+literal "false"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+begingroup
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+emergencystretch 1em  % allow stretching to avoid overfull hbox
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "bibliography"
+options "bibtotoc"
+encoding "default"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+endgroup
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

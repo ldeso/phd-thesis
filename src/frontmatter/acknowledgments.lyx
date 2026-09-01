@@ -1,0 +1,351 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties false
+\origin unavailable
+\textclass scrbook
+\use_default_options true
+\begin_modules
+enumitem
+\end_modules
+\maintain_unincluded_children no
+\language english
+\language_package default
+\inputencoding utf8
+\fontencoding auto
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment center
+\paperfontsize default
+\spacing single
+\use_hyperref false
+\papersize default
+\use_geometry false
+\use_package amsmath 1
+\use_package amssymb 1
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine biblatex
+\cite_engine_type authoryear
+\biblio_style plain
+\biblatex_bibstyle authoryear-comp
+\biblatex_citestyle authoryear-comp
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\use_refstyle 1
+\use_formatted_ref 1
+\use_minted 0
+\use_lineno 0
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 2
+\tocdepth 2
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Addchap*
+
+\emph on
+\lang french
+Remerciements
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Ce travail a bénéficié d’une aide au titre du programme «
+\begin_inset space \thinspace{}
+\end_inset
+
+MINDS – Mines initiative pour le numérique et les sciences des données
+\begin_inset space \thinspace{}
+\end_inset
+
+» lancé par l'institut Carnot M.I.N.E.S et mis en œuvre par l’ANR portant la référence ANR-20-THIA-0022.
+\emph default
+
+\begin_inset VSpace smallskip
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\align center
+
+\lang french
+—
+
+\begin_inset VSpace smallskip
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Je tiens à remercier chaleureusement le personnel du centre de géosciences et de Mines Paris
+\begin_inset space ~
+\end_inset
+
+– PSL,
+ qui a toujours été là pour m'aider ou simplement discuter tout au long de ma thèse.
+ Merci à Sandrine,
+ Sarojinee,
+ Christine,
+ Xavier,
+ Denis et Farid.
+ Je voudrais remercier tous mes collègues de l'équipe Géophysique,
+ qui m'ont inclus au sein de l'équipe et grâce à qui l'ambiance était toujours positive et encourageante.
+ Merci à Véronique,
+ Alexandrine,
+ Pierre,
+ Gianluca,
+ Carlos et Mark.
+ J'ai aussi eu la chance de discuter autour de nombreux cafés dans les groupes de géologie,
+ de géostatistique,
+ et d'hydrodynamique et réactions,
+ et je tiens à remercier les membres de ces équipes pour toutes ces discussions fascinantes.
+ Merci à Christine,
+ Louison,
+ Damien,
+ Nicolas,
+ Pierre,
+ Mike et Thomas.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Merci à tous les autres doctorants qui,
+ par leur ouverture et leur humour,
+ ont rendu mes quatre années de thèse inoubliables.
+ Merci à Rita,
+ Christine,
+ Inès,
+ Carla,
+ Nadège,
+ Nour,
+ Christina,
+ Nadine,
+ Jinlin,
+ Milad,
+ Antoine,
+ Théo,
+ Yuke,
+ Ali,
+ Victor et Ramón en géophysique,
+ et merci à Lucia,
+ Diana,
+ Ferdinand,
+ Charlie,
+ Jean,
+ Alexis,
+ Alan,
+ Fabien,
+ Loïc,
+ Gabriel,
+ Ümit,
+ Firas et Masi dans les autres équipes.
+ Un grand merci à mes proches qui ont toujours été là pour me soutenir.
+ Merci à Julie,
+ Isabelle,
+ Dominique,
+ Mathieu,
+ Lucie,
+ Luís,
+ Marie Luise,
+ Gabi,
+ Eric,
+ Sohail,
+ Thibault et Vincent.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+\lang french
+Enfin,
+ je remercie de tout cœur mes directeurs de thèse pour avoir cru en moi,
+ pour leur bienveillance,
+ leur extrême gentillesse,
+ leur franchise,
+ et surtout pour m'avoir transmis leur rigueur scientifique et leur humilité.
+ Grâce à vous,
+ je n'ai plus peur de dire «
+\begin_inset space \thinspace{}
+\end_inset
+
+je ne sais pas
+\begin_inset space \thinspace{}
+\end_inset
+
+».
+ Travailler avec vous a été un réel plaisir.
+ Merci,
+ Hervé.
+ Merci,
+ Nicolas.
+\end_layout
+
+\begin_layout Addchap
+Acknowledgments
+\end_layout
+
+\begin_layout Standard
+This work has received support under the program "MINDS – MINES Initiative for Numeric and Data Sciences" launched by the Carnot M.I.N.E.S institute and implemented by ANR with the reference ANR-20-THIA-0022.
+\begin_inset VSpace smallskip
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\align center
+—
+
+\begin_inset VSpace smallskip
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+I'd like to extend my warmest thanks to the staff of the Geosciences Center and Mines Paris – PSL,
+ who were always there to help me or just chat throughout my thesis.
+ Thanks to Sandrine,
+ Sarojinee,
+ Christine,
+ Xavier,
+ Denis and Farid.
+ I would like to thank all my colleagues in the Geophysics team,
+ who included me in the team and thanks to whom the atmosphere was always positive and encouraging.
+ Thanks to Véronique,
+ Alexandrine,
+ Pierre,
+ Gianluca,
+ Carlos and Mark.
+ I also had the chance to chat over many a coffee in the Geology,
+ Geostatistics and Hydrodynamics & Reactions groups,
+ and I'd like to thank the members of these teams for all the fascinating discussions.
+ Thanks to Christine,
+ Louison,
+ Damien,
+ Nicolas,
+ Pierre,
+ Mike and Thomas.
+\end_layout
+
+\begin_layout Standard
+Thanks to all the other PhD students whose openness and humor made my four-year thesis unforgettable.
+ Thanks to Rita,
+ Christine,
+ Inès,
+ Carla,
+ Nadège,
+ Nour,
+ Christina,
+ Nadine,
+ Jinlin,
+ Milad,
+ Antoine,
+ Théo,
+ Yuke,
+ Ali,
+ Victor and Ramón in geophysics,
+ and thanks to Lucia,
+ Diana,
+ Ferdinand,
+ Charlie,
+ Jean,
+ Alexis,
+ Alan,
+ Fabien,
+ Loïc,
+ Gabriel,
+ Ümit,
+ Firas and Masi in the other teams.
+ A big thank you to my family and friends who have always been there to support me.
+ Thank you Julie,
+ Isabelle,
+ Dominique,
+ Mathieu,
+ Margot,
+ Lucie,
+ Luís,
+ Marie Luise,
+ Gabi,
+ Eric,
+ Sohail,
+ Thibault and Vincent.
+\end_layout
+
+\begin_layout Standard
+Finally,
+ my heartfelt thanks to my thesis supervisors for believing in me,
+ for their kindness,
+ for their frankness,
+ and above all for passing on to me their scientific rigor and humility.
+ Thanks to you,
+ I'm no longer afraid to say "I don't know".
+ Working with you was a real pleasure.
+ Thank you,
+ Hervé and Nicolas.
+\end_layout
+
+\end_body
+\end_document

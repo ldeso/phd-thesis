@@ -1,0 +1,11360 @@
+#LyX 2.4 created this file. For more info see https://www.lyx.org/
+\lyxformat 620
+\begin_document
+\begin_header
+\save_transient_properties false
+\origin unavailable
+\textclass article
+\begin_metadata
+lang=en,pdfversion=1.7,pdfstandard=A-2u
+\end_metadata
+\use_default_options true
+\maintain_unincluded_children no
+\language english
+\language_package none
+\inputencoding utf8
+\fontencoding auto
+\font_roman "lmodern" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\float_placement class
+\float_alignment center
+\paperfontsize 12
+\spacing single
+\use_hyperref true
+\pdf_bookmarks true
+\pdf_bookmarksnumbered true
+\pdf_bookmarksopen false
+\pdf_bookmarksopenlevel 1
+\pdf_breaklinks true
+\pdf_pdfborder true
+\pdf_colorlinks true
+\pdf_backref false
+\pdf_pdfusetitle false
+\papersize a4
+\use_geometry false
+\use_package amsmath 2
+\use_package amssymb 2
+\use_package cancel 1
+\use_package esint 1
+\use_package mathdots 1
+\use_package mathtools 1
+\use_package mhchem 1
+\use_package stackrel 1
+\use_package stmaryrd 1
+\use_package undertilde 1
+\cite_engine natbib
+\cite_engine_type authoryear
+\biblio_style plainnat
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date true
+\justification true
+\use_refstyle 1
+\use_formatted_ref 0
+\use_minted 0
+\use_lineno 0
+\branch Article PINN-SPDE
+\selected 1
+\filename_suffix 0
+\color background background
+\end_branch
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style english
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tablestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\postpone_fragile_content true
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+\begin_inset FormulaMacro
+\renewcommand{\vect}[1]{\boldsymbol{#1}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\op}[1]{\mathcal{#1}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\phyop}{\op A}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\boundop}{\op B}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\obs}[1]{#1_{\mathrm{d}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\newcommand{\deriv}[2]{\frac{\mathrm{d}#1}{\mathrm{d}#2}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\dtt}[1]{\frac{\partial^{2}#1}{\partial t^{2}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\dt}[1]{\frac{\partial#1}{\partial t}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\dx}[1]{\frac{\partial#1}{\partial x}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\grad}{\vect{\nabla}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\diver}{\grad\cdot}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\lapl}{\Delta}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\pinn}[1]{#1_{\mathrm{PINN}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\weak}[1]{#1_{\mathrm{weak}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\hard}[1]{#1_{\mathrm{hard}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\bayes}[1]{#1_{\mathrm{SPDE}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\pinnbayes}[1]{#1_{\mathrm{PINN\mathchar45SPDE}}}
+{#1_{\mathrm{PINN\textrm{-}SPDE}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\newcommand{\coeff}{\vect{\lambda}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\newcommand{\had}{\odot}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\norm}[1]{\left\Vert #1\right\Vert }
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\mse}[1]{\frac{1}{2}\norm{#1}^{2}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\phy}[1]{#1_{\mathrm{p}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\bound}[1]{#1_{\mathrm{b}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\init}[1]{#1_{\mathrm{i}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\argmin}{\operatorname*{argmin}}
+{\mathrm{argmin}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\argmax}{\operatorname*{argmax}}
+{\mathrm{argmax}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\dotprod}[2]{#1\cdot#2}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\prob}{\pi}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\mat}[1]{\boldsymbol{#1}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\e}{\mathrm{e}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\restrictop}{\op R}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\tran}[1]{#1^{\intercal}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\newcommand{\diff}{\mathrm{d}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\var}{\operatorname{Var}}
+{\mathrm{Var}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\refer}[1]{#1_{0}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\pert}[1]{\delta#1}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\abs}[1]{\left|#1\right|}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\cov}{\operatorname{Cov}}
+{\mathrm{Cov}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\true}[1]{#1_{\mathrm{true}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\du}[1]{\frac{\partial#1}{\partial u}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\dv}[1]{\frac{\partial#1}{\partial v}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\scat}[1]{#1_{\mathrm{scatt}}}
+\end_inset
+
+
+\begin_inset FormulaMacro
+\renewcommand{\first}[1]{#1_{\mathrm{first}}}
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Title
+Bayesian physics-informed neural networks with explicit loss weights
+\end_layout
+
+\begin_layout Author
+Léo de Souza
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+thanks{Corresponding author.
+ Email:
+ mail@leodesouza.net}
+\end_layout
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+and 
+\end_layout
+
+\end_inset
+
+Nicolas Desassis
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+and 
+\end_layout
+
+\end_inset
+
+Hervé Chauris
+\end_layout
+
+\begin_layout Address
+\begin_inset Argument 1
+status collapsed
+
+\begin_layout Plain Layout
+1
+\end_layout
+
+\end_inset
+
+Mines Paris,
+ PSL University,
+ Center for geosciences and geoengineering,
+ 77300 Fontainebleau,
+ France
+\end_layout
+
+\begin_layout Abstract
+In the emerging field of scientific machine learning,
+ physics-informed neural networks
+\begin_inset space ~
+\end_inset
+
+(PINNs) are a method for solving partial differential equations by approximating their dependent variables with neural networks.
+ The appeal of PINNs lies in their adaptability,
+ and in the last years they have been used successfully to solve diverse types of forward and inverse problems.
+ PINNs,
+ however,
+ have been found to be difficult to justify theoretically and difficult to train,
+ in large part due to their necessity to have correct weights to balance the different terms of their loss function.
+ In this paper,
+ we present an approach to derive a physically meaningful expression for these weights.
+ Assuming that the dependent variables modeled by PINNs are subject to a small stochastic perturbation of known variance,
+ we linearize the stochastic partial differential equation associated with a physical loss term to obtain an expression of its space- and time-dependent variance.
+ We use this approach to express the variance of the physical loss term in a seismic imaging problem.
+ After a statistical verification of this variance on an elementary one-dimensional seismic imaging problem,
+ we use the inverse of this variance as a weight for the physical loss term in a synthetic two-dimensional seismic imaging problem solved by a PINN,
+ while the other weights are set heuristically.
+ We observe that the PINN converges faster with this dynamic spate- and time-dependent weight than when all the weights of the loss function are static scalars set heuristically.
+\end_layout
+
+\begin_layout Standard
+
+\emph on
+Keywords:
+
+\emph default
+ Acoustic wave equation;
+ Inverse problem;
+ Physics-informed neural network;
+ Scientific machine learning;
+ Seismic imaging;
+ Stochastic partial differential equation
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Introduction
+\end_layout
+
+\begin_layout Standard
+Deep learning algorithms are well suited for solving problems where they can learn from large amounts of data
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "lecunDeepLearning2015"
+literal "false"
+
+\end_inset
+
+.
+ On the other hand,
+ scientific problems often feature small amounts of data,
+ because observational data are typically expensive to acquire.
+ As a consequence,
+ numerical solvers are often based on the use of prior knowledge,
+ typically encoded as differential equations or covariance functions.
+ The emerging field of scientific machine learning strives to connect existing methods that are tailored to specific numerical problems (such as the finite difference method and the finite element method) and new machine learning methods that have brought impressive results to other fields but typically require large amounts of training data
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "rackauckasUniversalDifferentialEquations2021"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+Physics-informed neural networks
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "raissiPhysicsinformedNeuralNetworks2019"
+literal "false"
+
+\end_inset
+
+ are a scientific machine learning method that was first imagined in the 90s
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "dissanayakeNeuralnetworkbasedApproximationsSolving1994,meadeNumericalSolutionLinear1994,lagarisArtificialNeuralNetworks1998"
+literal "false"
+
+\end_inset
+
+ and that rose in popularity in recent years,
+ leading to applications in diverse fields including fluid mechanics
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "sunSurrogateModelingFluid2020,kagPhysicsinformedDataBased2022"
+literal "false"
+
+\end_inset
+
+,
+ medical science
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "caiArtificialIntelligenceVelocimetry2021"
+literal "false"
+
+\end_inset
+
+,
+ epidemiology
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "caiFractionalSEIRModel2022"
+literal "false"
+
+\end_inset
+
+,
+ material science
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "liuMultiFidelityPhysicsConstrainedNeural2019,shuklaPhysicsInformedNeuralNetwork2022"
+literal "false"
+
+\end_inset
+
+ and geophysics
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "rasht-beheshtPhysicsInformedNeuralNetworks2022,desouzaFirstStepsApplication2022,chenEikonalTomographyPhysicsInformed2022"
+literal "false"
+
+\end_inset
+
+.
+ Physics-informed neural networks consist in solving physical problems by approximating all of their physical variables with neural networks,
+ and training those networks by measuring how well they satisfy partial differential equations.
+ Physics-informed neural networks are particularly useful for solving inverse problems where,
+ in addition to fitting a partial differential equation,
+ fitting some observational data permits the recovery of physical quantities of interest
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "raissiPhysicsinformedNeuralNetworks2019,cuomoScientificMachineLearning2022"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+To solve inverse problems,
+ traditional numerical methods consist in minimizing a loss function that contains a term measuring the misfit between synthetic and observed data,
+ while partial differential equations and boundary and initial conditions are assumed to be always perfectly respected.
+ In contrast to traditional numerical methods,
+ physics-informed neural networks are trained by minimizing a loss function that is a linear combination of loss terms accounting for not only the misfit between synthetic and observed data,
+ but also the misfit with respect to partial differential equations,
+ and the misfit with respect to initial and boundary conditions.
+ While simply summing these loss terms without any weighting may give satisfying solutions for some problems,
+ this often produces biased results due to an imbalance between the loss terms
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "wangUnderstandingMitigatingGradient2021,wangWhenWhyPINNs2022,mishraEstimatesGeneralizationError2023"
+literal "false"
+
+\end_inset
+
+.
+ Physics-informed neural networks are therefore typically implemented with a different weights applied to their loss terms.
+ These weights are then treated as hyperparameters that are either static,
+ or updated throughout the optimization
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "wangUnderstandingMitigatingGradient2021"
+literal "false"
+
+\end_inset
+
+.
+ Several methods have been proposed for tuning those weights,
+ and have been applied to solving diverse equations such as the wave equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "wangUnderstandingMitigatingGradient2021,wangWhenWhyPINNs2022,mcclennySelfadaptivePhysicsinformedNeural2023"
+literal "false"
+
+\end_inset
+
+,
+ the heat equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "liuDualDimerMethodTraining2021"
+literal "false"
+
+\end_inset
+
+,
+ the Navier–Stokes equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "madduInverseDirichletWeighting2022,perezAutoweightedBayesianPhysicsInformed2023"
+literal "false"
+
+\end_inset
+
+,
+ the Laplace equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "vandermeerOptimallyWeightedLoss2022"
+literal "false"
+
+\end_inset
+
+,
+ the convection–diffusion equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "vandermeerOptimallyWeightedLoss2022"
+literal "false"
+
+\end_inset
+
+,
+ the reaction-diffusion equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "mcclennySelfadaptivePhysicsinformedNeural2023"
+literal "false"
+
+\end_inset
+
+,
+ or the Burgers equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "mcclennySelfadaptivePhysicsinformedNeural2023"
+literal "false"
+
+\end_inset
+
+,
+ making this an active area of research.
+\end_layout
+
+\begin_layout Standard
+In this paper,
+ we present a Bayesian interpretation of physics-informed neural networks that gives an explicit expression for the balancing coefficients in their loss function.
+ The approach developed in this paper is partly similar to the approach called Bayesian physics-informed neural networks,
+ where the Bayesian formulation is obtained by considering observed data or the parameters inverted by the physics-informed neural networks as random variables
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "yangBPINNsBayesianPhysicsinformed2021,linkaBayesianPhysicsInformed2022,perezAdaptiveWeightingBayesian2023"
+literal "false"
+
+\end_inset
+
+.
+ In our approach,
+ however,
+ the Bayesian formulation results from the assumption that the parameters inverted by the physics-informed neural networks are subject to a small perturbation that is a random variable of known variance.
+ After a linearization,
+ we can therefore compute the variance of each loss term and use the inverse of this variance as an 
+\emph on
+explicit
+\emph default
+ weight.
+\end_layout
+
+\begin_layout Standard
+While it has already been proposed to tune the balancing coefficients of Bayesian physics-informed neural networks based on the variance of the gradient of their loss
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "madduInverseDirichletWeighting2022"
+literal "false"
+
+\end_inset
+
+,
+ and while the approach we present in this paper has already been proposed in the context of solving partial differential equations represented with B
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+nobreakdash
+\end_layout
+
+\end_inset
+
+-splines
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "xunParameterEstimationPartial2013"
+literal "false"
+
+\end_inset
+
+,
+ this is the first time that an explicit value is given to the coefficients of the loss functions in the context of physics-informed neural networks.
+\end_layout
+
+\begin_layout Standard
+We apply our Bayesian formulation of physics-informed neural networks to a seismic imaging problem.
+ The goal of this inverse problem is to retrieve some characteristic properties of a physical medium by emitting a seismic wave and observing the wavefield recorded at the surface by some receivers
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "fichtnerTheoreticalBackgroundContinental2008,virieuxOverviewFullwaveformInversion2009"
+pretextlist "fichtnerTheoreticalBackgroundContinental2008"
+posttextlist "fichtnerTheoreticalBackgroundContinental2008"
+literal "false"
+
+\end_inset
+
+.
+ The current state-of-the-art method for seismic imaging is called full waveform inversion
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "laillySeismicInverseProblem1983,tarantolaInversionSeismicReflection1984"
+literal "false"
+
+\end_inset
+
+.
+ This is a 
+\begin_inset Quotes eld
+\end_inset
+
+hard-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ method based on the method of Lagrange multipliers
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "pontryaginMathematicalTheoryOptimal1962"
+literal "false"
+
+\end_inset
+
+,
+ that relies on perfectly and efficiently solving the wave equation and its adjoint at every update of the velocity model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "plessixReviewAdjointstateMethod2006"
+literal "false"
+
+\end_inset
+
+.
+ A 
+\begin_inset Quotes eld
+\end_inset
+
+weak constraint
+\begin_inset Quotes erd
+\end_inset
+
+ method has also been proposed under the name of wavefield reconstruction inversion
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "vanleeuwenMitigatingLocalMinima2013,aghamiryImprovingFullwaveformInversion2019"
+literal "false"
+
+\end_inset
+
+.
+ This method consists of retrieving characteristic properties of a medium and the associated wavefield by alternating between minimizing a loss function that measures the misfit to observed data and the misfit to the wave equation as separate terms,
+ and maximizing coefficients weighting those terms.
+ While the formulation of this 
+\begin_inset Quotes eld
+\end_inset
+
+weak-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ method is similar to the formulations of 
+\begin_inset Quotes eld
+\end_inset
+
+weak-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ methods for physics-informed neural networks
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "liuDualDimerMethodTraining2021,mcclennySelfadaptivePhysicsinformedNeural2023"
+literal "false"
+
+\end_inset
+
+,
+ it differs from our method because it does not give an explicit value to the weights that are balancing the terms of the loss function.
+\end_layout
+
+\begin_layout Standard
+The paper is organized as follows.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-methods"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we give a general formulation of an inverse problem and define an example of a seismic imaging problem.
+ We describe how to solve this inverse problem with physics-informed neural networks,
+ and we add descriptions for general 
+\begin_inset Quotes eld
+\end_inset
+
+weak-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+hard-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ methods.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we use our approach to define a Bayesian formulation of the seismic imaging problem,
+ and we derive an explicit expression of this variance of the loss function term that measures the misfit with respect to the physics.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-res"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we provide a statistical verification for the expression of the variance through an elementary one-dimensional seismic imaging problem.
+ We then solve a two-dimensional seismic imaging problem with a physics-informed neural network,
+ where we use the expression of the inverse of this variance as the weight for the physical loss term of the loss function,
+ while the weights of the other loss terms are set heuristically.
+ After comparing these results with the results obtained when setting all the weights of the loss function heuristically,
+ we discuss these results in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-discuss"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ and conclude in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-concl"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Section
+Methods
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-methods"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+This section provides a theoretical background and introduces the relevant associated methods.
+ This article aims to show that interpreting an inverse problem as a stochastic problem can lead to a physics-informed neural network formulation with a statistical meaning and an explicit value for each of the balancing weights found in the loss function.
+\end_layout
+
+\begin_layout Standard
+We start by formally describing a general type of inverse problem in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ and present an example known as the seismic imaging problem.
+ We then introduce the focus of this article,
+ the physics-informed neural network formulation for solving inverse problems,
+ in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-minimax"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we recall that the physics-informed neural network formulation with a minimax optimization scheme can be interpreted as a weak-constraint formulation,
+ and in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-constrained"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ we describe the link between weak-constraint formulations and hard-constraint formulations that are typically used for solving inverse problems.
+ Finally,
+ in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we introduce the stochastic partial differential equation framework,
+ which results from interpreting an inverse problem as a stochastic problem.
+\end_layout
+
+\begin_layout Standard
+The analysis of these different methods is provided with the aim to show a link between the physics-informed neural network formulation and stochastic partial differential equations,
+ which we will describe further in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Inverse Problems
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-inv-prob"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+We call 
+\begin_inset Quotes eld
+\end_inset
+
+inverse problem
+\begin_inset Quotes erd
+\end_inset
+
+ a problem where the objective is to recover the values of hidden parameters that govern a physical phenomenon,
+ from sparse observed data that are related to this phenomenon
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "tarantolaInverseProblemTheory2005"
+literal "false"
+
+\end_inset
+
+.
+ As an example,
+ the seismic imaging problem is an inverse problem where the aim is to determine the hidden properties of the subsurface (velocity,
+ density\SpecialChar ldots
+) that govern the propagation of pressure waves emitted by a seismic source,
+ based on some direct observations of the pressure wavefield at the surface.
+\end_layout
+
+\begin_layout Standard
+We consider a well-defined inverse problem where a vector field
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ contains physical quantities that feature observed data (such as pressure or particle displacement),
+ and a vector field
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ contains physical quantities that govern an associated physical phenomenon but for which there is no direct observed data (such as velocity,
+ density,
+ or attenuation).
+ We consider the case where 
+\begin_inset Formula $\vect u$
+\end_inset
+
+ depends on the space and time coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $t$
+\end_inset
+
+,
+ while 
+\begin_inset Formula $\vect v$
+\end_inset
+
+ only depends on the space coordinate
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+.
+ We describe the physics governing this inverse problem with a system of four equations:
+\begin_inset Formula 
+\begin{alignat}{3}
+\phy F(\vect u,\vect v) & =\phyop[\vect u,\vect v](\vect x,t)-\vect f(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\Omega\mbox{,}\enskip & t & \in T\mbox{,}\label{eq:spde-phys}\\
+\bound F(\vect u,\vect v) & =\boundop[\vect u,\vect v](\vect x,t)-\vect g(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\partial\Omega\mbox{,}\enskip & t & \in T\mbox{,}\label{eq:spde-bound}\\
+\init F(\vect u) & =\vect u(\vect x,0)-\vect h(\vect x)=\vect 0\mbox{,}\quad & \vect x & \in\overline{\Omega}\mbox{,}\label{eq:spde-init}\\
+\obs F(\vect u) & =\vect u(\vect x,t)-\vect d(\vect x,t)=\vect 0\mbox{,}\quad & \vect x & \in\obs{\Omega}\mbox{,}\enskip & t & \in\obs T\mbox{,}\label{eq:spde-obs}
+\end{alignat}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phyop$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\boundop$
+\end_inset
+
+ are nonlinear differential operators,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${T\subset\mathbb{R}^{+}}$
+\end_inset
+
+ is the set of time coordinates.
+ We interpret these equations as follows:
+\end_layout
+
+\begin_layout Description
+Equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "true"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ is a partial differential equation that describes the physics inside the spatial domain,
+ which is the set
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${\Omega\subset\mathbb{R}^{n}}$
+\end_inset
+
+ of 
+\begin_inset Formula $n$
+\end_inset
+
+-dimensional spatial coordinates.
+ We define the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy F$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Description
+Equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-bound"
+plural "false"
+caps "true"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ describes the physics at the boundaries
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\partial\Omega$
+\end_inset
+
+ of the spatial domain.
+ We define the 
+\begin_inset Quotes eld
+\end_inset
+
+boundary condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\bound F$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Description
+Equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-init"
+plural "false"
+caps "true"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ describes the initial state.
+ This equation is defined at the initial time in the closure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\overline{\Omega}$
+\end_inset
+
+ of the spatial domain,
+ which is the union of the spatial domain
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\Omega$
+\end_inset
+
+ and its boundary
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\partial\Omega$
+\end_inset
+
+.
+ We define the 
+\begin_inset Quotes eld
+\end_inset
+
+initial condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init F$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Description
+Equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-obs"
+plural "false"
+caps "true"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ describes the fit to observed data.
+ This equation is defined only at the sets of spatial coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\Omega}$
+\end_inset
+
+ and temporal coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs T$
+\end_inset
+
+ that feature observed data for 
+\begin_inset Formula $\vect u$
+\end_inset
+
+,
+ called
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+.
+ The sets of coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\Omega}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs T$
+\end_inset
+
+ are typically the coordinates of the receivers used to acquire observed data.
+ We define the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs F$
+\end_inset
+
+ that should be minimized during the inversion to make the proposed solution for
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ fit the observed data
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+We note that the difference between a forward problem and an inverse problem is that a forward problem does not feature observational data,
+ and therefore does not require equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-obs"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+To solve this type of inverse problem,
+ it is useful to define four terms evaluating misfits with regards to each of equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "true"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+–
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-obs"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+.
+ We define the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ term
+\begin_inset space ~
+\end_inset
+
+ 
+\begin_inset Formula $\obs J$
+\end_inset
+
+,
+ the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ term
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy J$
+\end_inset
+
+,
+ the 
+\begin_inset Quotes eld
+\end_inset
+
+boundary condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ term
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\bound J$
+\end_inset
+
+,
+ and the 
+\begin_inset Quotes eld
+\end_inset
+
+initial condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ term
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init J$
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{align}
+\obs J(\tilde{\vect u},\obs{\coeff}) & =\mse{\obs{\coeff}\had\obs F(\tilde{\vect u})}_{\substack{\vect x\in\obs{\Omega}\\
+t\in\obs T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-obs}\\
+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff}) & =\mse{\phy{\coeff}\had\phy F(\tilde{\vect u},\tilde{\vect v})}_{\substack{\vect x\in\Omega\\
+t\in T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-phys}\\
+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff}) & =\mse{\bound{\coeff}\had\bound F(\tilde{\vect u},\tilde{\vect v})}_{\substack{\vect x\in\partial\Omega\\
+t\in T
+}
+}\mbox{,}\label{eq:spde-loss-pinn-boundary}\\
+\init J(\tilde{\vect u},\init{\coeff}) & =\mse{\init{\coeff}\had\init F(\tilde{\vect u})}_{\vect x\in\overline{\Omega}}\mbox{,}\label{eq:spde-loss-pinn-initial}
+\end{align}
+
+\end_inset
+
+where the Euclidian norms are computed using the coordinates in subscript,
+ 
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ are proposed solutions to the inverse problem,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\coeff}$
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+,
+ 
+\begin_inset Formula $\phy{\coeff}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\bound{\coeff}$
+\end_inset
+
+,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init{\coeff}$
+\end_inset
+
+
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+ are balancing coefficients that are either scalar or vectors whose size permits an elementwise product denoted
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\had$
+\end_inset
+
+.
+ While we decided to define these misfit as least squares,
+ it is also possible to use alternatives such as cross-correlation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "luoWaveequationTraveltimeInversion1991"
+literal "false"
+
+\end_inset
+
+ or optimal transport
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "metivierOptimalTransportApproach2016"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+To illustrate this formulation and for a more intuitive understanding,
+ we consider a seismic imaging problem where the objective is to establish the characteristics of a physical medium based on the propagation of pressure waves in this medium,
+ given some observations of the pressure wavefield at specified receiver positions.
+\end_layout
+
+\begin_layout Standard
+We consider the simple case of a seismic imaging problem,
+ where pressure waves are emitted by a known seismic source
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $f_{\vect s}$
+\end_inset
+
+ at the surface position
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect s$
+\end_inset
+
+ of a physical medium that is entirely described by its true velocity
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v(\vect x)$
+\end_inset
+
+ (figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-velocity"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ This configuration causes pressure waves to propagate in the physical medium following the acoustic wave equation,
+ which results in the true wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\vect x,t)$
+\end_inset
+
+ (figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-wavefield-full"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ right
+\end_layout
+
+\end_inset
+
+).
+ A receiver located at the surface records observations of this pressure wavefield (figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-wavefield-surf"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ left)
+\end_layout
+
+\end_inset
+
+.
+ In the above formulation,
+ the acoustic wave equation can be formulated as equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ by defining the acoustic wave operator as
+\begin_inset Formula 
+\begin{equation}
+\phyop[\vect u,\vect v]=\frac{1}{\vect v^{2}}\dtt{\vect u}-\lapl\vect u\mbox{.}\label{eq:spde-wave-op}
+\end{equation}
+
+\end_inset
+
+We define the seismic source term
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect f(\vect x,t)$
+\end_inset
+
+ from the source wavelet
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect f_{\vect s}(t)$
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\vect f(\vect x,t)=f_{\vect s}(t)\delta(\vect x-\vect s)\mbox{,}\quad[\vect s,\vect x]\in\Omega\mbox{,}\enskip t\in T\mbox{,}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\delta$
+\end_inset
+
+ represents the Dirac delta function.
+ In order to simulate a spatial domain of infinite size,
+ we use the Mur absorbing boundary condition
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "murAbsorbingBoundaryConditions1981"
+literal "false"
+
+\end_inset
+
+,
+ which models perfectly absorbing boundaries in one spatial dimension.
+ Consequently,
+ we define the boundary operator
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\boundop$
+\end_inset
+
+ from equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-bound"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\boundop[\vect u,\vect v]=\frac{1}{\rho\vect v}\dt{\vect u}\pm\frac{\partial\vect u}{\partial x_{i}}\mbox{,}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $x_{i}$
+\end_inset
+
+ is a component of the coordinate vector
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+ in the direction perpendicular to a boundary,
+ and where the plus or minus sign describes whether a boundary is located respectively at a high or a low spatial coordinate.
+ We consider that no force is exerted at spatial boundaries,
+ which means the term
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect g(\vect x,t)$
+\end_inset
+
+ in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-bound"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ is defined as
+\begin_inset Formula 
+\begin{equation}
+\vect g(\vect x,t)=\vect 0\mbox{,}\quad\vect x\in\partial\Omega\mbox{,}\enskip t\in T\mbox{.}
+\end{equation}
+
+\end_inset
+
+We consider that the initial pressure field is at rest,
+ which lets us define the initial condition term in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-init"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\vect h(\vect x)=\vect 0\mbox{,}\quad\vect x\in\overline{\Omega}\mbox{.}
+\end{equation}
+
+\end_inset
+
+Finally,
+ we consider that the observed data
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+ in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-obs"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ is the true pressure field taken at the receiver coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${\vect x\in\obs{\Omega}}$
+\end_inset
+
+,
+ at all times 
+\begin_inset Formula ${t\in T}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+To simplify the implementation of this seismic imaging problem,
+ we define a scattered wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "alkhalifahWavefieldSolutionsMachine2020"
+literal "false"
+
+\end_inset
+
+ as the difference between the true wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and an initial guess for the wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\first{\vect u}$
+\end_inset
+
+,
+ which is computed by propagating the wavefield in an initial guess for the velocity model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\first{\vect v}$
+\end_inset
+
+ using the finite difference method.
+ This is equivalent to defining the differential operator from equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\scat{\phyop}[\vect u,\vect v]=\frac{1}{\vect v^{2}}\left(\dtt{\vect u}-\dtt{\first{\vect u}}\right)-(\lapl\vect u-\lapl\first{\vect u})+\left(\frac{1}{\vect v^{2}}-\frac{1}{\first{\vect v}^{2}}\right)\dtt{\first{\vect u}}\mbox{.}\label{eq:spde-scat-wave-op}
+\end{equation}
+
+\end_inset
+
+Thanks to this substitution (which is not a linearization),
+ the source term becomes
+\begin_inset Formula 
+\begin{equation}
+\scat{\vect f}(\vect x,t)=\vect 0\mbox{.}\label{eq:spde-scat-source}
+\end{equation}
+
+\end_inset
+
+As working with the scattered wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u-\first{\vect u}$
+\end_inset
+
+ instead of the wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ alleviates the need to implement a source term,
+ physics-informed neural network implemented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-res"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ are all modeling the scattered wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u-\first{\vect u}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/velocity.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset space \hspace*{}
+\length -15pt
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/velocity.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Mean and perturbed one-dimensional velocity profiles
+\end_layout
+
+\end_inset
+
+Subsurface velocity profile.
+ The solid line represents the 
+\begin_inset Quotes eld
+\end_inset
+
+true
+\begin_inset Quotes erd
+\end_inset
+
+ velocity profile.
+ We construct the true velocity profile by adding a small random noise to a 
+\begin_inset Quotes eld
+\end_inset
+
+mean
+\begin_inset Quotes erd
+\end_inset
+
+ velocity represented by the dashed line.
+ The dotted line is the velocity profile obtained by adding a different realization of the random noise to the mean velocity profile.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-velocity"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset space \hspace*{}
+\length 15pt
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={25pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-wavefield-surf"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/wavefield_surf.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,30pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-wavefield-full"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/wavefield.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/wavefield_surf.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/wavefield.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Wave propagation in the mean velocity profile
+\end_layout
+
+\end_inset
+
+Wave propagation in the subsurface,
+ through the unperturbed or 
+\begin_inset Quotes eld
+\end_inset
+
+mean
+\begin_inset Quotes erd
+\end_inset
+
+ velocity profile shown in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-velocity"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-wavefield-surf"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+Observed wavefield measured by surface receivers,
+ where the depth is equal to zero.
+ 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-wavefield-full"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(right)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+Full wavefield.
+ The locations of velocity discontinuities are shown with vertical dotted lines.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-wavefield"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Physics-Informed Neural Networks
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-pinn"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Weak Constraints and Minimax Optimization
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-minimax"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In the 
+\begin_inset Quotes eld
+\end_inset
+
+weak-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ class of methods for solving inverse problems,
+ constraints are 
+\begin_inset Quotes eld
+\end_inset
+
+weakly enforced
+\begin_inset Quotes erd
+\end_inset
+
+ by assigning a coefficient to each constraint term and updating those coefficients such that they maximize the loss function.
+ The process of finding coefficients that maximize the loss function is called 
+\begin_inset Quotes eld
+\end_inset
+
+dual problem
+\begin_inset Quotes erd
+\end_inset
+
+,
+ and is carried out in parallel to the process of minimizing the loss function to find the solutions
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+,
+ which is the corresponding 
+\begin_inset Quotes eld
+\end_inset
+
+primal problem
+\begin_inset Quotes erd
+\end_inset
+
+.
+ This is called a minimax optimization scheme and can also be written as
+\begin_inset Formula 
+\begin{equation}
+\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ are candidate solutions to the inverse problem,
+ 
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+
+\begin_inset Formula $\obs{\coeff}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\phy{\coeff}$
+\end_inset
+
+,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\bound{\coeff}$
+\end_inset
+
+ are coefficients that depend on space and time coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $t$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\init{\coeff}$
+\end_inset
+
+ is a coefficient that depends on the space coordinate
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs J$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\phy J$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\bound J$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init J$
+\end_inset
+
+ are respectively the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+boundary condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+initial condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ terms defined in equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-obs"
+plural "true"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+–
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-initial"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+.
+ As what matters is the relative weight between these terms,
+ the coefficient
+\begin_inset space ~
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+
+\begin_inset Formula $\obs{\coeff}$
+\end_inset
+
+ that is assigned to the data misfit is optional and does not change during the optimization.
+\end_layout
+
+\begin_layout Standard
+Minimax optimization schemes have been proposed to solve the problem of balancing the loss terms of physics-informed neural networks,
+ first with scalar coefficients
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "liuDualDimerMethodTraining2021"
+literal "false"
+
+\end_inset
+
+ and more recently with weights that depends on space and time like in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-minimax"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "mcclennySelfadaptivePhysicsinformedNeural2023"
+literal "false"
+
+\end_inset
+
+.
+ In the context of seismic imaging,
+ this type of optimization methods has been used since the 2010s under the name of wavefield reconstruction inversion
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "vanleeuwenMitigatingLocalMinima2013"
+literal "false"
+
+\end_inset
+
+.
+ A particularity of the wavefield reconstruction inversion approach is that the minimization and maximization steps are typically conducted separately in an alternated manner
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "aghamiryImprovingFullwaveformInversion2019"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+Hard Constraints and Lagrange Multipliers
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-constrained"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In contrast to 
+\begin_inset Quotes eld
+\end_inset
+
+weak-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ methods described in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-minimax"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+hard-constraint
+\begin_inset Quotes erd
+\end_inset
+
+ methods consist in minimizing an observed data misfit while fully respecting all constraints throughout the entire optimization.
+ In the inverse problem formulation introduced in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ respecting the constraints means that equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-bound"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+,
+ and 
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-init"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ are satisfied.
+ These equations can therefore be solved numerically at each optimization step to obtain the proposed solution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ from
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+.
+ In other words,
+ 
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ can be considered function of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+.
+ Using the mean squared error as the loss function,
+ we can write this minimization problem as
+\end_layout
+
+\begin_layout Standard
+\begin_inset Formula 
+\begin{equation}
+\argmin_{\tilde{\vect v}}\hard J(\tilde{\vect u}(\tilde{\vect v}))=\mse{\obs F(\tilde{\vect u}(\tilde{\vect v}))}_{\substack{\vect x\in\obs{\Omega}\\
+t\in\obs T
+}
+}\mbox{,}\label{eq:spde-loss-constrained-obs}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs F$
+\end_inset
+
+ is the 
+\begin_inset Quotes eld
+\end_inset
+
+observed data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional defined in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-obs"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ Assuming that the derivative of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\hard J(\tilde{\vect u}(\tilde{\vect v}))$
+\end_inset
+
+ with respect to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ is continuous,
+ a local minimum for
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ is found when this derivative is equal to zero.
+ To avoid having to compute the derivative of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}(\tilde{\vect v})$
+\end_inset
+
+ with respect to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ explicitly,
+ we use the method of Lagrange multipliers to write the loss function as a Lagrangian,
+ which contains all the constraints and their associated coefficients.
+ According to this method,
+ the minimization problem
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-constrained-obs"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ is equivalent to
+\begin_inset Formula 
+\begin{equation}
+\argmin_{\tilde{\vect v}}L(\tilde{\vect v},\phy{\coeff},\bound{\coeff},\init{\coeff})=\hard J(\tilde{\vect u}(\tilde{\vect v}))+\dotprod{\phy{\coeff}}{\phy F(\tilde{\vect u},\tilde{\vect v})}+\dotprod{\bound{\coeff}}{\bound F(\tilde{\vect u},\tilde{\vect v})}+\dotprod{\init{\coeff}}{\init F(\tilde{\vect u})}\mbox{,}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy F$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\bound F$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init F$
+\end_inset
+
+ are identical to the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+boundary condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional and 
+\begin_inset Quotes eld
+\end_inset
+
+initial condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional defined in equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "true"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+–
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-init"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+,
+ and where the coefficients 
+\begin_inset Formula $\phy{\coeff}$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\bound{\coeff}$
+\end_inset
+
+,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\init{\coeff}$
+\end_inset
+
+ are 
+\begin_inset Quotes eld
+\end_inset
+
+Lagrange multipliers
+\begin_inset Quotes erd
+\end_inset
+
+ that depend on 
+\begin_inset Formula $\vect x$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $t$
+\end_inset
+
+.
+ Assuming that all these terms have continuous derivatives with respect to the proposed solution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+,
+ a local minimum is found when
+\begin_inset Formula 
+\begin{equation}
+\deriv{\hard J}{\tilde{\vect v}}=\frac{\partial\hard J}{\partial\tilde{\vect v}}=\vect 0\mbox{.}\label{eq:spde-loss-constrained-partial}
+\end{equation}
+
+\end_inset
+
+ The values of the Lagrange multipliers are found by solving the system of equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "true"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-bound"
+plural "true"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-init"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-constrained-partial"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+,
+ and can be used to compute the derivative of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\hard J(\tilde{\vect u}(\tilde{\vect v}))$
+\end_inset
+
+ with respect to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ without needing to compute the derivative of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}(\tilde{\vect v})$
+\end_inset
+
+ with respect to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ explicitly.
+\end_layout
+
+\begin_layout Standard
+The method of Lagrange multipliers is also known as the adjoint-state method,
+ which was first developed in the context of control theory 
+\begin_inset CommandInset citation
+LatexCommand citep
+key "pontryaginMathematicalTheoryOptimal1962"
+literal "false"
+
+\end_inset
+
+.
+ It was first applied to an inverse problem by 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "chaventIdentificationFunctionalParameters1974"
+literal "false"
+
+\end_inset
+
+,
+ and to the problem of seismic imaging for full waveform inversion by 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "laillySeismicInverseProblem1983"
+literal "false"
+
+\end_inset
+
+ and 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "tarantolaInversionSeismicReflection1984"
+literal "false"
+
+\end_inset
+
+.
+ 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "plessixReviewAdjointstateMethod2006"
+literal "false"
+
+\end_inset
+
+ makes an overview of this method in the context of seismic imaging.
+ 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "lecunTheoreticalFrameworkBackPropagation1988"
+literal "false"
+
+\end_inset
+
+ notably proposed to use this method for training neural networks.
+ More recently,
+ 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "chenNeuralOrdinaryDifferential2018"
+literal "false"
+
+\end_inset
+
+ introduced a new family of neural networks where the building blocks are traditional differential equation solvers that are based on this method.
+ In the context of physics-informed neural networks,
+ 
+\begin_inset CommandInset citation
+LatexCommand citet
+key "luPhysicsInformedNeuralNetworks2021"
+literal "false"
+
+\end_inset
+
+ have been able to use this method to design physics-informed neural networks with hard constraints.
+\end_layout
+
+\begin_layout Standard
+Here we described deterministic approaches that can be used to solve general inverse problems with physics-informed neural-networks.
+ With these approaches,
+ the loss function of physics-informed neural networks is a linear combination of loss terms whose balancing coefficients have to be determined during the optimization.
+ The next section presents a new Bayesian approach that require a reinterpretation of the general inverse problem descried in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ as a stochastic problem,
+ and results in an explicit formulation for each balancing coefficient.
+\end_layout
+
+\begin_layout Section
+The Stochastic Partial Differential Equation Approach
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-theory"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In this section,
+ we present a stochastic modeling approach for solving the general type of inverse problem formulated in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ based on stochastic partial differential approach
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "whittleStationaryProcessesPlane1954,lindgrenExplicitLinkGaussian2011,pereiraGeostatisticsLargeDatasets2022,allardFullyNonseparableGneiting2022"
+literal "false"
+
+\end_inset
+
+.
+ Assuming a small perturbation of the physical parameter
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+,
+ we operate a scale separation between a reference parameter
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ responsible for the general large-scale structure of our physical quantity
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\vect v)$
+\end_inset
+
+,
+ and a small-scale stochastic perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ responsible for small details in
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\vect v)$
+\end_inset
+
+ that are difficult to obtain during the inversion.
+ This small perturbation hypothesis allows us to derive an explicit formulation for the hyperparameters that are used to balance the different terms of the loss function of physics-informed neural networks,
+ previously described in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+We consider an inverse problem where a parameter field
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v(\vect x)$
+\end_inset
+
+ produces a variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\vect x,t)$
+\end_inset
+
+ according to a physical phenomenon where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $t$
+\end_inset
+
+ are respectively spatial and physical coordinates.
+ We model the physical relationship between
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ as a partial differential equation expressed as equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ We consider that we have observations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+ of the variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ at certain positions.
+ In addition to the inverse problem formulation introduced in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we consider that:
+\end_layout
+
+\begin_layout Enumerate
+We have some a priori structural knowledge on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+,
+\end_layout
+
+\begin_layout Enumerate
+The observations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+ feature some uncertainty,
+\end_layout
+
+\begin_layout Enumerate
+Our proposed solution called
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ also contains some uncertainty due to the loss of information caused by the inversion process.
+\end_layout
+
+\begin_layout Standard
+We model these uncertainties as Gaussian noises of known variances,
+ which can typically be estimated from prior knowledge of the physical problem.
+\end_layout
+
+\begin_layout Standard
+We express the relationship between the variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and observed data
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+ as the equation
+\begin_inset Formula 
+\begin{equation}
+\obs{\tilde{F}}(\vect u)=\vect d-\restrictop\vect u+\obs{\vect{\varepsilon}}\mbox{,}\label{eq:spde-stoch-obs}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\tilde{F}}$
+\end_inset
+
+ is the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ function which we are going to minimize,
+ 
+\begin_inset Formula $\restrictop$
+\end_inset
+
+ is an operator that samples
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ at observation positions,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\vect{\varepsilon}}$
+\end_inset
+
+ is a random noise that follows a Gaussian distribution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\op G$
+\end_inset
+
+ of mean
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect 0$
+\end_inset
+
+ and variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\vect{\sigma}}^{2}$
+\end_inset
+
+:
+\begin_inset Formula 
+\begin{equation}
+\obs{\vect{\varepsilon}}\sim\op G(\vect 0,\obs{\vect{\sigma}}^{2})\mbox{.}
+\end{equation}
+
+\end_inset
+
+ Similarly,
+ we express the proposed solution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ under the assumption of weak perturbations as
+\begin_inset Formula 
+\begin{equation}
+\tilde{\vect v}=\refer{\vect v}+\pert{\vect v}\mbox{,}\quad\mbox{with }\norm{\pert{\vect v}}\ll\norm{\refer{\vect v}},
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ is a reference solution and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ is a perturbation that we assimilate to a random 
+\begin_inset Quotes eld
+\end_inset
+
+parameter misfit
+\begin_inset Quotes erd
+\end_inset
+
+ noise
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\varepsilon}_{v}$
+\end_inset
+
+.
+ This noise
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\varepsilon}_{v}$
+\end_inset
+
+ has no unit,
+ is normalized by
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+,
+ and has a variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+.
+ It is defined as
+\begin_inset Formula 
+\begin{equation}
+\vect{\varepsilon}_{v}=\frac{\pert{\vect v}}{\refer{\vect v}}\sim\op G(\vect 0,\vect{\sigma}_{v}^{2})\mbox{.}
+\end{equation}
+
+\end_inset
+
+Assuming that the perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ is much smaller than the reference solution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+,
+ we show in 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+appendix
+\begin_inset space ~
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "app:spde-app-bayes-pinn-loss"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ that we can express the important result of this paper,
+ reading the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ of this noise as
+\begin_inset Formula 
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{.}\label{eq:spde-th-var}
+\end{equation}
+
+\end_inset
+
+This expression gives a theoretical explicit value for the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+.
+ As an example,
+ by defining
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phyop$
+\end_inset
+
+ as the wave operator from equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-wave-op"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ we obtain
+\begin_inset Formula 
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\left(\frac{2}{\refer{\vect v}^{2}}\dtt{\vect u}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{:}\quad\mbox{dynamic term, like\,}\vect u\mbox{ and\,}\refer{\vect v}\mbox{.}\label{eq:spde-th-var-seismic}
+\end{equation}
+
+\end_inset
+
+Following the stochastic partial differential equation
+\begin_inset space ~
+\end_inset
+
+(SPDE) framework,
+ after a few standard substitutions detailed in 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+appendix
+\begin_inset space ~
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "app:spde-app-bayes-pinn-posterior"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we can express the posterior probability density function of obtaining
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ given observations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)\propto\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\text{\mbox{,}}\label{eq:spde-posterior-pinn}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\prob(\vect d|\vect u)$
+\end_inset
+
+ is the likelihood of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ given observations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\prob(\vect u|\vect v)$
+\end_inset
+
+ is the probability that
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ is produced by
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ according to the partial differential equation,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\prob(\vect v)$
+\end_inset
+
+ is the prior probability density function modeling the prior structural knowledge on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+.
+ Using a standard Bayesian approach,
+ we express these terms as
+\begin_inset Formula 
+\begin{align}
+\prob(\vect d|\vect u) & \propto\exp\left(-\frac{\norm{\obs{\tilde{F}}(\vect u)}^{2}}{2\obs{\vect{\sigma}}^{2}}\right)\mbox{,}\\
+\prob(\vect u|\vect v) & \propto\exp\left(-\frac{\norm{\phy F(\vect u,\vect v)}^{2}}{2\phy{\vect{\sigma}}^{2}}\right)\mbox{,}\\
+\prob(\vect v) & \propto\exp\left(-\frac{\tran{\vect v}\mat{\Sigma}^{-1}\vect v}{2}\right)\mbox{,}
+\end{align}
+
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy F$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs{\tilde{F}}$
+\end_inset
+
+ are respectively the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functionals defined in 
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-phys"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-stoch-obs"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+,
+ 
+\begin_inset Formula $\obs{\vect{\sigma}}^{2}$
+\end_inset
+
+ is the variance of the observation noise,
+ and
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\mat{\Sigma}$
+\end_inset
+
+ is the covariance matrix of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+.
+ Finally,
+ s
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+ubstituting these expressions into relation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-posterior-pinn"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ allows us to  formulate the inverse problem as the problem of minimizing a loss function
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pinnbayes J$
+\end_inset
+
+ with a term measuring the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ a term measuring the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ and a third regularization term accounting for prior structural knowledge on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+:
+\begin_inset Formula 
+\begin{equation}
+\argmin_{\vect u,\vect v}\pinnbayes J(\vect u,\vect v)=\obs J\left(\vect u,\frac{1}{\obs{\vect{\sigma}}^{2}}\right)+\phy J\left(\vect u,\vect v,\frac{1}{\phy{\vect{\sigma}}^{2}}\right)+\frac{\tran{\vect v}\mat{\Sigma}^{-1}\vect v}{2}\mbox{,}\label{eq:spde-loss-stoch}
+\end{equation}
+
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\obs J$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\nospellcheck off
+
+\begin_inset Formula $\phy J$
+\end_inset
+
+
+\nospellcheck default
+ are respectively the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+ and the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functionals defined in 
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+equations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-obs"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-phys"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+.
+ 
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+This loss function corresponds to the loss function traditionally used in physics-informed neural networks described in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ with the exception that balancing coefficients are given explicitly as the inverses of the variances of the different loss terms,
+ and that an additional regularization term is included to account for prior structural knowledge on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+.
+ The new aspect of this approach is that we derived a theoretical explicit expression of the 
+\begin_inset Quotes eld
+\end_inset
+
+physical variance
+\begin_inset Quotes erd
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ as a function of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+,
+ shown in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Section
+Results
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-res"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+This section showcases numerical results.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-verif"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we use a one-dimensional seismic imaging problem to compare the theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance computed using the method we proposed in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ to an empirical value of this variance.
+ In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-1d"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we show how to apply this method to the same one-dimensional seismic imaging problem compared to a standard physics-informed neural network method with constant weights.
+ Finally,
+ in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-2d"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ we show that applying this method to a more complex two-dimensional seismic inversion problem improves the convergence rate compared to using static loss function balancing coefficients.
+\end_layout
+
+\begin_layout Subsection
+Statistical Verification
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-res-verif"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+To solve the type of inverse problem formulated in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-methods"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the stochastic approach that we presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ uses the fact that the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ can be computed explicitly from the variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+ of the physical parameter according to equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ This section provides a statistical verification of equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ through a hypothetical wave propagation example.
+\end_layout
+
+\begin_layout Standard
+We define a one-dimensional piecewise velocity model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ as a reference model,
+ depicted as the 
+\begin_inset Quotes eld
+\end_inset
+
+mean
+\begin_inset Quotes erd
+\end_inset
+
+ profile in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-velocity"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ We then numerically solve the wave equation using the finite difference method to obtain the associated reference wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+,
+ describing the propagation of a seismic wave in this model.
+ The aim of this seismic imaging problem is to recover the velocity
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ based on observations of the wavefield at the surface.
+ Due to the loss of information caused by the inversion process,
+ at the end of the inversion process we expect to reach an imperfect approximation for the wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and velocity model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+.
+ We model the difference between the current approximation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+ given by a physics-informed neural network and the reference velocity
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ as a stochastic perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+.
+ Like in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we express this perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ as the sum of the reference model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ and a Gaussian noise
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\varepsilon}$
+\end_inset
+
+ of mean
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect 0$
+\end_inset
+
+ and variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+The aim of this section is to compare the mean theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ computed using equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ to an empirical measurement  that is computed as follows:
+ after drawing 
+\begin_inset Formula $1000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+realizations of a perturbed velocity using a specific parameter variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+,
+ we compute from equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-phys"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ a 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ loss
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy J$
+\end_inset
+
+ using the reference wavefield
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and each realization of the perturbed velocity.
+ We can then compute an empirical value for the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ by taking the variance of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy J$
+\end_inset
+
+.
+ The square roots of the resulting theoretical and empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variances are depicted with
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${\vect{\sigma}_{v}=5\,\%}$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-std-dev"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={25pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-std-dev-th"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/std_dev_phy_1.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,30pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-std-dev-exp"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/std_dev_phy_2.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/std_dev_phy_1.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/std_dev_phy_2.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Theoretical and experimental physical misfit standard deviation
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-std-dev-th"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+Theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation obtained by taking the square root of the right-hand side of equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ is the 
+\begin_inset Quotes eld
+\end_inset
+
+mean
+\begin_inset Quotes erd
+\end_inset
+
+ velocity shown in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-velocity"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ 
+\begin_inset Formula $\vect u$
+\end_inset
+
+ is computed by propagating a seismic wave in 
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+,
+ and 
+\begin_inset Formula ${\vect{\sigma}_{v}=5\,\%}$
+\end_inset
+
+.
+ 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-std-dev-exp"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(right)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+Empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation obtained by computing the variance of the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ loss
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy J$
+\end_inset
+
+ using equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-pinn-phys"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ over 
+\begin_inset Formula $1000$
+\end_inset
+
+ realizations of a perturbated velocity as shown in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-velocity"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ and where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ have the same value as in 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-std-dev-th"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+.
+ The values of the theoretical and empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviations at the locations shown by markers are compared in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-comp-phys-fit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ for different values of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-std-dev"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-comp-phys-fit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ compares the square roots of the theoretical and empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviations taken at the positions shown by markers in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-std-dev"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ for a parameter standard deviation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ ranging from
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $0.5\,\%$
+\end_inset
+
+ to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $20\,\%$
+\end_inset
+
+.
+ We can see that when the parameter standard deviation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ is smaller than around
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $5\,\%$
+\end_inset
+
+,
+ the theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation is a good approximation of the empirical equivalent at these positions.
+ When the parameter standard deviation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ is higher than around
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $5\,\%$
+\end_inset
+
+,
+ however,
+ the theoretical and empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviations tend to diverge from each other.
+ This is not surprising,
+ as one of the hypotheses made to obtain the theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ is that the parameter perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ is very small compared to the reference parameter
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+.
+ This hypothesis indeed becomes invalid when the parameter standard deviation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ is high,
+ because it will cause a perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ that cannot be considered small compared to the reference
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(linearization),
+ and non-linear effects such as multi-scattering are no longer negligible.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/physical_fit.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset space \hspace*{}
+\length -15pt
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/physical_fit.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Statistical verification of physical misfit standard deviations
+\end_layout
+
+\end_inset
+
+
+\family roman
+\series medium
+\shape up
+\size normal
+\emph off
+\bar no
+\strikeout off
+\xout off
+\uuline off
+\uwave off
+\noun off
+\color none
+Comparison of the theoretical and empirical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ 
+\family default
+\series default
+\shape default
+\size default
+\emph default
+\bar default
+\strikeout default
+\xout default
+\uuline default
+\uwave default
+\noun default
+\color inherit
+standard deviations at positions shown by markers in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-std-dev"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ for a parameter variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}$
+\end_inset
+
+ ranging from
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $0.5\,\%$
+\end_inset
+
+ to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $20\,\%$
+\end_inset
+
+.
+ For low parameter variances
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset Formula ${\vect{\sigma}_{v}\lesssim5\,\%}$
+\end_inset
+
+),
+ the theoretical and empirical values are very similar.
+ For higher parameter variances
+\begin_inset space ~
+\end_inset
+
+(
+\begin_inset Formula ${\vect{\sigma}_{v}\gtrsim5\,\%}$
+\end_inset
+
+),
+ the theoretical and empirical values tend to diverge from each other.
+ 
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-comp-phys-fit"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+One-Dimensional Seismic Imaging
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-res-1d"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Now that we justified the explicit expression for the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance given in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we show how to apply this stochastic approach to a one-dimensional seismic imaging problem.
+\end_layout
+
+\begin_layout Standard
+We define a 
+\begin_inset Quotes eld
+\end_inset
+
+true
+\begin_inset Quotes erd
+\end_inset
+
+ velocity profile as three homogeneous layers of different velocities
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ A Ricker seismic wave propagates from the surface through this profile,
+ creating a wavefield with reflections at the two interfaces
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ left
+\end_layout
+
+\end_inset
+
+).
+ We apply a Gaussian smoothing filter to the true velocity profile,
+ resulting in a smooth,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+transparent
+\begin_inset Quotes erd
+\end_inset
+
+ initial velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ Propagating the Ricker seismic wave in this initial velocity profile results in an initial wavefield with less reflections as the initial velocity profile is less reflective
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-init"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ right
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+The aim of this inverse problem,
+ as defined in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ is to reconstruct the best possible approximation of the true velocity profile using observations of the true wavefield at the surface.
+ In order to minimize the impact of the choice of neural network architecture on our results,
+ we define two physics-informed neural networks as simple array-indexing functions.
+ A first neural network takes a spatial coordinate as an input,
+ and returns the associated velocity value as an output by indexing an array of the same size as the velocity profile.
+ This array constitutes the 
+\begin_inset Quotes eld
+\end_inset
+
+weights
+\begin_inset Quotes erd
+\end_inset
+
+ of the neural network and is set to initially approximate the initial velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ A second neural network takes a spatial and a temporal coordinates as inputs,
+ and returns the associated value of the scattered wavefield as an output by indexing an array of the same size as the wavefield.
+ As the neural network models the scattered wavefield,
+ the actual wavefield prediction is obtained by adding the initial wavefield to the output of this neural network
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-init"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ right
+\end_layout
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+In a first optimization attempt,
+ physics-informed neural networks are defined according to section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ that is with a loss function where the different terms are balanced using static weights that we choose heuristically.
+ The Adam optimizer
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "kingmaAdamMethodStochastic2015"
+literal "false"
+
+\end_inset
+
+ is then used to improve the wavefield and velocity approximations by the two physics-informed neural networks.
+ The two physics-informed neural networks respectively predict a final velocity
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) and a final wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-pred-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-pred"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ left
+\end_layout
+
+\end_inset
+
+) after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+optimizer iterations.
+ Figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-err-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-err"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ (left)
+\end_layout
+
+\end_inset
+
+ shows the difference between the true wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ left
+\end_layout
+
+\end_inset
+
+) and this final prediction.
+\end_layout
+
+\begin_layout Standard
+In a second optimization attempt,
+ the problem is interpreted as a stochastic problem where the wavefield predicted by physics-informed neural networks contains a perturbation modeled after a Gaussian noise of known variance,
+ as described in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ We then use equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ to compute a theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance from the current velocity and wavefield predictions,
+ and we use the inverse of this variance as the balancing weight for the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ loss term in the loss function,
+ while the weights of the other loss terms are still set heuristically.
+ To give an intuitive idea of the weight of the physical loss term,
+ we show the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation computed at iteration
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-phys-std"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) and the associated 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ weight as a function of space and time
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-phys-lambda"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ The two physics-informed neural networks with dynamic weights computed from the variance predict a final velocity
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) and a final wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-pred-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-pred"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ right
+\end_layout
+
+\end_inset
+
+) after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+optimizer iterations.
+ Figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-err-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-err"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ (right)
+\end_layout
+
+\end_inset
+
+ shows the difference between the true wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ left
+\end_layout
+
+\end_inset
+
+) and this final prediction.
+\end_layout
+
+\begin_layout Standard
+With this relatively simple one-dimensional problem,
+ both the deterministic and stochastic approaches result in physics-informed neural networks that are approximating the wavefield very well near the surface
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-err"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ This is expected,
+ and simply means that the observed data at the surface is well respected.
+ Throughout the optimization,
+ physics-informed neural networks back-propagate the pressure wave from the surface to the interfaces,
+ and are able to predict the locations of the interfaces up to a large wavelength
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ This is also expected because,
+ due to the presence of a single seismic source and a single receiver at the surface,
+ the problem is not constrained enough to find precise interface locations.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-velocity.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset space \hspace*{}
+\length -15pt
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-velocity.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+One-dimensional true,
+ initial and predicted velocity models
+\end_layout
+
+\end_inset
+
+One-dimensional velocity profiles.
+ The dashed grey line displays the true velocity profile.
+ The dotted line shows the initial guess for the velocity,
+ which is used as an initial smoothly varying approximation by the physics-informed neural network.
+ The dashed black line and the solid line respectfully show the final predictions by the physics-informed neural network with either static balancing coefficients set heuristically,
+ or dynamic balancing coefficients computed using the method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-vel"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={25pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-true"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-true.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,30pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-init"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-initial.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-u-true.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-initial.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+True wavefield and initial guess in a one-dimensional velocity model
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+True wavefield.
+ Computed numerically by propagating a seismic wave in the true velocity profile shown in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-init"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(right)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+Initial guess for the wavefield.
+ Computed numerically by propagating a seismic wave in the initial velocity profile shown in figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ and used as an initial guess by the physics-informed neural network before starting the inversion.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={25pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Static weights.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-pred-static"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-pred-static.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,30pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Weights computed from the variance.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-pred-var"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-pred-variance.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-u-pred-static.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-pred-variance.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Final wavefield predicted by a PINN
+\end_layout
+
+\end_inset
+
+Final wavefield predicted by the physics-informed neural networks after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations,
+ using either 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-pred-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+
+\emph on
+static
+\emph default
+ balancing weights set heuristically,
+ or 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-pred-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(right)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+with a 
+\emph on
+dynamic
+\emph default
+ physical loss weight computed using the method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-pred"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={25pt,0pt}}%
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Static weights.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-err-static"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-error-static.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,30pt}}%
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Weights computed from the variance.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-err-var"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-error-variance.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-u-error-static.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/1d-u-error-variance.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Error on the final wavefield predicted by a PINN
+\end_layout
+
+\end_inset
+
+Similarly to figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-wavefield-pred"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ error on the final wavefield predicted by the physics-informed neural networks after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations,
+ using either 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-err-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(left)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+
+\emph on
+static
+\emph default
+ balancing weights set heuristically,
+ or 
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+(
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subref{
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand labelonly
+reference "fig:spde-res-1d-wavefield-err-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+)
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+(right)
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+a 
+\emph on
+dynamic
+\emph default
+ physical loss weight computed using the method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ With this simple problem,
+ both methods give very similar results.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-wavefield-err"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-stddev-phy.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-stddev-phy.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Final physical misfit standard deviation with a PINN
+\end_layout
+
+\end_inset
+
+
+\begin_inset Quotes eld
+\end_inset
+
+Physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\sigma}$
+\end_inset
+
+ computed at iteration
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $10,000$
+\end_inset
+
+ from equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ are the previous velocity and wavefield predictions,
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+ is the known parameter variance.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-phys-std"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-lambda-phy.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/1d-lambda-phy.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Plain Layout
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Final physical misfit balancing weight with a PINN
+\end_layout
+
+\end_inset
+
+
+\begin_inset Quotes eld
+\end_inset
+
+Physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ balancing weight
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\coeff}$
+\end_inset
+
+ computed at iteration
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $10,000$
+\end_inset
+
+ in accordance with equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-loss-stoch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ as the squared inverse of the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ standard deviation shown in figure
+\begin_inset space ~
+\end_inset
+
+ 
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-1d-phys-std"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-1d-phys-lambda"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+Two-Dimensional Seismic Imaging
+\begin_inset CommandInset label
+LatexCommand label
+name "subsec:spde-res-2d"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In the previous section,
+ we have applied a new stochastic perturbation method to a simple one-dimensional seismic imaging problem to give an intuition on how it works.
+ In this section,
+ we demonstrate the advantage of this method by applying it to a more complex two-dimensional seismic imaging problem.
+\end_layout
+
+\begin_layout Standard
+We define a true velocity model by taking an area from the Marmousi2 model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "martinMarmousi2ElasticUpgrade2006"
+literal "false"
+
+\end_inset
+
+,
+ with five seismic sources at its surface
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+).
+ A Ricker seismic wave propagates from each of these sources through the velocity profile,
+ resulting in five independent wavefields
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-wavefield-trueinit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ We apply a Gaussian smoothing filter to the true velocity profile,
+ resulting in a smooth,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+transparent
+\begin_inset Quotes erd
+\end_inset
+
+ initial velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-init-smooth"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+).
+ Propagating the Ricker seismic wave in this initial velocity profile results in initial wavefields with less reflections
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-wavefield-trueinit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Graphics
+	filename figures/2d-v-true-dataaspect.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Two-dimensional true velocity model
+\end_layout
+
+\end_inset
+
+Two-dimensional true velocity model.
+ Taken from the Marmousi2 model at
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${2.5\mbox{\,km}<x<7.5\mbox{\,km}}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${0.375\mbox{\,km}<z<1.375\mbox{\,km}}$
+\end_inset
+
+,
+ downsampled to a size of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${561\times281}$
+\end_inset
+
+,
+ and shown with new centered coordinates
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "martinMarmousi2ElasticUpgrade2006"
+literal "false"
+
+\end_inset
+
+.
+ The five dots at the surface represent the locations of independent seismic sources,
+ and the entire surface is used as a receiver.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-vel-true"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Graphics
+	filename figures/2d-v-init-dataaspect.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Initial guess for the two-dimensional true velocity model
+\end_layout
+
+\end_inset
+
+Initial guess for the two-dimensional velocity model.
+ Obtained by downsampling the true model
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) to a size of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${201\times61}$
+\end_inset
+
+ and applying a Gaussian smoothing filter that is less coarse near the surface.
+ Used as an initial approximation by the physics-informed neural network.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-vel-init-smooth"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Following the formulation from section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the aim of this seismic imaging problem is to reconstruct the best possible approximation of the true velocity model using observations of the five scattered wavefields along the entire surface.
+ We define six physics-informed neural networks consisting of a simple array-like layer,
+ and set to initially approximate the initial velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-init-smooth"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+) and five zero-valued scattered wavefields before starting the optimization process (one for each source).
+ Apart from the additional spatial dimension,
+ neural network architectures are the same as in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-1d"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+In a first optimization attempt,
+ physics-informed neural networks are defined according to section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-pinn"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ with a loss function where the different terms are balanced using static weights chosen heuristically.
+ The Adam optimizer
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "kingmaAdamMethodStochastic2015"
+literal "false"
+
+\end_inset
+
+ is then used to improve the wavefield and velocity approximations by the two physics-informed neural networks.
+ The physics-informed neural networks respectively predict a final velocity
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vecolity-pred-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+) and final scattered wavefields
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-wavefield-scatpred"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+optimizer iterations.
+ After around a thousand iterations,
+ we see all the terms of the loss function stabilize except for the term describing the misfit with regard to observed data.
+ This terms is still subject to a steady exponential decay at until a thousand iterations where it is around 
+\begin_inset Formula $8$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+times smaller than at the beginning of the optimization
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-loss-static"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Graphics
+	filename figures/2d-v-pred-static-dataaspect.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Final velocity model predicted with scalar balancing weights
+\end_layout
+
+\end_inset
+
+Final velocity predicted by the physics-informed neural network after 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using 
+\emph on
+static
+\emph default
+ balancing weights set heuristically.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-vecolity-pred-static"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In a second optimization attempt,
+ the problem is interpreted as a stochastic problem where the scattered wavefields predicted by physics-informed neural networks contain a perturbation modeled after a Gaussian noise of known variance,
+ as described in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ We then use equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ to compute five theoretical 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variances from the current velocity and scattered wavefield predictions,
+ and we use the inverses of these variances as the balancing weights for the five 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ loss terms in the loss function.
+ The balancing weights for the 
+\begin_inset Quotes eld
+\end_inset
+
+data misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ 
+\begin_inset Quotes eld
+\end_inset
+
+boundary condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+,
+ and 
+\begin_inset Quotes eld
+\end_inset
+
+initial condition misfit
+\begin_inset Quotes erd
+\end_inset
+
+ terms are set heuristically.
+ The six physics-informed neural networks with dynamic balancing weights computed from the variance predict a final velocity
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vecolity-pred-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+) and a final wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-wavefield-scatpred"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+) after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+optimizer iterations.
+ We see all the terms of the loss function reach a slow decrease regime stabilize after around a thousand iterations,
+ including the term describing the misfit with regard to observed data
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-loss-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ After around a thousand iterations,
+ this term is around 
+\begin_inset Formula $17$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+times smaller than at the beginning of the optimization.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Graphics
+	filename figures/2d-v-pred-variance-dataaspect.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Final velocity model predicted with explicit balancing weights
+\end_layout
+
+\end_inset
+
+Final velocity predicted by the physics-informed neural network after 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using 
+\emph on
+dynamic
+\emph default
+ balancing weights computed using the stochastic method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-vecolity-pred-var"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+We can see that with this two-dimensional seismic imaging problem,
+ the stochastic approach results in a significantly better velocity model after the same number of iterations as the deterministic approach.
+ This is further confirmed when comparing the loss functions,
+ where we see that the term describing the misfit to the observed data decays much faster using the stochastic approach compared to the deterministic approach.
+\end_layout
+
+\begin_layout Standard
+We note that,
+ with both approaches,
+ the reconstructed scattered wavefields do not feature any reflection after a certain depth of around
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Formula $1.3$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+km
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+qty{1.3}{
+\backslash
+kilo
+\backslash
+meter}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+.
+ This is expected,
+ as this is roughly the depth after which there are no more interfaces in the true velocity model,
+ which means that there is no energy reflected to the surface receivers,
+ making it to the observed data.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Graphics
+	filename figures/2d-v.pdf
+	scale 75
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Two-dimensional velocity model.
+ The five dots at the surface represent the locations of independent seismic sources,
+ and the entire surface is used as a receiver.
+ From top to bottom:
+ 1.
+\begin_inset space ~
+\end_inset
+
+True velocity model,
+ taken from the Marmousi2 model
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset citation
+LatexCommand citep
+key "martinMarmousi2ElasticUpgrade2006"
+literal "false"
+
+\end_inset
+
+ at
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${2.5\,\mbox{km}<x<7.5\,\mbox{km}}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${0.375\,\mbox{km}<z<1.375\,\mbox{km}}$
+\end_inset
+
+,
+ downsampled to a size of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\mbox{{561\ensuremath{\times}281}}$
+\end_inset
+
+,
+ and shown with new centered coordinates.
+ 2.
+\begin_inset space ~
+\end_inset
+
+Initial guess for the velocity model,
+ obtained by downsampling the true model to a size of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula ${201\times61}$
+\end_inset
+
+ and applying a Gaussian smoothing filter that is less coarse near the surface.
+ Used as an initial approximation by the physics-informed neural network.
+ 3.
+\begin_inset space ~
+\end_inset
+
+Final velocity predicted by the physics-informed neural network after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using 
+\emph on
+static
+\emph default
+ balancing weights set heuristically.
+ 4.
+\begin_inset space ~
+\end_inset
+
+Final velocity predicted by the physics-informed neural network after 
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using a 
+\emph on
+dynamic
+\emph default
+ physical loss weight computed using the stochastic method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-vel"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-u-trueinit.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-u-trueinit.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+True wavefield and initial guess in a two-dimensional velocity model
+\end_layout
+
+\end_inset
+
+Wavefield associated with the central seismic source.
+ Top:
+ True wavefield,
+ computed numerically by propagating a seismic wave in the true velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-true"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+).
+ Bottom:
+ Initial guess for the wavefield,
+ computed numerically by propagating a seismic wave in the initial velocity profile
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-vel-init-smooth"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+),
+ and used as an initial guess by the physics-informed neural network before starting the inversion.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-wavefield-trueinit"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-u-scatpred.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-u-scatpred.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Scattered wavefields associated with the central seismic source
+\end_layout
+
+\end_inset
+
+Scattered wavefields associated with the central seismic source.
+ From top to bottom:
+ 1.
+\begin_inset space ~
+\end_inset
+
+True scattered wavefield,
+ computed as the difference between the true and initial wavefield
+\begin_inset space ~
+\end_inset
+
+(figure
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:spde-res-2d-wavefield-trueinit"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+).
+ 2.
+\begin_inset space ~
+\end_inset
+
+Final scattered wavefield predicted by the physics-informed neural network after 
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using 
+\emph on
+static
+\emph default
+ balancing weights set heuristically.
+ 3.
+\begin_inset space ~
+\end_inset
+
+Final scattered wavefield predicted by the physics-informed neural network after 
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Formula $10,000$
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+num{
+\end_layout
+
+\end_inset
+
+10
+\begin_inset space \thinspace{}
+\end_inset
+
+000
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset space ~
+\end_inset
+
+iterations using a 
+\emph on
+dynamic
+\emph default
+ physical loss weight computed using the stochastic method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-wavefield-scatpred"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={23pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Log scale.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-static-log"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-static-log.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,5pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Log-log scale.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-static-loglog"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-static-loglog.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-loss-static-log.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-static-loglog.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Evolution of the loss with scalar balancing weights
+\end_layout
+
+\end_inset
+
+Evolution of the total loss and the different loss terms during an optimization that uses static balancing weights set heuristically.
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+ Left:
+ Log scale.
+ Right:
+ Log-log scale.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-static"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Float figure
+placement document
+alignment document
+wide false
+sideways false
+status open
+
+\begin_layout Plain Layout
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={23pt,0pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Log scale.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-var-log"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-variance-log.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionsetup{margin={0pt,5pt}}
+\end_layout
+
+\begin_layout Plain Layout
+
+
+\backslash
+subcaptionbox{
+\end_layout
+
+\end_inset
+
+Log-log scale.
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-var-loglog"
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}{
+\end_layout
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-variance-loglog.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+\begin_inset Graphics
+	filename figures/2d-loss-variance-log.pdf
+	scale 85
+
+\end_inset
+
+
+\begin_inset Graphics
+	filename figures/2d-loss-variance-loglog.pdf
+	scale 85
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+\begin_inset Argument 1
+status open
+
+\begin_layout Plain Layout
+Evolution of the loss with explicit balancing weights
+\end_layout
+
+\end_inset
+
+Evolution of the total loss and the different loss terms during an optimization that uses dynamic balancing weights computed using the stochastic method presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Standard
+ Left:
+ Log scale.
+ Right:
+ Log-log scale.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:spde-res-2d-loss-var"
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+Discussion
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-discuss"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-1d"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the numerical results obtained with a physics informed neural network with loss function weights derived from the Bayesian method do not differ from the results obtained with weights that are set heuristically.
+ This can be explained by the fact that the array-like neural network architecture that we used to represent the wavefield has one independent parameter for each area in the wavefield.
+ By definition,
+ the Adam optimizer is therefore able to increasing the different momentum coefficients that it attributes to the gradient of each parameter used to represent the wavefield where the respective loss function terms are evaluated,
+ which compensates originally imbalanced loss weights:
+ because this one-dimensional seismic imaging problem is relatively straightforward,
+ the momentum correction of the Adam optimizer is sufficient to obtain a good final solution,
+ even when the loss function terms are imbalanced.
+\end_layout
+
+\begin_layout Standard
+In section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-2d"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ the two-dimensional seismic imaging problem is complex enough for the loss terms to remain imbalanced even with the implicit reweighing operated by the Adam optimization algorithm.
+ The effect of the coefficients balancing the loss terms become visible,
+ and we observe that setting those coefficients using the stochastic method gives much better results than with static coefficients set heuristically.
+ This can be explained by the fact that the coefficients are updated each iteration to tell the neural network exactly which parts of the wavefield and velocity model have the smallest variance,
+ which results in updates that have a stronger impact on the loss than with static scalar weights.
+\end_layout
+
+\begin_layout Standard
+A open question that remains is how well the explicit values given by the Bayesian formulation presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ hold in other contexts than the wave propagation example shown in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-res-verif"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+ Their computation indeed relies on the assumption that the magnitude of the stochastic perturbation is very small compared to the estimated parameters,
+ and this linearization may not be possible to apply to any type of physical problem.
+\end_layout
+
+\begin_layout Standard
+Finally,
+ one could imagine that a wrong choice of the physical equation used to describe the physics of an inverse problem could result in another additional 
+\begin_inset Quotes eld
+\end_inset
+
+noise
+\begin_inset Quotes erd
+\end_inset
+
+ in the parameter estimation.
+ This is not taken into account in our model;
+ therefore it would require a different model than the one presented in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Section
+Conclusion
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-concl"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+Physics-informed neural networks have been used successfully to solve many different kinds of forward and inverse problems,
+ but have been found to be difficult to train due to their necessity to have correct weights to balance the different terms of their loss function.
+ In this paper we have shown a new balancing method that is based on a stochastic interpretation of the problem at hand.
+ Unlike other Bayesian approaches for physics-informed neural networks found in literature,
+ this approach based on a small stochastic perturbation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ can give an explicit,
+ physical value to weights that balance the terms of the loss function,
+ which removes the need to tune those weights during optimization.
+ After performing a statistical verification and laying out an intuitive application of this method to a simple one-dimensional seismic imaging example,
+ we have shown that this method gives better results than a standard method with static weights on a more complex two-dimensional example.
+ Using a dynamic space- and time-dependent weight for the physical loss term based on this method,
+ physics-informed neural networks were able to converge much faster than using only static weights set heuristically.
+\end_layout
+
+\begin_layout Standard
+Further research should be conducted to determine what are the limits of this approach caused by the hypothesis of small perturbations on other types of problems that may be more impacted by imbalanced loss function terms.
+ This could be done by applying this approach to different types of equations such as the diffusion equation or the heat equation.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 0
+status open
+
+\begin_layout Section
+Acknowledgments
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:spde-ackn"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+This work has received support under the project 
+\begin_inset Quotes eld
+\end_inset
+
+MINDS – MINES Initiative for Numeric and Data Sciences
+\begin_inset Quotes erd
+\end_inset
+
+ launched by the Carnot M.I.N.E.S institute and implemented by ANR with the reference ANR-20-THIA-0022.
+\end_layout
+
+\begin_layout Standard
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+bibliographystyle{plainnat}
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+btprint "btPrintCited"
+bibfiles "references"
+encoding "default"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\start_of_appendix
+\begin_inset Newpage clearpage
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+Appendix – 
+\end_layout
+
+\end_inset
+
+Physical Misfit Variance
+\begin_inset CommandInset label
+LatexCommand label
+name "app:spde-app-bayes-pinn-loss"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In this appendix,
+ we show how we can model the physical parameters
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v(\vect x)$
+\end_inset
+
+ from section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ as perturbed by a small random noise to obtain an explicit expression of a 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance called
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+As defined in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ a parameter
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v(\vect x)$
+\end_inset
+
+ produces the variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\vect x,t)$
+\end_inset
+
+ through a physical phenomenon modeled by the physical differential equation,
+ where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect x$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $t$
+\end_inset
+
+ are respectively space and time coordinates.
+ We consider that a proposed solution for
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+,
+ called
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+,
+ can be expressed as the sum of a reference solution
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+ and some perturbations
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+:
+\begin_inset Formula 
+\begin{equation}
+\tilde{\vect v}=\refer{\vect v}+\pert{\vect v}\mbox{.}
+\end{equation}
+
+\end_inset
+
+We assimilate
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\pert{\vect v}$
+\end_inset
+
+ to a random 
+\begin_inset Quotes eld
+\end_inset
+
+parameter misfit
+\begin_inset Quotes erd
+\end_inset
+
+ noise
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\varepsilon}_{v}$
+\end_inset
+
+ of variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect{\sigma}_{v}^{2}$
+\end_inset
+
+ defined as
+\begin_inset Formula 
+\begin{equation}
+\vect{\varepsilon}_{v}=\frac{\pert{\vect v}}{\refer{\vect v}}\sim\op G(\vect 0,\vect{\sigma}_{v}^{2})\mbox{.}\label{eq:spde-app-pert}
+\end{equation}
+
+\end_inset
+
+We express the partial differential equation modeling the relationship between
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ as
+\begin_inset Formula 
+\begin{equation}
+\phyop[\vect u,\vect v](\vect x,t)-f(\vect x,t)=0\mbox{,}\label{eq:spde-app-pde-ref}
+\end{equation}
+
+\end_inset
+
+where
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phyop$
+\end_inset
+
+ is a partial differential operator.
+\end_layout
+
+\begin_layout Standard
+Given two proposed solutions
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect v}$
+\end_inset
+
+,
+ we can compute a 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ functional
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy F(\tilde{\vect u},\tilde{\vect v})$
+\end_inset
+
+ that is equal to zero when equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-app-pde-ref"
+plural "false"
+caps "false"
+noprefix "true"
+nolink "false"
+
+\end_inset
+
+ is satisfied by defining it as
+\begin_inset Formula 
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}+\pert{\vect v}]-f\mbox{.}
+\end{equation}
+
+\end_inset
+
+Assuming that the operator
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phyop$
+\end_inset
+
+ is defined and continuously derivable in
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\tilde{\vect u}$
+\end_inset
+
+ and
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\refer{\vect v}$
+\end_inset
+
+,
+ this develops to
+\begin_inset Formula 
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}]+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}-f\mbox{, with }\pert{\vect v}\ll\refer{\vect v}\mbox{.}
+\end{equation}
+
+\end_inset
+
+By removing the left side of equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-app-pde-ref"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we obtain
+\begin_inset Formula 
+\begin{equation}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}\mbox{.}
+\end{equation}
+
+\end_inset
+
+Recalling equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-app-pert"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we can compute the variance
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\phy{\vect{\sigma}}^{2}$
+\end_inset
+
+ of this term as
+\begin_inset Formula 
+\begin{equation}
+\phy{\vect{\sigma}}^{2}=\var\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\vect{\varepsilon}_{v}\right)=\left(\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}\right)^{2}\vect{\sigma}_{v}^{2}\mbox{.}
+\end{equation}
+
+\end_inset
+
+As an example,
+ if 
+\begin_inset Formula $\phyop$
+\end_inset
+
+ is the wave equation operator defined in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-wave-op"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "subsec:spde-inv-prob"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ we have
+\begin_inset Formula 
+\begin{equation}
+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\refer{\vect v}=\frac{\partial}{\partial\refer{\vect v}}\left(\frac{1}{\rho\refer{\vect v}^{2}}\dtt{\tilde{\vect u}}-\diver\frac{1}{\rho}\grad\tilde{\vect u}\right)\refer{\vect v}=-\frac{2}{\rho\refer{\vect v}^{2}}\dtt{\tilde{\vect u}}\mbox{.}
+\end{equation}
+
+\end_inset
+
+This gives to the 
+\begin_inset Quotes eld
+\end_inset
+
+physical misfit
+\begin_inset Quotes erd
+\end_inset
+
+ variance the explicit expression in equation
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand eqref
+reference "eq:spde-th-var-seismic"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+\begin_inset Branch Article PINN-SPDE
+inverted 1
+status open
+
+\begin_layout Standard
+Appendix – 
+\end_layout
+
+\end_inset
+
+Physical Misfit Posterior Distribution Function
+\begin_inset CommandInset label
+LatexCommand label
+name "app:spde-app-bayes-pinn-posterior"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+In this appendix we show that,
+ after some standard substitutions,
+ we can obtain a relation of proportionality between the posterior probability density function
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\prob(\vect u,\vect v|\vect d)$
+\end_inset
+
+ defined in section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+ and some simple terms that can easily be computed based on our definition of the problem.
+\end_layout
+
+\begin_layout Standard
+We consider the problem from section
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:spde-theory"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+
+\end_inset
+
+,
+ where some parameters
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect v$
+\end_inset
+
+ produce a variable
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u(\text{\vect v)}$
+\end_inset
+
+ and where we have some observations of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+ called
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+.
+ The probability density function of the intersection of
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect d$
+\end_inset
+
+,
+ 
+\begin_inset Formula $\vect u$
+\end_inset
+
+,
+ and 
+\begin_inset Formula $\vect v$
+\end_inset
+
+ can be expressed as
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect d|\vect u,\vect v)\prob(\vect u,\vect v)=\prob(\vect d|\vect u,\vect v)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+
+\end_inset
+
+Once 
+\begin_inset Formula $\vect v$
+\end_inset
+
+ is determined,
+ the likelihood
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\prob(\vect d|\vect u,\vect v)$
+\end_inset
+
+ simplifies to
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\prob(\vect d|\vect u)$
+\end_inset
+
+ because 
+\begin_inset Formula $\vect d$
+\end_inset
+
+ only directly depends on
+\begin_inset space ~
+\end_inset
+
+
+\begin_inset Formula $\vect u$
+\end_inset
+
+.
+ We can therefore write
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+
+\end_inset
+
+Using the identity
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect d,\vect u,\vect v)=\prob(\vect u,\vect v|\vect d)\prob(\vect d)\mbox{,}
+\end{equation}
+
+\end_inset
+
+we can write the posterior probability density function
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)=\frac{\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)}{\prob(\vect d)}\mbox{,}
+\end{equation}
+
+\end_inset
+
+which simplifies to the proportionality relation
+\begin_inset Formula 
+\begin{equation}
+\prob(\vect u,\vect v|\vect d)\propto\prob(\vect d|\vect u)\prob(\vect u|\vect v)\prob(\vect v)\mbox{.}
+\end{equation}
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

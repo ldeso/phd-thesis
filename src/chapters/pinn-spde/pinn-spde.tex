@@ -1,0 +1,42 @@
+
+\chapter[Bayesian PINNs with Explicit~Loss~Weights]{Bayesian Physics-Informed Neural~Networks with Explicit~Loss~Weights}\label{chap:spde}
+\selectlanguage{french}%
+
+\section*{\emph{5\enspace{}Réseaux neuronaux bayésiens informés}\protect \\
+\emph{\protect\hphantom{\selectlanguage{english}%
+5}\enspace{}par la physique avec des poids explicites}\protect \\
+\emph{\protect\hphantom{\selectlanguage{english}%
+5}\enspace{}dans la fonction coût}}
+
+\emph{Ce chapitre présente la contribution principale de la thèse,
+une nouvelle interprétation bayésienne des réseaux de neurones informés
+par la physique qui fournit une formulation explicite des coefficients
+d'équilibrage dans la fonction coût.}
+
+\emph{L'approche proposée reformule le problème inverse dans un cadre
+d'équation différentielle partielle stochastique, en supposant une
+petite perturbation des paramètres physiques (par exemple, la vitesse)
+et en la modélisant comme une variable aléatoire dont la variance
+est connue. Cette hypothèse permet de dériver une formulation explicite
+de la variance de «\,l'inadéquation physique\,», dont l'inverse
+est utilisé à son tour comme le poids du terme de coût physique. La
+méthode est vérifiée statistiquement dans un exemple de propagation
+d'onde unidimensionnelle, qui confirme sa précision sous l'hypothèse
+de faible perturbation.}
+
+\emph{Alors que les poids fixes (choisis de manière heuristique) et
+dynamiques (basés sur la variance) donnent des résultats comparables
+pour un problème simple d'imagerie sismique unidimensionnelle (attribué
+au rééquilibrage implicite de l'optimiseur Adam), l'approche stochastique
+avec des poids dynamiques démontre une convergence significativement
+plus rapide et des résultats supérieurs pour un problème d'imagerie
+sismique bidimensionnelle. Cette amélioration est attribuée aux meilleurs
+poids, qui poussent le réseau neuronal à mettre à jour les régions
+de la solution où la variance est minimale. La discussion reconnaît
+la dépendance à l'hypothèse de petite perturbation comme une limitation
+potentielle, et suggère des recherches supplémentaires sur l'applicabilité
+de la méthode face à différentes physiques, ou à des scénarios impliquant
+des modèles physiques inexacts.}
+
+\selectlanguage{english}%
+\input{chapters/pinn-spde/pinn-spde-article.tex}

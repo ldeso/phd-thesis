@@ -387,9 +387,10 @@ is carried out in parallel to the process of minimizing the loss function
 to find the solutions~$\tilde{\vect u}$ and~$\tilde{\vect v}$,
 which is the corresponding ``primal problem''. This is called a
 minimax optimization scheme and can also be written as
-\begin{equation}
-\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
-\end{equation}
+\begin{multline}
+\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})\\
+=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
+\end{multline}
 where~$\tilde{\vect u}$ and~$\tilde{\vect v}$ are candidate solutions
 to the inverse problem, $\obs{\coeff}$, $\phy{\coeff}$, and~$\bound{\coeff}$
 are coefficients that depend on space and time coordinates~$\vect x$

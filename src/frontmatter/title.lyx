@@ -226,6 +226,19 @@ target "http://creativecommons.org/licenses/by/4.0/"
 \end_layout
 
 \begin_layout Dedication
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+
+\backslash
+restorepageanchors{}%
+\end_layout
+
+\end_inset
+
+
 \begin_inset Box Frameless
 position "c"
 hor_pos "c"

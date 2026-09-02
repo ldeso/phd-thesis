@@ -2777,9 +2777,10 @@ primal problem
 .
  This is called a minimax optimization scheme and can also be written as
 \begin_inset Formula 
-\begin{equation}
-\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
-\end{equation}
+\begin{multline}
+\argmin_{\tilde{\vect u},\tilde{\vect v}}\negthickspace\max_{\phy{\coeff},\bound{\coeff},\init{\coeff}}\weak J(\tilde{\vect u},\tilde{\vect v},\obs{\coeff},\phy{\coeff},\bound{\coeff},\init{\coeff})\\
+=\obs J(\tilde{\vect u},\obs{\coeff})+\phy J(\tilde{\vect u},\tilde{\vect v},\phy{\coeff})+\bound J(\tilde{\vect u},\tilde{\vect v},\bound{\coeff})+\init J(\tilde{\vect u},\init{\coeff})\mbox{,}\label{eq:spde-loss-minimax}
+\end{multline}
 
 \end_inset
 

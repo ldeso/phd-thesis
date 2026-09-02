@@ -119,6 +119,9 @@ lang=en,pdfversion=1.7,pdfstandard=A-2u
 \renewcommand{\textfraction}{0.07}     % smallest text area   (default 0.2)
 \renewcommand{\floatpagefraction}{0.8} % smallest float page  (default 0.5)
 
+%% Widen space reserved for chapter page numbers in the ToC
+\DeclareTOCStyleEntries[pagenumberwidth=2em]{tocline}{chapter}
+
 %%%% Document structure
 
 %% Open document on the front matter
@@ -134,6 +137,9 @@ lang=en,pdfversion=1.7,pdfstandard=A-2u
 
 %% Read the general bibliography before the one from the preprint
 \AddToHook{package/biblatex/after}{\addbibresource{bibliography.bib}}
+
+%% Restore page anchors after the cover and title pages
+\newcommand*{\restorepageanchors}{\global\Hy@pageanchortrue}
 
 %%%% Compatibility fixes
 

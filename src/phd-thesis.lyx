@@ -117,6 +117,12 @@ lang=en,pdfversion=1.7,pdfstandard=A-2u
   }%
 }
 
+%% Fix compatibility between amsmath and subcaption
+\ifdefined\subcaption@label
+\g@addto@macro\@arrayparboxrestore{%
+  \ifx\caption\caption@subcaption \let\label\subcaption@label \fi}
+\fi
+
 %% Fix compatibility between latex-lab and inline listings
 \ifdefined\MathCollectFalse
 \lst@AddToHook{TextStyle}{\MathCollectFalse}

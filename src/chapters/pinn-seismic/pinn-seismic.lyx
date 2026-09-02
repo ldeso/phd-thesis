@@ -195,7 +195,7 @@ La première section introduit un problème élémentaire d'imagerie sismique un
 
 \emph on
 \lang french
-La deuxième section traite de la formulation et de l'implémentation d'un réseau neuronal informé par la physique résoudre pour ce problème.
+La deuxième section traite de la formulation et de l'implémentation d'un réseau neuronal informé par la physique pour résoudre ce problème.
  Le champ d'ondes est d'abord remplacé par le champ d'ondes réfractées,
  afin de simplifier la prise en compte de la source sismique dans la fonction de coût,
  sans linéarisation du problème.
@@ -1101,7 +1101,7 @@ meter}
 ,
  changes depending on the number of spatial dimensions of the problem.
  In two dimensions,
- the unit of unit of the Dirac delta function would be the
+ the unit of the Dirac delta function would be the
 \begin_inset space ~
 \end_inset
 
@@ -3418,7 +3418,7 @@ nolink "false"
 \end_inset
 
 ,
- the seismic imaging problem has the particularity of featuring a Dirac delta function in the wave equation to account for the presence or the absence source wave depending on the position.
+ the seismic imaging problem has the particularity of featuring a Dirac delta function in the wave equation to account for the presence or the absence of a source wave depending on the position.
  Furthermore,
  in the time frame during which a seismic wave is emitted by the seismic source,
  the surface boundary is not an absorbing boundary.
@@ -3544,7 +3544,7 @@ where the Laplace operator
 \end_layout
 
 \begin_layout Standard
-We define an reference velocity model
+We define a reference velocity model
 \begin_inset space ~
 \end_inset
 
@@ -3579,7 +3579,7 @@ nolink "false"
 
 \end_inset
 
- in this model using a finite difference scheme produces an reference wavefield
+ in this model using a finite difference scheme produces a reference wavefield
 \begin_inset space ~
 \end_inset
 
@@ -3844,7 +3844,7 @@ Solving this system of equations finally gives
 
 \end_inset
 
-which can written as the scattered wave equation
+which can be written as the scattered wave equation
 \begin_inset Formula 
 \begin{equation}
 \phyop[\pert u,v]=-\pert{(v^{-2})}\dtt{\refer u}\simeq\frac{2\pert v}{\refer v^{2}}\dtt{\refer u}\mbox{,}
@@ -3882,7 +3882,7 @@ where
 \end_layout
 
 \begin_layout Standard
-This variable substitution which does not require any linearization or approximation.
+This variable substitution does not require any linearization or approximation.
  It is useful because,
  instead of solving the wave equation with an initial guess equal to the initial wavefield,
  we can work with the scattered wavefield
@@ -4310,10 +4310,6 @@ To solve the seismic imaging problem defined in the previous section with physic
 \end_inset
 
 
-\begin_inset space ~
-\end_inset
-
-
 \begin_inset Formula $\pert u(x,t)$
 \end_inset
 
@@ -4374,7 +4370,7 @@ status open
 status open
 
 \begin_layout Plain Layout
-Coordinates of the the different terms of a PINN loss function
+Coordinates of the different terms of a PINN loss function
 \end_layout
 
 \end_inset
@@ -4440,7 +4436,7 @@ deep
 \begin_inset Formula $\bound J$
 \end_inset
 
- with respect to boundary conditions are evaluated.
+ with respect to boundary conditions is evaluated.
  
 \begin_inset CommandInset label
 LatexCommand label
@@ -4920,7 +4916,7 @@ nolink "false"
 \end_inset
 
 ).
- After a training each architecture for
+ After training each architecture for
 \begin_inset space ~
 \end_inset
 
@@ -5096,7 +5092,7 @@ nolink "false"
 We would like to make four comments.
  First,
  these architectures require a lot of time to train on our machine,
- which uses a NVIDIA
+ which uses an NVIDIA
 \begin_inset space ~
 \end_inset
 
@@ -5130,7 +5126,7 @@ byte}
 \end_inset
 
 (VRAM).
- This is unpractical due to our wish to perform fast iterative tests in order to gradually better understand and improve the physics-informed neural network.
+ This is impractical due to our wish to perform fast iterative tests in order to gradually better understand and improve the physics-informed neural network.
  For example,
  our machine was only able to compute around
 \begin_inset space ~
@@ -5275,7 +5271,7 @@ nolink "false"
 
 \begin_layout Standard
 Third,
- the evolution of the loss function and its different terms is not monotonous and features many ups and downs,
+ the evolution of the loss function and its different terms is not monotonic and features many ups and downs,
  especially after around a thousand optimization steps
 \begin_inset space ~
 \end_inset
@@ -6373,7 +6369,7 @@ status collapsed
 \end_inset
 
 neurons.
- The values are all divided by same factor such that the observed loss is initially equal to
+ The values are all divided by the same factor such that the observed loss is initially equal to
 \begin_inset space ~
 \end_inset
 
@@ -9044,7 +9040,7 @@ To conclude,
  for every architecture,
  a minimal number of parameters is needed to reach a level of expressiveness that is high enough to represent the wavefield accurately,
  and therefore high enough for inversion.
- We obtain this number of parameter by looking at the sum of squared errors
+ We obtain this number of parameters by looking at the sum of squared errors
 \begin_inset space ~
 \end_inset
 
@@ -12211,7 +12207,7 @@ Initially,
  physics-informed training evaluates the different terms of a loss function in areas where those terms are defined.
  In practice,
  there are many ways to sample these areas.
- We can do like full waveform inversion and always evaluate at the same set coordinates in a grid,
+ We can do like full waveform inversion and always evaluate at the same set of coordinates in a grid,
  or we can produce stochastic samples of coordinates in the physical domain that vary throughout the entire optimization.
  The latter solution is often used and recommended to train physics-informed neural networks
 \begin_inset space ~
@@ -12364,7 +12360,7 @@ status collapsed
 
 \begin_layout Standard
 We observe that starting from a triple grid spacing,
- corresponding to nine time fewer parameters than with full waveform inversion,
+ corresponding to nine times fewer parameters than with full waveform inversion,
  diffraction effects make it impossible for the array-like architecture to predict a wavefield that looks physically accurate,
  which leads to a worse performance with the inversion of the velocity model
 \begin_inset space ~
@@ -12386,7 +12382,7 @@ nolink "false"
  an array with a double spacing,
  with four times fewer parameters than full waveform inversion,
  is still able to produce a satisfying inversion!
- This means that a physics-informed neural network may be able to function with a coarser discretization compared to traditional constrained method such as full waveform inversion.
+ This means that a physics-informed neural network may be able to function with a coarser discretization compared to traditional constrained methods such as full waveform inversion.
 \end_layout
 
 \begin_layout Standard
@@ -12463,7 +12459,7 @@ nolink "false"
 \end_inset
 
 ).
- This suggest that the loss landscape is smoother and less hilly when the discretization is coarser.
+ This suggests that the loss landscape is smoother and less hilly when the discretization is coarser.
 \end_layout
 
 \begin_layout Standard
@@ -13147,7 +13143,7 @@ nolink "false"
 \end_inset
 
 ,
- but where the grid spacing has a twice the step size used when propagating the wavefield with the finite difference method.
+ but where the grid spacing has twice the step size used when propagating the wavefield with the finite difference method.
 \begin_inset CommandInset label
 LatexCommand label
 name "fig:seis-wavefield-scat-pinn-array2-pinnscale"
@@ -13309,7 +13305,7 @@ nolink "false"
 \end_inset
 
 ,
- but where the grid spacing has a twice the step size used when propagating the wavefield with the finite difference method.
+ but where the grid spacing has twice the step size used when propagating the wavefield with the finite difference method.
 \begin_inset CommandInset label
 LatexCommand label
 name "fig:seis-wavefield-err-pinn-array2-pinnscale"
@@ -13373,7 +13369,7 @@ nolink "false"
 \end_inset
 
 ,
- but where the grid spacing has a twice the step size used when propagating the wavefield with the finite difference method.
+ but where the grid spacing has twice the step size used when propagating the wavefield with the finite difference method.
 \begin_inset CommandInset label
 LatexCommand label
 name "fig:seis-velocity-pinn-array2"
@@ -13530,7 +13526,7 @@ nolink "false"
 \end_inset
 
 ,
- but where the grid spacing has a twice the step size used when propagating the wavefield with the finite difference method.
+ but where the grid spacing has twice the step size used when propagating the wavefield with the finite difference method.
 \begin_inset CommandInset label
 LatexCommand label
 name "fig:seis-loss-pinn-array2"
@@ -13756,7 +13752,7 @@ numproduct{51 x 51}
 
 \end_inset
 
- and it therefore easy to store in memory and invert.
+ and it is therefore easy to store in memory and invert.
  As the Matérn covariance is non-zero for every pair of elements of
 \begin_inset space ~
 \end_inset
@@ -13767,7 +13763,7 @@ numproduct{51 x 51}
 
 ,
  this matrix is dense,
- and therefore can quickly become unpractical at higher sizes.
+ and therefore can quickly become impractical at higher sizes.
  In order to make it possible to use this type of regularization in more such cases,
  we typically use an approximation of this matrix such as the marginal variance
 \begin_inset space ~
@@ -17451,7 +17447,7 @@ nolink "false"
 \begin_inset Formula $\bound{\lambda}$
 \end_inset
 
- in front of the boundary condition loss term set to different values.
+ in front of the boundary condition loss term are set to different values.
 \begin_inset CommandInset label
 LatexCommand label
 name "tab:seis-loss-weights"
@@ -18266,27 +18262,27 @@ Conclusion
 We have developed a first seismic imaging algorithm based on the physics-informed neural network method and we conducted a systematic study of the impact of the neural network architecture,
  the spacing of a grid discretization and the use of regularization.
  We observed that the number of irregularities in the loss landscape greatly depends on the type of neural network architecture,
- and that the resulting loss function is much more monotonous when using a Tikhonov regularization on the predicted velocity model.
+ and that the resulting loss function is much more monotonic when using a Tikhonov regularization on the predicted velocity model.
 \end_layout
 
 \begin_layout Standard
 We also found that,
- to represent the wavefield accurately and successfully inverted for the velocity model,
+ to represent the wavefield accurately and to successfully invert the velocity model,
  typical dense neural networks with hyperbolic tangent activation functions require more parameters than the number of points to represent the same wavefield on a grid.
  We also tested sinusoidal representation networks (SIREN) and a homemade architecture that we called the “wavelet architecture” and found that these architectures can give satisfying inversions with fewer parameters than dense neural networks.
  Nevertheless,
  we decided to compare these architectures to a simple array-like architecture that is equivalent to a grid,
- and we found that we were able to increase the grid spacing such that the number of parameters required for a successful inversion is inferior to with other neural network architectures.
+ and we found that we were able to increase the grid spacing such that the number of parameters required for a successful inversion is inferior to that with other neural network architectures.
 \end_layout
 
 \begin_layout Standard
 We make two conclusions from these tests.
  First,
- the different neural network architectures that tested do not provide a higher expressiveness per parameter than a simple array-like architecture representing the wavefield on a grid.
+ the different neural network architectures that we tested do not provide a higher expressiveness per parameter than a simple array-like architecture representing the wavefield on a grid.
  Second,
  while discretizing the wavefield on a grid,
- the physics-informed neural network method allows using a coarser grid spacing than the one used by in full waveform inversion,
- which must be small enough to allow for stable wavefield propagation by the finite difference method
+ the physics-informed neural network method allows using a coarser grid spacing than the one used in full waveform inversion,
+ which must be small enough to allow for stable wavefield propagation by the finite difference method.
 \end_layout
 
 \end_body

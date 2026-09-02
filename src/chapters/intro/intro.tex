@@ -149,8 +149,8 @@ pressure in all directions, they can pick up signal from the acoustic
 waves reflected to the surface. Due to the sensitivity of the seismic
 receivers, their response curve, the fact that they are not truly
 omnidirectional and many other causes that are not directly related
-to the geometry or properties the subsurface, signals recorded by
-seismic receivers are typically very noisy.
+to the geometry or properties of the subsurface, signals recorded
+by seismic receivers are typically very noisy.
 
 The result of seismic acquisition is a collection of time series called
 \emph{seismic traces}\index{trace~(seismic)}, each trace corresponding
@@ -158,10 +158,10 @@ to the evolution of the acoustic pressure recorded at the position
 of a single seismic receiver~(\figref{intro-shot-gather}). These
 time series are sent to processing centers where the second phase
 of seismic imaging can start. Due to the low signal-to-noise ratio
-and fact that data are recorded in the time domain, but the Earth
+and the fact that data are recorded in the time domain, but the Earth
 parameters should be interpreted along a spatial axis, before geophysicists
 can start inferring the geometry and properties of the subsurface
-through which the seismic waves propagated, they must applying a large
+through which the seismic waves propagated, they must apply a large
 number of processing sequences that aim to isolate relevant signal
 from unrelated noise~\autocite{yilmazSeismicDataAnalysis2001}. These
 pre-processing sequences are extremely various and complex, and some
@@ -173,7 +173,7 @@ After pre-processing, the signal-to-noise ratio is good enough to
 start transforming seismic traces into a single image that contains
 the geometry and properties of the subsurface. This is a complex non-linear
 process known as an inverse problem. In the next section, we are going
-to describe the stat-of-the-art processing method called full waveform
+to describe the state-of-the-art processing method called full waveform
 inversion.
 
 \begin{figure}
@@ -305,7 +305,7 @@ a wide variety of problems.
 \item Supervised learning algorithms are \emph{easy to adapt and expand}.
 There are many ways to slightly change their architecture that can
 bring huge improvements.
-\item Supervised learning algorithm are \emph{scalable}. This is primarily
+\item Supervised learning algorithms are \emph{scalable}. This is primarily
 because training an algorithm consists of running the same set of
 simple operations many times over, only with different inputs. These
 simple operations, typically matrix multiplications and additions,
@@ -324,7 +324,7 @@ sentiment analysis, speech recognition, computer vision, and more
 recently text and image generation. A particular field of machine
 learning called deep learning started receiving a lot of interest
 in the early 2010s, as deep neural network algorithms started to establish
-state-of-the art records in international image classification competitions~\autocites{krizhevskyImageNetClassificationDeep2012}{heDeepResidualLearning2016}.
+state-of-the-art records in international image classification competitions~\autocites{krizhevskyImageNetClassificationDeep2012}{heDeepResidualLearning2016}.
 Deep learning consists in using deep neural networks as the building
 blocks of a machine learning algorithm. Applications in seismic processing
 will be discussed in detail \subsecref{intro-ml-in-seismic}.
@@ -375,7 +375,7 @@ points in seismic images.
 In the field of seismic imaging, the first proposition to use neural
 networks for seismic inversion dates from the 1990s~\autocite{rothNeuralNetworksInversion1994}.
 With the rise of the availability of computational power, there have
-several new propositions in the last years. For example, a neural
+been several new propositions in the last years. For example, a neural
 network has been trained to produce a velocity field from shot gathers
 with about an hour of training~\autocite{araya-poloDeeplearningTomography2018}.
 Neural networks have also been used successfully in data processing~\autocites{chambefortBuildingUnderstandingDeep2021}{lesieurAdversarialTrainingPredictive2020}{messudUnderstandingHowDeep2020}.
@@ -393,12 +393,12 @@ This thesis is focusing on a specific type of machine learning algorithm
 called \emph{physics-informed neural networks}~\autocite{raissiPhysicsinformedNeuralNetworks2019}.
 Recalling the notion of objective function defined in~\subsecref{intro-fwi},
 physics-informed neural networks are based on the idea of representing
-the quantities of a interest of an inverse problem (such as the wavefield,
+the quantities of interest of an inverse problem (such as the wavefield,
 or subsurface properties) as neural networks, and training these neural
 networks by minimizing an objective function. This differs from the
 standard seismic imaging approach, where only the velocity is a parameter
-and the wavefield is obtained from the velocity by solving . A physics-informed
-loss function is formulated as
+and the wavefield is obtained from the velocity by solving the wave
+equation. A physics-informed loss function is formulated as
 \begin{equation}
 \pinn J=\obs J+\phy J\mbox{.}
 \end{equation}
@@ -447,18 +447,18 @@ to the combination of these methods. After defining a simple one-dimensional
 seismic imaging problem, we create a first physics-informed neural
 network that can solve the problem. Throughout the rest of the chapter,
 we study crucial aspects such as the impact of the neural network
-architecture, the necessity of regularization. We end the chapter
-with a first study of the influence of the weighs balancing the different
+architecture and the necessity of regularization. We end the chapter
+with a first study of the influence of the weights balancing the different
 terms of the physics-informed loss function, which we aim to be a
 foreshadowing of \chapref{spde}, in which we will study this problem
 in detail and show the major result of this thesis.
 
-Before looking at these results, in \chapref{julia} we make brief
+Before looking at these results, in \chapref{julia} we make a brief
 detour by sharing our opinion of Julia, the only programming language
 that we used for this thesis. After discussing what we perceive as
 the main advantages and disadvantages of this choice, we finish the
 chapter with a practical example where we explain what type of performance
-modification were needed to switch to two-dimensional seismic imaging.
+modifications were needed to switch to two-dimensional seismic imaging.
 
 In \chapref{spde}, we propose a novel solution to the problem of
 balancing the different loss terms of physics-informed neural networks.

@@ -73,7 +73,7 @@ single-dimensional seismic imaging~(\chapref{seis}) to multiple-sources,
 two-dimensional seismic imaging~(\chapref{spde}). We explain what
 caused the scaling problem, and we describe how we solved the problem
 by bypassing automatic differentiation with a custom adjoint for the
-loss function that requires less memory to computes its gradient with
+loss function that requires less memory to compute its gradient with
 respect to the parameters of the physics-informed neural network.
 
 \section{Presentation of the Julia Programming Language}
@@ -81,7 +81,7 @@ respect to the parameters of the physics-informed neural network.
 This first section aims to familiarize the reader with the Julia programming
 language. We begin this section by giving a general presentation of
 the Julia language, its main properties, and what differentiates it
-from other programming Languages. In a second part, we illustrate
+from other programming languages. In a second part, we illustrate
 what we perceive to be some of the most interesting features of Julia
 with a selection of short made-up examples, as well as one example
 that is directly taken from our seismic imaging program.
@@ -99,10 +99,10 @@ Julia is a compiled language, which means that programs written by
 the user are translated to efficient machine code before their execution.
 Contrary to languages such as Fortran, C, or Rust, where an entire
 program must be compiled into a binary file before it can be executed,
-Julia offers a read-eval-print loop (REPL) that allows quickly and
-interactive evaluation of Julia statements. We found this extremely
-useful for developing and debugging programs by running them line
-by line, for example.
+Julia offers a read-eval-print loop (REPL) that allows quick and interactive
+evaluation of Julia statements. We found this extremely useful for
+developing and debugging programs by running them line by line, for
+example.
 
 Another defining property of Julia is that it is a dynamically typed
 language, which means that the types of variables do not have to be
@@ -121,7 +121,7 @@ feature in detail in \subsecref{julia-pres-ex}.
 The last property that we would like to highlight is the fact that
 Julia is a garbage-collected language, which means that the user is
 not responsible for freeing heap memory that is no longer required
-by a program. This comes at a cost, a every clock cycle used by the
+by a program. This comes at a cost, as every clock cycle used by the
 garbage collector to keep track of, allocate and free heap memory
 is a clock cycle that is not used to perform numerical computations.
 As a result, to reach the highest possible performance, the user needs
@@ -145,8 +145,9 @@ as well as its documentation, community forums and tutorials~\autocite{bezansonJ
 
 \subsection{Selected Examples}\label{subsec:julia-pres-ex}
 
-The aim of this section is to illustrate some the most important properties
-of Julia discussed earlier with a selection of simple and short examples.
+The aim of this section is to illustrate some of the most important
+properties of Julia discussed earlier with a selection of simple and
+short examples.
 
 \subsubsection{Multiple Dispatch}\index{multiple dispatch}
 
@@ -161,7 +162,7 @@ the Julia compiler will use the type of the elements of~$\vect v$
 to choose which of these three methods to compile and evaluate, or
 to \emph{dispatch} to. Although compilation takes time, it only happens
 the first time that a method is called with a collection of multiple
-argument types, which we call the method's \emph{type signature}\index{type signature}.\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},caption={[Euclidean norm methods for three different input types]A function written in Julia to compute the Euclidean norm of a vector~$\vect{v}$. We define three methods, the first one for cases where~$\vect{v}$ has integer elements~({\lineref[s]{julia-norm-dispatch-int-start}}--\lineref*{julia-norm-dispatch-int-end}), another one for cases where~$\vect{v}$ has double-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float64-start}}--\lineref*{julia-norm-dispatch-float64-end}), and a third one for cases where~$\vect{v}$ has single-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float32-start}}--\lineref*{julia-norm-dispatch-float32-end}). These methods only differ on their first line, where a variable~$s$ is initialized to zero of the same respective type~({\lineref[s]{julia-norm-dispatch-int-init}}, \lineref*{julia-norm-dispatch-float64-init}, and~\lineref*{julia-norm-dispatch-float32-init}). In a for loop after this initialization~({\lineref[s]{julia-norm-dispatch-int-for-start}}--\lineref*{julia-norm-dispatch-int-for-end}), each element~$x$ of~$\vect{v}$ is squared and the result is cummulatively added to~$s$~(\lineref{julia-norm-dispatch-int-square}). The function returns the result of its last line, the square root of~$s$~(\lineref{julia-norm-dispatch-int-sqrt}).},label={lis:julia-norm-dispatch}]{chapters/julia/listings/norm-dispatch.jl}
+argument types, which we call the method's \emph{type signature}\index{type signature}.\lstinputlisting[float,xleftmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},xrightmargin={\dimexpr 0.5\columnwidth - 0.5\bfem * 41\relax},caption={[Euclidean norm methods for three different input types]A function written in Julia to compute the Euclidean norm of a vector~$\vect{v}$. We define three methods, the first one for cases where~$\vect{v}$ has integer elements~({\lineref[s]{julia-norm-dispatch-int-start}}--\lineref*{julia-norm-dispatch-int-end}), another one for cases where~$\vect{v}$ has double-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float64-start}}--\lineref*{julia-norm-dispatch-float64-end}), and a third one for cases where~$\vect{v}$ has single-precision floating-point elements~({\lineref[s]{julia-norm-dispatch-float32-start}}--\lineref*{julia-norm-dispatch-float32-end}). These methods only differ on their first line, where a variable~$s$ is initialized to zero of the same respective type~({\lineref[s]{julia-norm-dispatch-int-init}}, \lineref*{julia-norm-dispatch-float64-init}, and~\lineref*{julia-norm-dispatch-float32-init}). In a for loop after this initialization~({\lineref[s]{julia-norm-dispatch-int-for-start}}--\lineref*{julia-norm-dispatch-int-for-end}), each element~$x$ of~$\vect{v}$ is squared and the result is cumulatively added to~$s$~(\lineref{julia-norm-dispatch-int-square}). The function returns the result of its last line, the square root of~$s$~(\lineref{julia-norm-dispatch-int-sqrt}).},label={lis:julia-norm-dispatch}]{chapters/julia/listings/norm-dispatch.jl}
 
 As the entire Julia language is built around multiple dispatch and
 an efficient parametric type system, it is often relatively easy and
@@ -384,7 +385,7 @@ explanation of this program.
 Apart from a few differences in the standard library of Julia such
 as a new way to call the range function~(\lineref{julia-sin-old-x}),
 most of the differences between these two versions stem from the switch
-from an deep learning library where neural networks and their parameters
+from a deep learning library where neural networks and their parameters
 are defined implicitly, called Flux~\autocite{innesFashionableModellingFlux2018},
 to a library where they are defined explicitly, called Lux~\autocite{palLuxExplicitParameterization2024}.
 
@@ -394,17 +395,17 @@ the older version of the program that defining a neural network architecture
 with Flux also implicitly defines its parameters~(\lisref{julia-sin-old},
 \lineref[s]{julia-sin-old-arch-start}--\lineref*{julia-sin-old-arch-end}).
 Furthermore, the Flux library always initializes neural network parameters
-with a simple-precision floating-point element type, and we need manually
-convert them to double precision. In contrast, we can see in the newer
-version of the program that defining a neural network architecture
-with Lux literally only defines its architecture~(\lisref{julia-sin-new},
+with a single-precision floating-point element type, and we need to
+manually convert them to double precision. In contrast, we can see
+in the newer version of the program that defining a neural network
+architecture with Lux literally only defines its architecture~(\lisref{julia-sin-new},
 \lineref[s]{julia-sin-new-arch-start}--\lineref*{julia-sin-new-arch-end}).
 To initialize the parameters of the neural network, we need to make
 another explicit function call~(\lisref{julia-sin-new}, \lineref{julia-sin-new-params}).
 
 A second notable difference is that, in the older version of the program,
 the nested derivative of the neural network with respect to its input
-was computed using the pushforward method from the automatic diffrentiation
+was computed using the pushforward method from the automatic differentiation
 library Zygote~(\lisref{julia-sin-old}, \lineref[s]{julia-sin-old-deriv-start}--\lineref*{julia-sin-old-deriv-end}).
 In~2024, this pushforward method does not work anymore and is no
 longer supported. Thankfully, the Lux library offers a method that
@@ -441,7 +442,7 @@ has probably reached enough maturity to be considered stable.
 
 \section{Achieving Higher Performance in Practice}
 
-The aim of this third section is to give a example of a performance
+The aim of this third section is to give an example of a performance
 problem, that is directly related to our use of automatic differentiation
 for training physics-informed neural networks. As we will explain
 in the first two parts of this section, we faced a memory scaling

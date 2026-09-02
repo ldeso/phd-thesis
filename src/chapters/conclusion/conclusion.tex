@@ -74,7 +74,7 @@ method based on physics-informed neural networks. As detailed in \chapref{intro}
 this is partly motivated by the fact that the state-of-the-art method
 for seismic imaging, called full waveform inversion, has several limits~\autocite{virieuxOverviewFullwaveformInversion2009}.
 First, full waveform inversion is extremely computationally intensive.
-Not only it entails a relatively thin discretization of the wavefield
+Not only does it entail a relatively thin discretization of the wavefield
 to ensure a stable numerical scheme, but the number of points required
 to discretize a three-dimensional subsurface model grows with the
 fourth power of the maximum frequency~\autocite{chaurisFullWaveformInversion2019}.
@@ -123,7 +123,7 @@ We found that, like full waveform inversion, our algorithm based on
 physics-informed neural networks features several local minima in
 its loss landscape. We observed that the number of irregularities
 in the loss landscape greatly depends on the type of neural network
-architecture, and that the resulting loss function is much more monotonous
+architecture, and that the resulting loss function is much more monotonic
 when using a Tikhonov regularization on the predicted velocity model.
 
 We also found that, to represent the wavefield accurately and to successfully
@@ -137,16 +137,16 @@ than dense neural networks. Nevertheless, we decided to compare these
 architectures to a simple array-like architecture that is equivalent
 to a grid, and we found that we were able to increase the grid spacing
 such that the number of parameters required for a successful inversion
-is inferior to with other neural network architectures.
+is inferior to that with other neural network architectures.
 
 We make two conclusions from these tests. First, the different neural
-network architectures that tested do not provide a higher expressiveness
+network architectures that we tested do not provide a higher expressiveness
 per parameter than a simple array-like architecture representing the
 wavefield on a grid. Second, while discretizing the wavefield on a
 grid, the physics-informed neural network method allows using a coarser
-grid spacing than the one used by in full waveform inversion, which
-must be small enough to allow for stable wavefield propagation by
-the finite difference method.
+grid spacing than the one used in full waveform inversion, which must
+be small enough to allow for stable wavefield propagation by the finite
+difference method.
 
 In \chapref{julia}, we have evaluated our use of the Julia programming
 language in the context of this thesis. Our first opinion on this
@@ -239,8 +239,8 @@ as stochastic discretization methods based on quasirandom sampling~\autocites{ro
 Besides, as we realized in \chapref{seis}, the largest mean distance
 between two discretization points that still permits a successful
 inversion seems to be larger than the Nyquist--Shannon limit, but
-smaller than the distance that required for numerical stability of
-finite difference schemes, which is used by full waveform inversion.
+smaller than the distance that is required for numerical stability
+of finite difference schemes, which is used by full waveform inversion.
 A theoretical study of this distance might find that it is possible
 to use a larger distance than the one found heuristically in this
 thesis~(\tabref{seis-array-spacing}), which would also result in
@@ -268,8 +268,8 @@ Gaussian splatting representations~\autocite{kerbl3DGaussianSplatting2023}.
 
 This thesis was entirely focused on solving seismic imaging problems
 that are based on the constant-density acoustic wave equation. However,
-due their high flexibility, physics-informed neural networks are in
-theory able to solve diverse types of inverse problems. For example,
+due to their high flexibility, physics-informed neural networks are
+in theory able to solve diverse types of inverse problems. For example,
 we could imagine using physics-informed neural networks to solve more
 complex seismic imaging problems based on the variable-density wave
 equation, the elastic wave equation, or the anisotropic wave equation.
@@ -284,7 +284,7 @@ The central aspect of interest, which does not make it trivial to
 adapt the method proposed in \chapref{spde} to problems involving
 different physics, is the need to derive a new explicit formula for
 the weights of the physics-informed loss function by applying the
-small perturbation to every new partial differential equation. It
-is not clear yet to what extent the small perturbation hypothesis
+small perturbation hypothesis to every new partial differential equation.
+It is not clear yet to what extent the small perturbation hypothesis
 can be applied to other problems and further research is needed on
 this topic.

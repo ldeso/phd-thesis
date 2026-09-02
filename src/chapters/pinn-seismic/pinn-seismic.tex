@@ -19,7 +19,7 @@ les résultats obtenus par inversion des formes d'ondes complètes à
 titre de référence.}
 
 \emph{La deuxième section traite de la formulation et de l'implémentation
-d'un réseau neuronal informé par la physique résoudre pour ce problème.
+d'un réseau neuronal informé par la physique pour résoudre ce problème.
 Le champ d'ondes est d'abord remplacé par le champ d'ondes réfractées,
 afin de simplifier la prise en compte de la source sismique dans la
 fonction de coût, sans linéarisation du problème. Les résultats d'une
@@ -184,9 +184,8 @@ equation
 where~$f_{s}$ is a source wave located at~${s=\qty{0}{\kilo\meter}}$~(\figref{seis-source-wave}),
 and where~$\delta$ is the Dirac delta function.\footnote{We note that the physical unit of the Dirac delta function, here the~\unit{\per\kilo\meter},
 changes depending on the number of spatial dimensions of the problem.
-In two dimensions, the unit of unit of the Dirac delta function would
-be the~\unit{\per\square\kilo\meter}, while in three dimensions
-it would be the~\unit{\per\cubic\kilo\meter}.}
+In two dimensions, the unit of the Dirac delta function would be the~\unit{\per\square\kilo\meter},
+while in three dimensions it would be the~\unit{\per\cubic\kilo\meter}.}
 
 In order to avoid reflections of the pressure wave at the boundaries
 of the physical medium, we impose Mur absorbing boundary conditions
@@ -386,7 +385,7 @@ scale.}\label{fig:seis-loss-fwi}
 
 As we saw in \subsecref{seis-prob-def}, the seismic imaging problem
 has the particularity of featuring a Dirac delta function in the wave
-equation to account for the presence or the absence source wave depending
+equation to account for the presence or the absence of a source wave depending
 on the position. Furthermore, in the time frame during which a seismic
 wave is emitted by the seismic source, the surface boundary is not
 an absorbing boundary. To avoid this boundary condition problem and
@@ -415,9 +414,9 @@ where the Laplace operator~$\lapl$ means the second derivative with
 respect to~$x$. For clarity, we will omit the independent variable~$x$
 and~$t$ from now on.
 
-We define an reference velocity model~$\refer v$ identical to the
+We define a reference velocity model~$\refer v$ identical to the
 initial velocity model~(\figref{seis-velocity-init}). Solving \eqref{seis-app-wave-eq}
-in this model using a finite difference scheme produces an reference
+in this model using a finite difference scheme produces a reference
 wavefield~$\refer u$~(\figref{seis-wavefield-init}).
 
 We introduce the perturbed wavefield~$\pert u$ and the perturbed
@@ -455,7 +454,7 @@ Solving this system of equations finally gives
 \begin{equation}
 \pert{(v^{-2})}\dtt{\refer u}+v^{-2}\dtt{\pert u}-\lapl\pert u=0\mbox{,}
 \end{equation}
-which can written as the scattered wave equation
+which can be written as the scattered wave equation
 \begin{equation}
 \phyop[\pert u,v]=-\pert{(v^{-2})}\dtt{\refer u}\simeq\frac{2\pert v}{\refer v^{2}}\dtt{\refer u}\mbox{,}
 \end{equation}
@@ -464,14 +463,14 @@ We recognize the original wave equation, except that the wavefield
 is now the scattered wavefield~$\pert u$ and the right-hand side
 is a non-local source term.
 
-This variable substitution which does not require any linearization
-or approximation. It is useful because, instead of solving the wave
-equation with an initial guess equal to the initial wavefield, we
-can work with the scattered wavefield~(\figref{seis-wavefield-scat}),
-which is initially equal to zero and therefore trivially represented
-by a neural network. Furthermore, as stated above, working with the
-scattered wavefield alleviates the need to implement a localized source
-term when evaluating the physical loss function.
+This variable substitution does not require any linearization or approximation.
+It is useful because, instead of solving the wave equation with an
+initial guess equal to the initial wavefield, we can work with the
+scattered wavefield~(\figref{seis-wavefield-scat}), which is initially
+equal to zero and therefore trivially represented by a neural network.
+Furthermore, as stated above, working with the scattered wavefield
+alleviates the need to implement a localized source term when evaluating
+the physical loss function.
 
 In the next section, we will evaluate our first physics-informed neural
 network implementation and compare different architectures.
@@ -522,7 +521,7 @@ over the iterations. We will further describe these coefficients in
 To solve the seismic imaging problem defined in the previous section
 with physics-informed neural networks, we therefore need to create
 one neural network to represent the wavefield~$u(x,t)$ or scattered
-wavefield~~$\pert u(x,t)$, and another neural network to represent
+wavefield~$\pert u(x,t)$, and another neural network to represent
 the velocity~$v(x)$. Once this is done, we can train these networks
 by evaluating each term of the physical loss at a specific set of
 points where they are defined~(\figref{seis-loss-coordinates}).
@@ -535,7 +534,7 @@ them to improve the predictions.
 \begin{centering}
 \includegraphics[width=0.85\columnwidth]{chapters/pinn-seismic/figures/loss_coordinates}
 \par\end{centering}
-\caption[Coordinates of the the different terms of a PINN loss function]{An example of the sets of coordinates where the different terms of
+\caption[Coordinates of the different terms of a PINN loss function]{An example of the sets of coordinates where the different terms of
 a physics-informed loss function are evaluated to solve a seismic
 imaging problem. Each set of coordinates corresponds to a different
 marker shape, and the areas where coordinates are sampled from are
@@ -546,7 +545,7 @@ are where the loss~$\protect\obs J$ with respect to observed data
 is evaluated, and \textquotedblleft shallow\textquotedblright{} and
 \textquotedblleft deep\textquotedblright{} coordinates are coordinates
 where the loss~$\protect\bound J$ with respect to boundary conditions
-are evaluated. }\label{fig:seis-loss-coordinates}
+is evaluated. }\label{fig:seis-loss-coordinates}
 \end{figure}
 
 
@@ -586,7 +585,7 @@ hyperbolic tangent activation function.
 We test different architectures with the number of hidden layers~$n_{\mathrm{l}}$
 varying~\numrange[range-open-phrase=from~]{2}{4}, and the width~$n_{\mathrm{w}}$
 of the layers equal to~\numlist{16;32;64;128;256}~neurons per
-layer~(\tabref{seis-arch}). After a training each architecture for~\num{10\,000}~optimization
+layer~(\tabref{seis-arch}). After training each architecture for~\num{10\,000}~optimization
 steps with the Adam optimizer, we observe that the smallest neural
 network that is still able to converge to a satisfying solution is
 the one with~\num{3}~hidden layers of \num{256}~neurons each,
@@ -598,13 +597,13 @@ as well as the evolution of the values of the different terms of the
 loss function~(\figref{seis-loss-pinn-dense}).
 
 We would like to make four comments. First, these architectures require
-a lot of time to train on our machine, which uses a NVIDIA~T600 Laptop~graphical
-processing unit~(GPU) with \qty{4}{\giga\byte} of video random-access
-memory~(VRAM). This is unpractical due to our wish to perform fast
-iterative tests in order to gradually better understand and improve
-the physics-informed neural network. For example, our machine was
-only able to compute around~\num{12}~steps per second with the
-architecture of~\num{3}~hidden layers of \num{256}~neurons.
+a lot of time to train on our machine, which uses an NVIDIA~T600
+Laptop~graphical processing unit~(GPU) with \qty{4}{\giga\byte}
+of video random-access memory~(VRAM). This is impractical due to
+our wish to perform fast iterative tests in order to gradually better
+understand and improve the physics-informed neural network. For example,
+our machine was only able to compute around~\num{12}~steps per
+second with the architecture of~\num{3}~hidden layers of \num{256}~neurons.
 
 Second, the error on the final wavefield is much higher than zero
 at depths that are roughly below~\qty{0.6}{\kilo\meter}~(\figref{seis-wavefield-err-pinn-dense}).
@@ -617,7 +616,7 @@ gives the neural network no reason to change its initial estimation
 of the wavefield at these depths.
 
 Third, the evolution of the loss function and its different terms
-is not monotonous and features many ups and downs, especially after
+is not monotonic and features many ups and downs, especially after
 around a thousand optimization steps~(\figref{seis-loss-pinn-dense}).
 As explained in \secref{bg-opt}, this is a symptom of overshooting
 by the Adam optimizer, which may be caused by the momentum, or by
@@ -675,8 +674,8 @@ steps with the Adam optimizer with a learning rate of~\num{1e-3}.}\label{fig:sei
 \subcaptionsetup{margin=0pt}
 \subcaptionbox{\label{fig:seis-loss-pinn-dense-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_dense_log}}\caption[Evolution of the loss with a dense neural network]{Value of the total loss and the different terms of the loss function
 with a fully connected neural network, with an architecture of~\num{3}~hidden
-layers of \num{256}~neurons. The values are all divided by same
-factor such that the observed loss is initially equal to~\num{1}.
+layers of \num{256}~neurons. The values are all divided by the
+same factor such that the observed loss is initially equal to~\num{1}.
 (\subref{fig:seis-loss-pinn-dense-log})~Logarithmic scale. (\subref{fig:seis-loss-pinn-dense-loglog})~Log-log
 scale.}\label{fig:seis-loss-pinn-dense}
 \end{figure}
@@ -917,7 +916,7 @@ loss function~(\figref{seis-loss-pinn-array1}).
 To conclude, for every architecture, a minimal number of parameters
 is needed to reach a level of expressiveness that is high enough to
 represent the wavefield accurately, and therefore high enough for
-inversion. We obtain this number of parameter by looking at the sum
+inversion. We obtain this number of parameters by looking at the sum
 of squared errors~$v_{\mathrm{err}}$ on the final velocity predicted
 by each architecture~(\tabref{seis-arch}): whenever this number
 is above around~\qty{7.5e-2}{\kilo\meter\squared\per\second\squared},
@@ -1070,8 +1069,8 @@ in the previous section.
 Initially, physics-informed training evaluates the different terms
 of a loss function in areas where those terms are defined. In practice,
 there are many ways to sample these areas. We can do like full waveform
-inversion and always evaluate at the same set coordinates in a grid,
-or we can produce stochastic samples of coordinates in the physical
+inversion and always evaluate at the same set of coordinates in a
+grid, or we can produce stochastic samples of coordinates in the physical
 domain that vary throughout the entire optimization. The latter solution
 is often used and recommended to train physics-informed neural networks~\autocites{madduInverseDirichletWeighting2022}{doumecheConvergenceErrorAnalysis2023}{perezAdaptiveWeightingBayesian2023}
 using quasi-random sampling algorithms that rely on Sobol sequences~\autocite{bratleyAlgorithm659Implementing1988}.
@@ -1087,15 +1086,15 @@ with an array-like architecture of corresponding size and number of
 parameters, which vary \numrange[range-open-phrase=from~]{8\,480}{490}.
 
 We observe that starting from a triple grid spacing, corresponding
-to nine time fewer parameters than with full waveform inversion, diffraction
-effects make it impossible for the array-like architecture to predict
-a wavefield that looks physically accurate, which leads to a worse
-performance with the inversion of the velocity model~(\tabref{seis-array-spacing}).
+to nine times fewer parameters than with full waveform inversion,
+diffraction effects make it impossible for the array-like architecture
+to predict a wavefield that looks physically accurate, which leads
+to a worse performance with the inversion of the velocity model~(\tabref{seis-array-spacing}).
 On the other hand, an array with a double spacing, with four times
 fewer parameters than full waveform inversion, is still able to produce
 a satisfying inversion! This means that a physics-informed neural
 network may be able to function with a coarser discretization compared
-to traditional constrained method such as full waveform inversion.
+to traditional constrained methods such as full waveform inversion.
 
 We show the final scattered wavefield predicted by an array-like network
 with ``double'' grid spacing~(\figref{seis-wavefield-scat-pinn-array1}),
@@ -1103,7 +1102,7 @@ the error on this final scattered wavefield~(\figref{seis-wavefield-err-pinn-arr
 and the final velocity prediction~(\figref{seis-velocity-pinn-array1}).
 As a final remark, we notice that the evolution of the different terms
 of the loss function is quite stable and features very few ups and
-downs~(\figref{seis-loss-pinn-array1}). This suggest that the loss
+downs~(\figref{seis-loss-pinn-array1}). This suggests that the loss
 landscape is smoother and less hilly when the discretization is coarser.
 
 \begin{table}
@@ -1133,7 +1132,7 @@ method.}\label{tab:seis-array-spacing}
 \subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array2-pinnscale-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array2_surf_pinnscale}}
 \subcaptionsetup{margin={0pt,55pt}}
 \subcaptionbox{\label{fig:seis-wavefield-scat-pinn-array2-pinnscale-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_pinn_array2_full_pinnscale}}\caption[Scattered wavefield predicted with a doubled grid spacing]{Same as \figref{seis-wavefield-scat-pinn-array1}, but where the
-grid spacing has a twice the step size used when propagating the wavefield
+grid spacing has twice the step size used when propagating the wavefield
 with the finite difference method.}\label{fig:seis-wavefield-scat-pinn-array2-pinnscale}
 \end{figure}
 
@@ -1143,15 +1142,15 @@ with the finite difference method.}\label{fig:seis-wavefield-scat-pinn-array2-pi
 \subcaptionbox{\label{fig:seis-wavefield-err-pinn-array2-pinnscale-surf}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array2_surf_pinnscale}}
 \subcaptionsetup{margin={0pt,55pt}}
 \subcaptionbox{\label{fig:seis-wavefield-err-pinn-array2-pinnscale-full}}{\includegraphics{chapters/pinn-seismic/figures/wavefield_err_pinn_array2_full_pinnscale}}\caption[Error on the wavefield predicted with a doubled grid spacing]{Same as \figref{seis-wavefield-err-pinn-array1}, but where the grid
-spacing has a twice the step size used when propagating the wavefield
+spacing has twice the step size used when propagating the wavefield
 with the finite difference method.}\label{fig:seis-wavefield-err-pinn-array2-pinnscale}
 \end{figure}
 
 \begin{figure}
 \centering
 \hspace{25pt}\includegraphics{chapters/pinn-seismic/figures/velocity_pinn_array2}\caption[Velocity model predicted with a doubled grid spacing]{Same as \figref{seis-velocity-pinn-array1}, but where the grid spacing
-has a twice the step size used when propagating the wavefield with
-the finite difference method.}\label{fig:seis-velocity-pinn-array2}
+has twice the step size used when propagating the wavefield with the
+finite difference method.}\label{fig:seis-velocity-pinn-array2}
 \end{figure}
 
 \begin{figure}
@@ -1160,8 +1159,8 @@ the finite difference method.}\label{fig:seis-velocity-pinn-array2}
 \subcaptionbox{\label{fig:seis-loss-pinn-array2-log}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array2}}
 \subcaptionsetup{margin=0pt}
 \subcaptionbox{\label{fig:seis-loss-pinn-array2-loglog}}{\includegraphics{chapters/pinn-seismic/figures/loss_pinn_array2_log}}\caption[Evolution of the loss with a doubled grid spacing]{Same as \figref{seis-loss-pinn-array1}, but where the grid spacing
-has a twice the step size used when propagating the wavefield with
-the finite difference method.}\label{fig:seis-loss-pinn-array2}
+has twice the step size used when propagating the wavefield with the
+finite difference method.}\label{fig:seis-loss-pinn-array2}
 \end{figure}
 
 
@@ -1193,9 +1192,9 @@ neural network parameters, $\vect v$ is the current velocity profile
 prediction, and~$\mat{\Sigma}$ is its covariance matrix. As in our
 case, $\vect v$ is a vector of only~${n_{x}=\num{51}}$~points,
 its covariance matrix~$\mat{\Sigma}$ has the size~\numproduct{51 x 51}
-and it therefore easy to store in memory and invert. As the Matérn
+and it is therefore easy to store in memory and invert. As the Matérn
 covariance is non-zero for every pair of elements of~$v$, this matrix
-is dense, and therefore can quickly become unpractical at higher sizes.
+is dense, and therefore can quickly become impractical at higher sizes.
 In order to make it possible to use this type of regularization in
 more such cases, we typically use an approximation of this matrix
 such as the marginal variance~\autocite{lindgrenExplicitLinkGaussian2011}.
@@ -1403,7 +1402,8 @@ Architecture & $\phy{\lambda}$ & $\bound{\lambda}$ & \multicolumn{1}{r|}{steps/s
 with an identical grid spacing to the one used by the finite difference
 method, and where the scalar weight~$\protect\phy{\lambda}$ in front
 of the physical loss term and the scalar weight~$\protect\bound{\lambda}$
-in front of the boundary condition loss term set to different values.}\label{tab:seis-loss-weights}
+in front of the boundary condition loss term are set to different
+values.}\label{tab:seis-loss-weights}
 \end{table}
 
 \begin{figure}
@@ -1475,27 +1475,27 @@ neural network method and we conducted a systematic study of the impact
 of the neural network architecture, the spacing of a grid discretization
 and the use of regularization. We observed that the number of irregularities
 in the loss landscape greatly depends on the type of neural network
-architecture, and that the resulting loss function is much more monotonous
+architecture, and that the resulting loss function is much more monotonic
 when using a Tikhonov regularization on the predicted velocity model.
 
-We also found that, to represent the wavefield accurately and successfully
-inverted for the velocity model, typical dense neural networks with
-hyperbolic tangent activation functions require more parameters than
-the number of points to represent the same wavefield on a grid. We
-also tested sinusoidal representation networks (SIREN) and a homemade
-architecture that we called the “wavelet architecture” and found that
-these architectures can give satisfying inversions with fewer parameters
-than dense neural networks. Nevertheless, we decided to compare these
-architectures to a simple array-like architecture that is equivalent
-to a grid, and we found that we were able to increase the grid spacing
-such that the number of parameters required for a successful inversion
-is inferior to with other neural network architectures.
+We also found that, to represent the wavefield accurately and to successfully
+invert the velocity model, typical dense neural networks with hyperbolic
+tangent activation functions require more parameters than the number
+of points to represent the same wavefield on a grid. We also tested
+sinusoidal representation networks (SIREN) and a homemade architecture
+that we called the “wavelet architecture” and found that these architectures
+can give satisfying inversions with fewer parameters than dense neural
+networks. Nevertheless, we decided to compare these architectures
+to a simple array-like architecture that is equivalent to a grid,
+and we found that we were able to increase the grid spacing such that
+the number of parameters required for a successful inversion is inferior
+to that with other neural network architectures.
 
 We make two conclusions from these tests. First, the different neural
-network architectures that tested do not provide a higher expressiveness
+network architectures that we tested do not provide a higher expressiveness
 per parameter than a simple array-like architecture representing the
 wavefield on a grid. Second, while discretizing the wavefield on a
 grid, the physics-informed neural network method allows using a coarser
-grid spacing than the one used by in full waveform inversion, which
-must be small enough to allow for stable wavefield propagation by
-the finite difference method
+grid spacing than the one used in full waveform inversion, which must
+be small enough to allow for stable wavefield propagation by the finite
+difference method.

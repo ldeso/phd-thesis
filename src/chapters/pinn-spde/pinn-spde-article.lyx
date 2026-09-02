@@ -420,7 +420,7 @@ In the emerging field of scientific machine learning,
  After a statistical verification of this variance on an elementary one-dimensional seismic imaging problem,
  we use the inverse of this variance as a weight for the physical loss term in a synthetic two-dimensional seismic imaging problem solved by a PINN,
  while the other weights are set heuristically.
- We observe that the PINN converges faster with this dynamic spate- and time-dependent weight than when all the weights of the loss function are static scalars set heuristically.
+ We observe that the PINN converges faster with this dynamic space- and time-dependent weight than when all the weights of the loss function are static scalars set heuristically.
 \end_layout
 
 \begin_layout Standard
@@ -612,7 +612,7 @@ literal "false"
 \end_inset
 
 .
- Physics-informed neural networks are therefore typically implemented with a different weights applied to their loss terms.
+ Physics-informed neural networks are therefore typically implemented with different weights applied to their loss terms.
  These weights are then treated as hyperparameters that are either static,
  or updated throughout the optimization
 \begin_inset space ~
@@ -1560,7 +1560,7 @@ nolink "false"
 
 \begin_layout Standard
 To solve this type of inverse problem,
- it is useful to define four terms evaluating misfits with regards to each of equations
+ it is useful to define four terms evaluating misfits with regard to each of equations
 \begin_inset space ~
 \end_inset
 
@@ -1674,7 +1674,7 @@ t\in T
 
 \end_inset
 
-where the Euclidian norms are computed using the coordinates in subscript,
+where the Euclidean norms are computed using the coordinates in subscript,
  
 \begin_inset Formula $\tilde{\vect u}$
 \end_inset
@@ -1741,7 +1741,7 @@ where the Euclidian norms are computed using the coordinates in subscript,
 \uwave default
 \noun default
 \color inherit
- are balancing coefficients that are either scalar or vectors whose size permits an elementwise product denoted
+ are balancing coefficients that are either scalars or vectors whose size permits an elementwise product denoted
 \begin_inset space ~
 \end_inset
 
@@ -1750,7 +1750,7 @@ where the Euclidian norms are computed using the coordinates in subscript,
 \end_inset
 
 .
- While we decided to define these misfit as least squares,
+ While we decided to define these misfits as least squares,
  it is also possible to use alternatives such as cross-correlation
 \begin_inset space ~
 \end_inset
@@ -2238,7 +2238,7 @@ As working with the scattered wavefield
 \end_inset
 
  alleviates the need to implement a source term,
- physics-informed neural network implemented in section
+ physics-informed neural networks implemented in section
 \begin_inset space ~
 \end_inset
 
@@ -3000,7 +3000,7 @@ literal "false"
 
 \end_inset
 
- and more recently with weights that depends on space and time like in equation
+ and more recently with weights that depend on space and time like in equation
 \begin_inset space ~
 \end_inset
 
@@ -3029,7 +3029,7 @@ literal "false"
 
 .
  In the context of seismic imaging,
- this type of optimization methods has been used since the 2010s under the name of wavefield reconstruction inversion
+ this type of optimization method has been used since the 2010s under the name of wavefield reconstruction inversion
 \begin_inset space ~
 \end_inset
 
@@ -3180,7 +3180,7 @@ nolink "false"
 \begin_inset Formula $\tilde{\vect u}$
 \end_inset
 
- can be considered function of
+ can be considered a function of
 \begin_inset space ~
 \end_inset
 
@@ -3603,10 +3603,10 @@ literal "false"
 \end_layout
 
 \begin_layout Standard
-Here we described deterministic approaches that can be used to solve general inverse problems with physics-informed neural-networks.
+Here we described deterministic approaches that can be used to solve general inverse problems with physics-informed neural networks.
  With these approaches,
  the loss function of physics-informed neural networks is a linear combination of loss terms whose balancing coefficients have to be determined during the optimization.
- The next section presents a new Bayesian approach that require a reinterpretation of the general inverse problem descried in section
+ The next section presents a new Bayesian approach that requires a reinterpretation of the general inverse problem described in section
 \begin_inset space ~
 \end_inset
 
@@ -3653,7 +3653,7 @@ nolink "false"
 
 \end_inset
 
- based on stochastic partial differential approach
+ based on the stochastic partial differential equation approach
 \begin_inset space ~
 \end_inset
 
@@ -3761,7 +3761,7 @@ We consider an inverse problem where a parameter field
 \begin_inset Formula $t$
 \end_inset
 
- are respectively spatial and physical coordinates.
+ are respectively spatial and temporal coordinates.
  We model the physical relationship between
 \begin_inset space ~
 \end_inset
@@ -5609,7 +5609,7 @@ nolink "false"
 \begin_inset Formula $1000$
 \end_inset
 
- realizations of a perturbated velocity as shown in figure
+ realizations of a perturbed velocity as shown in figure
 \begin_inset space ~
 \end_inset
 
@@ -6268,7 +6268,7 @@ nolink "false"
 \end_inset
 
 ).
- Propagating the Ricker seismic wave in this initial velocity profile results in an initial wavefield with less reflections as the initial velocity profile is less reflective
+ Propagating the Ricker seismic wave in this initial velocity profile results in an initial wavefield with fewer reflections as the initial velocity profile is less reflective
 \begin_inset space ~
 \end_inset
 
@@ -6373,7 +6373,7 @@ nolink "false"
 \end_inset
 
 ).
- A second neural network takes a spatial and a temporal coordinates as inputs,
+ A second neural network takes a spatial and a temporal coordinate as inputs,
  and returns the associated value of the scattered wavefield as an output by indexing an array of the same size as the wavefield.
  As the neural network models the scattered wavefield,
  the actual wavefield prediction is obtained by adding the initial wavefield to the output of this neural network
@@ -7053,7 +7053,7 @@ One-dimensional velocity profiles.
  The dashed grey line displays the true velocity profile.
  The dotted line shows the initial guess for the velocity,
  which is used as an initial smoothly varying approximation by the physics-informed neural network.
- The dashed black line and the solid line respectfully show the final predictions by the physics-informed neural network with either static balancing coefficients set heuristically,
+ The dashed black line and the solid line respectively show the final predictions by the physics-informed neural network with either static balancing coefficients set heuristically,
  or dynamic balancing coefficients computed using the method presented in section
 \begin_inset space ~
 \end_inset
@@ -8369,7 +8369,7 @@ physical misfit
 \begin_inset space ~
 \end_inset
 
- 
+
 \begin_inset CommandInset ref
 LatexCommand ref
 reference "fig:spde-res-1d-phys-std"
@@ -8565,7 +8565,7 @@ nolink "false"
 \end_inset
 
 ).
- Propagating the Ricker seismic wave in this initial velocity profile results in initial wavefields with less reflections
+ Propagating the Ricker seismic wave in this initial velocity profile results in initial wavefields with fewer reflections
 \begin_inset space ~
 \end_inset
 
@@ -8964,7 +8964,7 @@ nolink "false"
 optimizer iterations.
  After around a thousand iterations,
  we see all the terms of the loss function stabilize except for the term describing the misfit with regard to observed data.
- This terms is still subject to a steady exponential decay at until a thousand iterations where it is around 
+ This term is still subject to a steady exponential decay until a thousand iterations where it is around 
 \begin_inset Formula $8$
 \end_inset
 
@@ -9245,7 +9245,7 @@ nolink "false"
 \end_inset
 
 optimizer iterations.
- We see all the terms of the loss function reach a slow decrease regime stabilize after around a thousand iterations,
+ We see all the terms of the loss function reach a slow decrease regime and stabilize after around a thousand iterations,
  including the term describing the misfit with regard to observed data
 \begin_inset space ~
 \end_inset
@@ -10474,10 +10474,10 @@ nolink "false"
 \end_inset
 
 ,
- the numerical results obtained with a physics informed neural network with loss function weights derived from the Bayesian method do not differ from the results obtained with weights that are set heuristically.
+ the numerical results obtained with a physics-informed neural network with loss function weights derived from the Bayesian method do not differ from the results obtained with weights that are set heuristically.
  This can be explained by the fact that the array-like neural network architecture that we used to represent the wavefield has one independent parameter for each area in the wavefield.
  By definition,
- the Adam optimizer is therefore able to increasing the different momentum coefficients that it attributes to the gradient of each parameter used to represent the wavefield where the respective loss function terms are evaluated,
+ the Adam optimizer is therefore able to increase the different momentum coefficients that it attributes to the gradient of each parameter used to represent the wavefield where the respective loss function terms are evaluated,
  which compensates originally imbalanced loss weights:
  because this one-dimensional seismic imaging problem is relatively straightforward,
  the momentum correction of the Adam optimizer is sufficient to obtain a good final solution,
@@ -10501,15 +10501,15 @@ nolink "false"
 \end_inset
 
 ,
- the two-dimensional seismic imaging problem is complex enough for the loss terms to remain imbalanced even with the implicit reweighing operated by the Adam optimization algorithm.
- The effect of the coefficients balancing the loss terms become visible,
+ the two-dimensional seismic imaging problem is complex enough for the loss terms to remain imbalanced even with the implicit reweighting operated by the Adam optimization algorithm.
+ The effect of the coefficients balancing the loss terms becomes visible,
  and we observe that setting those coefficients using the stochastic method gives much better results than with static coefficients set heuristically.
  This can be explained by the fact that the coefficients are updated each iteration to tell the neural network exactly which parts of the wavefield and velocity model have the smallest variance,
  which results in updates that have a stronger impact on the loss than with static scalar weights.
 \end_layout
 
 \begin_layout Standard
-A open question that remains is how well the explicit values given by the Bayesian formulation presented in section
+An open question that remains is how well the explicit values given by the Bayesian formulation presented in section
 \begin_inset space ~
 \end_inset
 
@@ -11003,7 +11003,7 @@ Assuming that the operator
 \begin_inset Formula $\phyop$
 \end_inset
 
- is defined and continuously derivable in
+ is defined and continuously differentiable in
 \begin_inset space ~
 \end_inset
 
@@ -11128,7 +11128,7 @@ nolink "false"
 
 \end_inset
 
-This gives to the 
+This gives the 
 \begin_inset Quotes eld
 \end_inset
 

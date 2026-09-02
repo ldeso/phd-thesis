@@ -282,7 +282,7 @@ The inverse problem of seismic imaging is the problem of recovering the geometry
 
 (FWI).
  In contrast to PINNs,
- FWI assumes that the partial differential equations that describe the physics of the problem is always respected.
+ FWI assumes that the partial differential equations that describe the physics of the problem are always respected.
  Although it can produce subsurface images with a very high resolution,
  FWI is extremely computationally intensive and has some important limitations such as the fact that two subsurface inversions with very similar starting parameters can lead to very different results.
 \end_layout

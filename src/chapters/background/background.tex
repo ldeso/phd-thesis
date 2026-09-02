@@ -12,7 +12,7 @@ montré comment certains problèmes d'approximation peuvent être résolus
 par des réseaux neuronaux basiques, on montre que ces réseaux ne sont
 pas à la hauteur pour résoudre certains problèmes inverses en raison
 d'un manque de données d'observation. La définition des réseaux neuronaux
-est alors élargie celle des réseaux neuronaux informés par la physique
+est alors élargie à celle des réseaux neuronaux informés par la physique
 : en ajoutant des connaissances }a priori\emph{ supplémentaires aux
 données d'apprentissage, les réseaux neuronaux deviennent capables
 de trouver des solutions satisfaisantes à ces problèmes inverses.}
@@ -53,7 +53,7 @@ give a detailed introduction to seismic imaging.
 
 This thesis is about solving seismic imaging (an inverse problem)
 using physics-informed neural networks. We start this chapter by describing
-and distinguishing of the notions of \emph{direct problem} and \emph{inverse
+and distinguishing the notions of \emph{direct problem} and \emph{inverse
 problem}~\autocite{tarantolaInverseProblemTheory2005}. For pedagogical
 purposes, we take a ``top-down'' approach, where we begin by describing
 explicit knowledge first, and then describing implicit knowledge on
@@ -112,7 +112,7 @@ networks.
 \subsection{A Well-Posed Problem of Function Interpolation}\label{subsec:bg-direct-prob}\index{well-posed problem}
 
 In the context of this thesis, a \emph{well-posed problem} is one
-of recovering a function from a sufficiently lagre number of direct
+of recovering a function from a sufficiently large number of direct
 samples, which we call \emph{observed data}\index{observed data}.
 We introduce the well-posed problem where the goal is to approximate
 the function
@@ -170,7 +170,7 @@ There are two ways to assemble neurons together. First, neurons can
 be ``stacked'' in parallel, forming what is called a \emph{layer}\index{layer}.
 The definition of a layer is obtained from \eqref{bg-nn-neuron} by
 replacing the scalar weight~$w$ with a matrix of weights~$\mat W$
-and the scalar bias~$b$ with vector of biases~$\vect b$, whose
+and the scalar bias~$b$ with a vector of biases~$\vect b$, whose
 sizes are proportional to the number of neurons in the layer, known
 as the layer's \emph{width}\index{width~(neural network)}. A layer
 is defined as
@@ -315,7 +315,7 @@ where~$\outp y^{1,j}=\outp w^{1,1\vphantom{j}}\hidd y^{1,j}+\outp w^{1,2\vphanto
 \endgroup
 
 This neural network has a total of \num{22}~parameters\index{parameters}:
-\num{15}~weights and \num{7}~biases. Evaluate a neural network
+\num{15}~weights and \num{7}~biases. Evaluating a neural network
 to obtain the output corresponding to a given input is what we call
 a \emph{direct problem}\index{direct problem}.
 
@@ -350,13 +350,13 @@ or \emph{least-squares misfit} and defined as
 \end{equation}
 where the output of the neural network is now denoted as~$\net f(\obs{\mat X},\vect p)$
 where~$\vect p$ is a vector containing the \num{22}~parameters
-of the neural network. The sum of squared error is effectively the
+of the neural network. The sum of squared errors is effectively the
 squared Euclidean norm of the differences between the values of~$\true f$
 and~$\net f$ at the positions~$\obs{\mat X}$ of all the observed
 data points.
 
 Using a technique known as \emph{automatic differentiation}\index{automatic differentiation}
-that we will describe in details in \subsecref{bg-diff}, we evaluate
+that we will describe in detail in \subsecref{bg-diff}, we evaluate
 the gradient of the loss function with respect to the parameters~$\vect p$
 of the neural network at the positions~$\obs{\mat X}$, and we use
 these gradients in a gradient-based optimization algorithm such as
@@ -381,7 +381,7 @@ a satisfying approximation of the sine function~(\figref{bg-sin-direct-pred}).
 
 \caption[Approximation of a sine function from \num{100}~points by a neural
 network]{Approximation of the sine function by a neural network from a hundred
-of observed data points (\subref{fig:bg-sin-direct-init})~before
+observed data points (\subref{fig:bg-sin-direct-init})~before
 and (\subref{fig:bg-sin-direct-pred})~after training, as produced
 by \lisref{bg-sin-direct}. The solid line is the sine function, and
 the dashed line is its approximation by the neural network. After
@@ -481,12 +481,12 @@ the different terms~$\obs J$ and~$\phy J$ by any coefficient in
 without specifying coefficients, most inverse problems require adding
 coefficients to balance the loss terms of physics-informed neural
 networks. We will demonstrate this problem in \chapref{seis} and
-study it in more details in \chapref{spde}. Second, in more realistic
+study it in more detail in \chapref{spde}. Second, in more realistic
 cases such as the inverse problems that we will show in \secref{bg-seis}
 and \chapref{seis}, the physical loss term is based on a partial
 differential equation that describes the physics of the problem.
 
-So far, we have not given precise details of how neural network are
+So far, we have not given precise details of how neural networks are
 trained, that is how we can use their loss function to update their
 parameters and improve their output. We explain this process in detail
 in the next section.
@@ -549,7 +549,7 @@ It is defined as
 \begin{equation}
 \rosenb f(x,y)=(a-x)^{2}+b(y-x^{2})^{2}\mbox{,}\label{eq:bg-rosenbrock}
 \end{equation}
-where~$x$ and~$y$ are independent variables and~$a$ end~$b$
+where~$x$ and~$y$ are independent variables and~$a$ and~$b$
 are constants. We set~$a$ and~$b$ to the standard values of~${a=\num{1}}$
 and~${b=\num{100}}$. With those values, the Rosenbrock function
 features a single global minimum at~${(\num{1},\num{1})}$, at the
@@ -580,10 +580,10 @@ The black cross represents the minimum.}\label{fig:bg-rosenbrock}
 The most straightforward gradient-based optimization algorithm is
 called \emph{gradient descent}~\autocite{cauchyMethodeGeneralePour1847}.
 Given a function's gradient~$g_{t}$ with respect to a parameter~$\theta_{t-1}$
-at a the iteration~${t-\num{1}}$, this algorithm consists of updating
+at the iteration~${t-\num{1}}$, this algorithm consists of updating
 the parameter~$\theta_{t-1}$ with the opposite of its gradient,
 scaled by a factor~$\eta$ called \emph{learning rate}\index{learning rate}.
-This factor, which we design as \emph{hyperparameter}\index{hyperparameter},
+This factor, which we designate as \emph{hyperparameter}\index{hyperparameter},
 is set in advance and does not change during the entire optimization
 process. The parameter~$\theta_{t}$ at the next iteration~$t$
 is therefore given by the formula
@@ -661,7 +661,7 @@ and, on the contrary, a decreasing gradient to make the moving average
 drop slowly. Since the parameter step is then divided by (the square
 root of) this moving average, this property can be seen as a conservative
 precaution: the parameter step takes very few iterations to decrease
-in case of a sudden raise in the gradient, but it takes many iterations
+in case of a sudden rise in the gradient, but it takes many iterations
 to increase in case of a gradient drop.
 
 The result of the RMSProp algorithm applied to the Rosenbrock function
@@ -733,9 +733,9 @@ space. Moreover, after reaching the flat part of the valley, the momentum
 ensures that the parameters keep being updated by a significant amount.
 After 500~iterations, the algorithm of gradient descent with momentum
 finds parameters~$x$ and~$y$ that give the Rosenbrock function
-a value of~\num{2.1e-3}~(\tabref{bg-opt}). A important side effect
-is that, due to the momentum, the Rosenbrock function is not necessarily
-decreasing at each iteration.
+a value of~\num{2.1e-3}~(\tabref{bg-opt}). An important side
+effect is that, due to the momentum, the Rosenbrock function is not
+necessarily decreasing at each iteration.
 
 \begin{figure}
 \centering
@@ -762,9 +762,8 @@ reach a final value very close to the minimum.}\label{fig:bg-opt-momentum}
 
 Adam~\autocite{kingmaAdamMethodStochastic2015} can be seen as the
 RMSProp algorithm augmented with a momentum. Due to its efficiency
-and its and its robustness to ill-shaped parameter spaces, in a few
-years Adam has become the most widely used algorithm for deep learning
-optimization.
+and its robustness to ill-shaped parameter spaces, in a few years
+Adam has become the most widely used algorithm for deep learning optimization.
 
 Like RMSProp, at each iteration Adam estimates the \emph{first and
 second moments} of the gradients. Given the gradient~$g_{t}$ of
@@ -789,8 +788,8 @@ and~$\hat{v}_{t}$ defined by
 \begin{equation}
 \hat{m}_{t}=\frac{m_{t}}{1-(\beta_{1})^{t}}\quad\mbox{and}\quad\hat{v}_{t}=\frac{v_{t}}{1-(\beta_{2})^{t}}\mbox{,}
 \end{equation}
-where~$t$ is the iteration number, and the power at which to raise
-the hyperparameters~$\beta_{1}$ and~$\beta_{2}$.
+where~$t$ is the iteration number, and the power to which the hyperparameters~$\beta_{1}$
+and~$\beta_{2}$ are raised.
 
 Connecting those pieces together, the parameter update is obtained
 by multiplying the learning rate by the biased first moment estimate~$\hat{m}_{t}$,
@@ -924,10 +923,10 @@ first-order derivatives, we can search for the function parameters
 that correspond to its local minima or maxima using a process called
 \emph{gradient-based optimization}\index{gradient-based optimization}:
 due to the fact that, at a local extremum, the gradients of such a
-function with respect its parameters will be zero, we can use a gradient-based
-optimization algorithm to iteratively update the parameters based
-on these gradients until the function reaches a local minimum or maximum.
-The act of computing gradients is also called \emph{differentiation}.
+function with respect to its parameters will be zero, we can use a
+gradient-based optimization algorithm to iteratively update the parameters
+based on these gradients until the function reaches a local minimum
+or maximum. The act of computing gradients is also called \emph{differentiation}.
 
 As an important remark, in the problems that we will study in this
 thesis, we consider that it is enough to reach a local minimum even
@@ -1083,7 +1082,7 @@ method.
 \subsubsection{The Adjoint-State Method or Reverse-Mode Automatic Differentiation}\index{adjoint-state method}\index{Lagrange multipliers}\index{backpropagation}\index{chain rule}\index{automatic differentiation}\index{reverse-mode automatic differentiation}\index{vector-Jacobian product}
 
 The adjoint-state method~\autocite{boltyanskiiTheoryOptimalProcesses1960}
-is also known as as the method of Lagrange multipliers~\autocite{lagrangeMechaniqueAnalitique1788},
+is also known as the method of Lagrange multipliers~\autocite{lagrangeMechaniqueAnalitique1788},
 backpropagation~\autocite{rumelhartLearningRepresentationsBackpropagating1986},
 reverse-mode automatic differentiation~\autocite{speelpenningCompilingFastPartial1980,baydinAutomaticDifferentiationMachine2015},
 the chain rule or the vector-Jacobian product. This method is very
@@ -1105,7 +1104,7 @@ the output of the first layer. We define these constraints as
 \outp F(\inp{\mat Y},\outp{\mat Y},\outp{\mat W},\outp b) & =\outp f(\inp{\mat Y},\outp{\mat W},\outp b)-\outp{\mat Y}=\mat 0\mbox{,}\label{eq:bg-diff-constr-out}
 \end{align}
 where~$\inp f$ and~$\outp f$ are respectively defined in \eqref[s]{bg-diff-fin}
-and~\eqref*{bg-diff-fin}. Using the Lagrange multiplier theorem,
+and~\eqref*{bg-diff-fout}. Using the Lagrange multiplier theorem,
 we reformulate the loss function~$\obs J$ as a higher-dimensional
 \emph{Lagrangian function}\index{Lagrangian function}~$\lagr$ that
 describes this relationship, defined as
@@ -1177,7 +1176,7 @@ as partial differential equation solvers. This can take place without
 any user input and is called automatic differentiation. Due to its
 rich ecosystem of computer libraries for automatic differentiation,
 this thesis is entirely conducted in the Julia programming language.
-We will give a overview of the Julia language and its libraries in
+We will give an overview of the Julia language and its libraries in
 the context of this thesis in \chapref{julia}.
 
 Throughout \secref[s]{bg-pinn} and~\secref*{bg-opt} we have given
@@ -1314,7 +1313,7 @@ error
 \end{equation}
 where~$\restrictop$ is a sampling operator that selects the parts
 of the wavefield that are located at the receiver positions. As shown
-in \secref{bg-opt}, The model parameter~$\vect v$ could then be
+in \secref{bg-opt}, the model parameter~$\vect v$ could then be
 updated by calculating the gradient of the objective function~$\obs J$
 with respect to~$\vect v$, that is
 \begin{equation}
@@ -1336,7 +1335,7 @@ function
 \begin{equation}
 \lagr(\free{\vect u}(\vect v),\free{\vect{\lambda}},\vect v)=\mse{\restrictop\free{\vect u}(\vect v)-\vect d}-\dotprod{\free{\vect{\lambda}}}{\phy F(\free{\vect u}(\vect v),\vect v)}\mbox{,}\label{eq:bg-lagr}
 \end{equation}
-where~$\free{\vect u}$ denotes a state variable that is not necessary
+where~$\free{\vect u}$ denotes a state variable that is not necessarily
 a physical realization~$\vect u$ of \eqref[name=the state equation~]{bg-state},
 and~$\free{\vect{\lambda}}$ is a Lagrange multiplier, also known
 as adjoint state variable.
@@ -1442,7 +1441,7 @@ the implicit parameters from the selected gradient-based optimization
 algorithm, typically the L-BFGS algorithm~\autocite{liuLimitedMemoryBFGS1989}.
 
 This ties up the description of the full waveform inversion algorithm.
-A more detailed description this algorithm can be found in \textcites{tarantolaInversionSeismicReflection1984}{fichtnerTheoreticalBackgroundContinental2008}{virieuxOverviewFullwaveformInversion2009}{chaurisFullWaveformInversion2019}.
+A more detailed description of this algorithm can be found in \textcites{tarantolaInversionSeismicReflection1984}{fichtnerTheoreticalBackgroundContinental2008}{virieuxOverviewFullwaveformInversion2009}{chaurisFullWaveformInversion2019}.
 
 Finally, a new seismic imaging method has been gaining popularity
 in recent years. This method, called wavefield reconstruction inversion,
@@ -1455,8 +1454,8 @@ thesis in general in the next section.
 
 In the context of seismic imaging, physics-informed neural networks
 are not the first method that relaxes the requirement to always respect
-physics. This type of approach has indeed already proposed under the
-name of \emph{wavefield reconstruction inversion}~(WRI).
+physics. This type of approach has indeed already been proposed under
+the name of \emph{wavefield reconstruction inversion}~(WRI).
 
 In the original formulation of wavefield reconstruction inversion~\autocite{vanleeuwenMitigatingLocalMinima2013},
 the wavefield~$\vect u$ and subsurface model~$\vect v$ are updated

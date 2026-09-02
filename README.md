@@ -33,13 +33,13 @@ version that was validated by the PhD jury is tagged
 
 The thesis can be built from the sources in three steps.
 
-Step 1: install the TeX Live distribution from 2025-06-29.
+Step 1: install the TeX Live distribution from 2025.
 
-    curl -O https://texlive.info/tlnet-archive/2025/06/29/tlnet/install-tl-unx.tar.gz
+    curl -O https://texlive.info/historic/systems/texlive/2025/tlnet-final/install-tl-unx.tar.gz
     tar xzf install-tl-unx.tar.gz
-    ./install-tl-20250629/install-tl -portable -texdir texlive -scheme scheme-small \
-      -repository https://texlive.info/tlnet-archive/2025/06/29/tlnet -no-interaction
-    rm -r install-tl-unx.tar.gz install-tl-20250629
+    ./install-tl-20260301/install-tl -portable -texdir texlive -scheme scheme-small \
+      -repository https://texlive.info/historic/systems/texlive/2025/tlnet-final -no-interaction
+    rm -r install-tl-unx.tar.gz install-tl-20260301
 
 Step 2: install the required LaTeX packages.
 

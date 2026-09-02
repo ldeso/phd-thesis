@@ -11023,7 +11023,7 @@ Assuming that the operator
  this develops to
 \begin_inset Formula 
 \begin{equation}
-\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}]+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}-f\mbox{, with }\pert{\vect v}\ll\refer{\vect v}\mbox{.}
+\phy F(\tilde{\vect u},\tilde{\vect v})=\phyop[\tilde{\vect u},\refer{\vect v}]+\frac{\partial\phyop}{\partial\refer{\vect v}}[\tilde{\vect u},\refer{\vect v}]\pert{\vect v}-f\mbox{, with }\norm{\pert{\vect v}}\ll\norm{\refer{\vect v}}\mbox{.}
 \end{equation}
 
 \end_inset

@@ -3847,7 +3847,7 @@ Solving this system of equations finally gives
 which can be written as the scattered wave equation
 \begin_inset Formula 
 \begin{equation}
-\phyop[\pert u,v]=-\pert{(v^{-2})}\dtt{\refer u}\simeq\frac{2\pert v}{\refer v^{2}}\dtt{\refer u}\mbox{,}
+\phyop[\pert u,v]=-\pert{(v^{-2})}\dtt{\refer u}\simeq\frac{2\pert v}{\refer v^{3}}\dtt{\refer u}\mbox{,}
 \end{equation}
 
 \end_inset
